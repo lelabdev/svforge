@@ -9,14 +9,6 @@
 	},
 	{
 		"lockfile": "docker/builder.bun.lock",
-		"package": "deepmerge",
-		"version": "4.3.1",
-		"advisory": "GHSA-gcqx-w48m-w2h4",
-		"path": "deepmerge",
-		"reason": "2026-10-30: Same unfixed LOW-severity prototype-poisoning advisory (CVE-2026-93753) as the root lockfile, resolved from the Dashboard template manifest into the builder image. The builder only merges its own checked-in Vite config during a build stage and never merges request data at runtime. Remove this exception together with the root one once upstream publishes a patched release; owner: deepmerge upstream (TehShrike/deepmerge#273)."
-	},
-	{
-		"lockfile": "docker/builder.bun.lock",
 		"package": "esbuild",
 		"version": "0.18.20",
 		"advisory": "GHSA-67mh-4wv8-2f99",
