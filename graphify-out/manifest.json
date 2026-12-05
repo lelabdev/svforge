@@ -36,7 +36,7 @@
     "semantic_hash": ""
   },
   "packages/addon-kit/src/upgrade.ts": {
-    "ast_hash": "9baf9ea908628e3a61e0d1234f945f8f",
+    "ast_hash": "fc0b78cca42f8fb4cb719b869ec01fde",
     "semantic_hash": ""
   },
   "packages/addon-kit/tsdown.config.ts": {
@@ -1372,7 +1372,7 @@
     "semantic_hash": ""
   },
   "tests/upgrade-engine.test.ts": {
-    "ast_hash": "915a595707440596a7aaf418f7c7c2f4",
+    "ast_hash": "5ffd6e664b7deb27206b40e9c9b341d1",
     "semantic_hash": ""
   },
   "tests/upload-security.test.ts": {

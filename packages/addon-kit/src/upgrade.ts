@@ -865,6 +865,7 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 		return backupPath.slice(projectRoot.length + 1);
 	};
 	const backupPaths = new Map<string, string>();
+	const backedUpPaths = new Set<string>();
 
 	const trackingPath = join(projectRoot, TRACKING_FILE);
 	let trackingMutationStarted = false;
@@ -899,15 +900,29 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 			updatedAt: now.toISOString()
 		};
 		const backupRootDir = ensureBackupDir();
-		trackingRecoveryPath = safeProjectPath(
-			projectRoot,
-			join(backupRootDir.slice(projectRoot.length + 1), TRACKING_RECOVERY_FILE),
-			'tracking recovery backup'
-		);
-		writeFileSync(trackingRecoveryPath, JSON.stringify({
+		const recoveryContents = JSON.stringify({
 			exists: trackingSnapshot !== undefined,
 			...(trackingSnapshot !== undefined ? { contents: trackingSnapshot } : {})
-		}));
+		});
+		for (let suffix = 0; ; suffix++) {
+			const recoveryName = suffix === 0 ? TRACKING_RECOVERY_FILE : `tracking-recovery-${suffix}.json`;
+			const overlapsFileBackup = [...backedUpPaths].some((path) =>
+				path === recoveryName || path.startsWith(`${recoveryName}/`) || recoveryName.startsWith(`${path}/`)
+			);
+			if (overlapsFileBackup) continue;
+			const candidate = safeProjectPath(
+				projectRoot,
+				join(backupRootDir.slice(projectRoot.length + 1), recoveryName),
+				'tracking recovery backup'
+			);
+			try {
+				writeFileSync(candidate, recoveryContents, { flag: 'wx' });
+				trackingRecoveryPath = candidate;
+				break;
+			} catch (error) {
+				if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+			}
+		}
 		trackingMutationStarted = true;
 		options.testHook?.('before-tracking-write', TRACKING_FILE);
 		saveTrackingFile(projectRoot, tracking);
@@ -933,7 +948,10 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 		}
 		if (uniqueBackups.length > 0) {
 			const backupRootDir = ensureBackupDir();
-			for (const dest of uniqueBackups) backupPaths.set(dest, backupOf(dest, backupRootDir));
+			for (const dest of uniqueBackups) {
+				backupPaths.set(dest, backupOf(dest, backupRootDir));
+				backedUpPaths.add(dest);
+			}
 			backupDir = backupRootDir.slice(projectRoot.length + 1);
 		}
 

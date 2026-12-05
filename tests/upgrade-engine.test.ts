@@ -664,6 +664,65 @@ describe('versioned backups + atomicity (#327)', () => {
 		expect(existsSync(join(project, 'src/lib/new/b.ts'))).toBe(false);
 	});
 
+	it('keeps a root-delivered tracking-recovery.json backup separate from its recovery record', () => {
+		const rootManifestPath = '/tracking-recovery.json';
+		const rootOriginal = 'user root file bytes\n';
+		const sourceOriginal = 'source original bytes\n';
+		writeFileSync(join(project, 'tracking-recovery.json'), rootOriginal);
+		writeFileSync(join(project, 'src/lib/a.ts'), sourceOriginal);
+		writeFileSync(join(project, TRACKING_FILE), initTrackingJson('demo', '1.0.0', {
+			[rootManifestPath]: rootOriginal,
+			'/lib/a.ts': sourceOriginal
+		}, [rootManifestPath]));
+		const recipe = makeRecipe({
+			id: 'demo', version: '2.0.0',
+			files: { [rootManifestPath]: 'new root bytes\n', '/lib/a.ts': 'new source bytes\n' },
+			rootPaths: [rootManifestPath]
+		});
+		const now = new Date('2026-01-01T10:00:00Z');
+		const result = applyPlan(recipe, planUpgrade(recipe, project, { force: true }), project, { now });
+
+		expect(result.error).toBeUndefined();
+		expect(result.backupDir).toBeTruthy();
+		expect(readFileSync(join(project, result.backupDir!, 'tracking-recovery.json'), 'utf-8')).toBe(rootOriginal);
+		expect(readFileSync(join(project, 'tracking-recovery.json'), 'utf-8')).toBe('new root bytes\n');
+		expect(readdirSync(join(project, result.backupDir!))).not.toContain('tracking-recovery-1.json');
+	});
+
+	it('preserves both root-file backup and tracking recovery metadata after a tracking double failure', () => {
+		const rootManifestPath = '/tracking-recovery.json';
+		const rootOriginal = 'user root file bytes\n';
+		const sourceOriginal = 'source original bytes\n';
+		writeFileSync(join(project, 'tracking-recovery.json'), rootOriginal);
+		writeFileSync(join(project, 'src/lib/a.ts'), sourceOriginal);
+		const originalTracking = initTrackingJson('demo', '1.0.0', {
+			[rootManifestPath]: rootOriginal,
+			'/lib/a.ts': sourceOriginal
+		}, [rootManifestPath]);
+		writeFileSync(join(project, TRACKING_FILE), originalTracking);
+		const recipe = makeRecipe({
+			id: 'demo', version: '2.0.0',
+			files: { [rootManifestPath]: 'new root bytes\n', '/lib/a.ts': 'new source bytes\n' },
+			rootPaths: [rootManifestPath]
+		});
+		const result = applyPlan(recipe, planUpgrade(recipe, project, { force: true }), project, {
+			testHook: (event) => {
+				if (event === 'before-tracking-write') {
+					writeFileSync(join(project, TRACKING_FILE), '{partial');
+					throw new Error('injected partial tracking write');
+				}
+				if (event === 'restore-tracking') throw new Error('injected tracking restoration failure');
+			}
+		});
+
+		expect(result.rollbackFailures).toEqual([TRACKING_FILE]);
+		expect(readFileSync(join(project, 'tracking-recovery.json'), 'utf-8')).toBe(rootOriginal);
+		expect(readFileSync(join(project, 'src/lib/a.ts'), 'utf-8')).toBe(sourceOriginal);
+		expect(result.backupDir).toBeTruthy();
+		expect(readFileSync(join(project, result.backupDir!, 'tracking-recovery.json'), 'utf-8')).toBe(rootOriginal);
+		expect(JSON.parse(readFileSync(join(project, result.backupDir!, 'tracking-recovery-1.json'), 'utf-8'))).toEqual({ exists: true, contents: originalTracking });
+	});
+
 	it('persists tracking recovery before a partial tracking write and reports the retained backup', () => {
 		writeFileSync(join(project, TRACKING_FILE), initTrackingJson('demo', '1.0.0', {}));
 		const originalTracking = readFileSync(join(project, TRACKING_FILE), 'utf-8');

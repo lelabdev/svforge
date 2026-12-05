@@ -42051,7 +42051,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L874",
+      "source_location": "L875",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42062,7 +42062,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L884",
+      "source_location": "L885",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42073,7 +42073,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L885",
+      "source_location": "L886",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42084,7 +42084,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L913",
+      "source_location": "L928",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42095,7 +42095,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L969",
+      "source_location": "L987",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42106,7 +42106,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L1012",
+      "source_location": "L1030",
       "weight": 1,
       "_origin": "ast"
     },
