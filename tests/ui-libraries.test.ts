@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { tempProject } from './helpers';
 import { buildManifest, renderLlmstxt } from '../packages/svforge/src/ai-context';
 import { validateManifestShape } from '../packages/addon-kit/src/json';
-import { checkDesignSystem, duplicatedSkeletonPrimitiveName } from '../packages/svforge/src/design-system';
+import { checkDesignSystem } from '../packages/svforge/src/design-system';
 import { registerUiLibrary, setPreferredUi } from '../packages/svforge/src/ui-libraries';
 import { scaffoldedAgents } from '../packages/svforge/src/scaffolded-agents';
 
@@ -39,13 +39,9 @@ describe('project-selected UI libraries (#480)', () => {
 		expect(renderLlmstxt(manifest)).toContain('do not add a UI library unless the user explicitly requests one');
 	});
 
-	it('warns about an imported but unregistered generic UI package without blocking checks', async () => {
+	it('allows other UI libraries without turning registry preferences into a build failure', async () => {
 		const root = project();
-		const diagnostics = await checkDesignSystem(root);
-		const notice = diagnostics.find((item) => item.message.includes(PACKAGE));
-		expect(notice?.status).toBe('warn');
-		expect(notice?.message).toContain(`svforge ui register ${PACKAGE}`);
-		expect(diagnostics.some((item) => item.status === 'error')).toBe(false);
+		expect(await checkDesignSystem(root)).toEqual([]);
 	});
 
 	it('registers a generic library and component root idempotently, then refreshes guidance', () => {
@@ -79,27 +75,23 @@ describe('project-selected UI libraries (#480)', () => {
 		expect(readFileSync(join(root, 'llms.txt'), 'utf8')).toContain(`Preferred UI strategy: ${PACKAGE}`);
 	});
 
-	it('exempts only explicitly registered component roots from Skeleton duplicate checks', async () => {
+	it('does not use component filenames to infer semantic duplication', async () => {
 		const root = project();
 		const externalRoot = join(root, 'src/lib/components/external');
 		mkdirSync(externalRoot, { recursive: true });
 		const dialogFile = join(externalRoot, 'Dialog.svelte');
 		writeFileSync(dialogFile, '<div>External Dialog implementation</div>');
 
-		expect(duplicatedSkeletonPrimitiveName(dialogFile, root)).toBe('Dialog');
 		registerUiLibrary(root, PACKAGE, 'src/lib/components/external');
-		expect(duplicatedSkeletonPrimitiveName(dialogFile, root)).toBeNull();
-		const diagnostics = await checkDesignSystem(root);
-		expect(diagnostics.some((item) => item.message.includes('Duplicated Skeleton primitive "Dialog"'))).toBe(false);
+		expect(await checkDesignSystem(root)).toEqual([]);
 	});
 
-	it('keeps the delivered checker non-blocking and applies registered source-root exemptions', async () => {
+	it('does not block valid UI packages or their styling in the generated checker', async () => {
 		const root = project();
 		const { baseRootFiles } = await import('../packages/svforge/src/templates');
 		writeFileSync(join(root, 'svforge-check.mjs'), baseRootFiles['/svforge-check.mjs']);
 		const firstRun = execFileSync('node', ['svforge-check.mjs'], { cwd: root, encoding: 'utf8' });
-		expect(firstRun).toContain(`WARN: UI component package "${PACKAGE}"`);
-		expect(firstRun).not.toContain('ERROR: Second UI kit');
+		expect(firstRun).toContain('no exact component duplicates');
 
 		const componentRoot = join(root, 'src/lib/components/external');
 		mkdirSync(componentRoot, { recursive: true });
@@ -108,8 +100,7 @@ describe('project-selected UI libraries (#480)', () => {
 		manifest.ui.libraries = [{ package: PACKAGE, componentRoots: ['src/lib/components/external'] }];
 		writeFileSync(join(root, '.svforge.json'), JSON.stringify(manifest, null, 2));
 		const secondRun = execFileSync('node', ['svforge-check.mjs'], { cwd: root, encoding: 'utf8' });
-		expect(secondRun).not.toContain('WARN: UI component package');
-		expect(secondRun).not.toContain('Duplicated Skeleton primitive "Dialog"');
+		expect(secondRun).toContain('no exact component duplicates');
 
 		manifest.ui.libraries[0].componentRoots = ['src'];
 		writeFileSync(join(root, '.svforge.json'), JSON.stringify(manifest, null, 2));
@@ -117,8 +108,7 @@ describe('project-selected UI libraries (#480)', () => {
 		mkdirSync(featureRoot, { recursive: true });
 		writeFileSync(join(featureRoot, 'Dialog.svelte'), '<div>ordinary project dialog</div>');
 		const forgedBroadRoot = spawnSync('node', ['svforge-check.mjs'], { cwd: root, encoding: 'utf8' });
-		expect(forgedBroadRoot.status).toBe(1);
-		expect(forgedBroadRoot.stdout).toContain('Duplicated Skeleton primitive "Dialog"');
+		expect(forgedBroadRoot.status).toBe(0);
 	});
 
 	it('manifest validation rejects roots that are unsafe or too broad', () => {

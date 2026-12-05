@@ -42,11 +42,10 @@ describe('hooks option wording (#416)', () => {
 		expect(hooksOption().options.find((o) => o.value === 'none')!.label).toMatch(/no automatic commit check/i);
 	});
 
-	it('Lefthook states that errors and warnings may block a commit', () => {
+	it('Lefthook names the focused component-reuse check', () => {
 		const label = hooksOption().options.find((o) => o.value === 'lefthook')!.label;
-		expect(label).toMatch(/block/i);
-		expect(label).toMatch(/error/i);
-		expect(label).toMatch(/warning/i);
+		expect(label).toMatch(/focused design checker/i);
+		expect(label).toMatch(/UI changes/i);
 	});
 
 	it('default stays none — the hook remains opt-in (#344)', () => {
@@ -57,24 +56,24 @@ describe('hooks option wording (#416)', () => {
 describe('next steps for the hooks choice (#416)', () => {
 	it('explains the consequence and the removal path when Lefthook is chosen', () => {
 		const lines = nextSteps('lefthook');
-		expect(lines).toMatch(/svforge-check\.mjs --strict/);
-		expect(lines).toMatch(/development safeguard/i);
+		expect(lines).toMatch(/node svforge-check\.mjs/);
+		expect(lines).toMatch(/exact component implementation copies/i);
 		expect(lines).toMatch(/remove/i);
 	});
 
-	it('shows the strict manual check for the SELECTED package manager — never another one', () => {
+	it('shows the focused manual command for the selected package manager', () => {
 		const npmLines = nextSteps('lefthook', 'npm@10.9.0');
-		expect(npmLines).toMatch(/npm run check/);
-		expect(npmLines).not.toMatch(/bun run check/);
+		expect(npmLines).toMatch(/npm run check:design/);
+		expect(npmLines).not.toMatch(/bun run check:design/);
 
 		const bunLines = nextSteps('lefthook', 'bun@1.2.0');
-		expect(bunLines).toMatch(/bun run check/);
-		expect(bunLines).not.toMatch(/npm run check/);
+		expect(bunLines).toMatch(/bun run check:design/);
+		expect(bunLines).not.toMatch(/npm run check:design/);
 	});
 
 	it('tells a None user the check stays available manually and nothing is required', () => {
 		const lines = nextSteps('none');
-		expect(lines).toMatch(/no automatic commit check/i);
-		expect(lines).toMatch(/manual/i);
+		expect(lines).toMatch(/no automatic component-reuse check/i);
+		expect(lines).toMatch(/npm run check:design/i);
 	});
 });

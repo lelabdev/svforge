@@ -1,5 +1,4 @@
 import { readDirRecursively } from '../../../scripts/prebuild-utils';
-import { AVOID_PATTERNS } from '../src/design-system';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
@@ -90,10 +89,7 @@ const baseRootFilesRaw = readDirRecursively(join(__dirname, '../templates/base/r
 const dashboardRootFiles = readDirRecursively(join(__dirname, '../templates/dashboard/root'));
 const skeletonCheckerPath = '/svforge-check.mjs';
 if (!baseRootFilesRaw[skeletonCheckerPath]) {
-	throw new Error('svforge-check.mjs missing from base root template — inventory cannot be injected.');
-}
-if (!baseRootFilesRaw[skeletonCheckerPath].includes('/*__SKELETON_INVENTORY__*/')) {
-	throw new Error('svforge-check.mjs is missing the /*__SKELETON_INVENTORY__*/ placeholder.');
+	throw new Error('svforge-check.mjs missing from base root template.');
 }
 
 // ── .prettierignore (#325) ────────────────────────────────────────────
@@ -172,19 +168,6 @@ ${prettierIgnoredDelivered.join('\n')}
 // every other file on disk is unchanged).
 baseRootFilesRaw['/.prettierignore'] = readDirRecursively(join(__dirname, '../templates/base/root'))['/.prettierignore'];
 
-baseRootFilesRaw[skeletonCheckerPath] = baseRootFilesRaw[skeletonCheckerPath].replace(
-	/\/\*__SKELETON_INVENTORY__\*\/.*/,
-	`/*__SKELETON_INVENTORY__*/ ${JSON.stringify(skeletonInventory)}`
-);
-baseRootFilesRaw[skeletonCheckerPath] = baseRootFilesRaw[skeletonCheckerPath]
-	.replace(
-		/\/\*__ADDON_COMPONENTS__\*\/.*/,
-		`/*__ADDON_COMPONENTS__*/ ${JSON.stringify(addonComponents)}`
-	)
-	.replace(
-		/\/\*__AVOID_PATTERNS__\*\/.*/,
-		`/*__AVOID_PATTERNS__*/ ${JSON.stringify(AVOID_PATTERNS)}`
-	);
 const baseRootFiles = baseRootFilesRaw;
 // Base root-level files (Paraglide: messages/, project.inlang/) written at the
 // PROJECT ROOT by the base mode (#239) — same delivery model as dashboard root.

@@ -16,14 +16,9 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import type { DiagnosticResult } from './doctor';
-import {
-	SKELETON_PRIMITIVES as GENERATED_SKELETON_PRIMITIVES,
-	SKELETON_UTILITIES,
-	SKELETON_UTILITY_PREFIXES
-} from './skeleton-inventory';
+import { SKELETON_PRIMITIVES as GENERATED_SKELETON_PRIMITIVES } from './skeleton-inventory';
 import { ADDON_COMPONENTS } from './addon-components';
-import { checkStructuralDuplicates } from './structural-duplication';
-import { findUnregisteredUiLibraries, isRegisteredUiComponent } from './ui-libraries';
+import { isRegisteredUiComponent } from './ui-libraries';
 
 export type Severity = 'ok' | 'warn' | 'error';
 
@@ -569,291 +564,67 @@ export interface DesignSystemCheckOptions {
 	experimentalStructuralDuplication?: boolean;
 }
 
-export async function checkDesignSystem(
-	projectRoot: string,
-	options: DesignSystemCheckOptions = {}
-): Promise<DiagnosticResult[]> {
+function normalizedImplementation(source: string): string {
+	return source
+		.replace(/<!--[\s\S]*?-->/g, '')
+		.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
+		.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '')
+		.replace(/\s+/g, ' ')
+		.replace(/>\s+</g, '><')
+		.trim();
+}
+
+/** Focused check shared with generated projects: exact implementation reuse only. */
+export async function checkDesignSystem(projectRoot: string, _options: DesignSystemCheckOptions = {}): Promise<DiagnosticResult[]> {
+	const root = path.resolve(projectRoot);
+	const manifest = path.join(root, 'package.json');
+	if (!fs.existsSync(manifest)) return [{ module: 'ds', status: 'error', message: 'Cannot read package.json — run from the project root.' }];
+	const componentsRoot = path.join(root, 'src/lib/components');
+	const candidates: string[] = [];
+	const walk = (directory: string) => {
+		if (!fs.existsSync(directory)) return;
+		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+			const file = path.join(directory, entry.name);
+			if (entry.isDirectory()) walk(file);
+			else if (entry.name.endsWith('.svelte')) candidates.push(file);
+		}
+	};
+	walk(componentsRoot);
+	const references: { file: string; source: string }[] = [];
+	const skeletonFiles: string[] = [];
+	const walkSkeleton = (directory: string) => {
+		if (!fs.existsSync(directory)) return;
+		for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+			const file = path.join(directory, entry.name);
+			if (entry.isDirectory()) walkSkeleton(file);
+			else if (entry.name.endsWith('.svelte')) skeletonFiles.push(file);
+		}
+	};
+	walkSkeleton(path.join(root, 'node_modules/@skeletonlabs/skeleton-svelte/dist/components'));
+	for (const file of skeletonFiles) references.push({ file, source: normalizedImplementation(fs.readFileSync(file, 'utf8')) });
+	const catalogFile = path.join(root, 'svforge-catalog.json');
+	if (fs.existsSync(catalogFile)) {
+		try {
+			const catalog = JSON.parse(fs.readFileSync(catalogFile, 'utf8'));
+			for (const section of Object.values(catalog.designSystem ?? {}) as Record<string, { path?: string }>[]) {
+				for (const entry of Object.values(section)) {
+					if (!entry.path) continue;
+					const file = path.join(componentsRoot, 'svforge', entry.path);
+					if (fs.existsSync(file)) references.push({ file, source: normalizedImplementation(fs.readFileSync(file, 'utf8')) });
+				}
+			}
+		} catch { /* a customized catalog is advisory */ }
+	}
 	const results: DiagnosticResult[] = [];
-
-	const srcDir = path.join(projectRoot, 'src');
-	const componentsDir = path.join(srcDir, 'lib/components/svforge');
-	const pkgPath = path.join(projectRoot, 'package.json');
-
-	// ── 1. Unregistered externally used UI libraries (WARN) ───────────
-	try {
-		JSON.parse(fs.readFileSync(pkgPath, 'utf-8'));
-	} catch {
-		results.push({
-			module: 'ds',
-			status: 'error',
-			message: 'Cannot read package.json — run svforge check from the project root.'
-		});
-		return results;
+	for (const file of candidates) {
+		if (isRegisteredUiComponent(root, file)) continue;
+		const source = normalizedImplementation(fs.readFileSync(file, 'utf8'));
+		const duplicate = references.find((reference) => reference.file !== file && reference.source === source);
+		if (duplicate) results.push({ module: 'ds', status: 'error', message: `${path.relative(root, file)} duplicates an existing Skeleton or SVForge component implementation.` });
 	}
-	for (const packageName of findUnregisteredUiLibraries(projectRoot)) {
-		results.push({
-			module: 'ds',
-			status: 'warn',
-			message: `UI component package "${packageName}" is used but not registered in .svforge.json. Register it with \`svforge ui register ${packageName}\`; use --component-root <path> for copy-in component sources.`
-		});
-	}
-
-	// ── 2. Duplicated Skeleton primitives (ERROR) ─────────────────
-	if (fs.existsSync(srcDir)) {
-		const walk = (dir: string, out: string[] = []): string[] => {
-			for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-				const full = path.join(dir, entry.name);
-				if (entry.isDirectory()) walk(full, out);
-				else if (entry.name.endsWith('.svelte')) out.push(full);
-			}
-			return out;
-		};
-		const svelteFiles = walk(srcDir);
-		// Only exact approved catalog paths are exempt (#361): a new local
-		// component under components/svforge/ matching a Skeleton primitive is
-		// still an error. Components delivered by an installed addon (uploads,
-		// dnd, …) are approved while that addon is installed.
-		const installedModules = readManifestModules(fs, path, projectRoot);
-		for (const file of svelteFiles) {
-			const base = duplicatedSkeletonPrimitiveName(file, projectRoot);
-			if (!base) continue;
-			// POSIX-normalized: addon mappings use forward slashes.
-			const relFromComponents = path.relative(componentsDir, file).split(path.sep).join('/');
-			// Installed addons are approved by exact component path only.
-			if (isApprovedAddonComponent(relFromComponents, installedModules)) continue;
-			results.push({
-				module: 'ds',
-				status: 'error',
-				message: `[svforge/${DESIGN_RULE_IDS.duplicatedSkeletonPrimitive}] ${DESIGN_MESSAGES.duplicatedSkeletonPrimitive(base, path.relative(projectRoot, file))}`
-			});
-		}
-	}
-
-	// ── 3. Arbitrary hex colors outside theme (WARN) ──────────────
-
-	const nonThemeSvelte = fs.existsSync(srcDir)
-		? (() => {
-				const out: string[] = [];
-				const walk = (dir: string) => {
-					for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-						const full = path.join(dir, entry.name);
-						if (entry.isDirectory()) walk(full);
-						else if (entry.name.endsWith('.svelte') && !isRegisteredUiComponent(projectRoot, full)) out.push(full);
-					}
-				};
-				walk(srcDir);
-				return out;
-			})()
-		: [];
-	for (const file of nonThemeSvelte) {
-		const rel = path.relative(projectRoot, file);
-		const content = fs.readFileSync(file, 'utf-8');
-		// Ignore inline SVG path fills and explicit brand colors.
-		const hexes = content.match(/#[0-9a-fA-F]{6}\b/g) || [];
-		const meaningful = hexes.filter(
-			(h) => !content.match(new RegExp(`(path|fill|stroke)[^\\n]*${h.replace('#', '\\#')}`))
-		);
-		if (meaningful.length > 0) {
-			results.push({
-				module: 'ds',
-				status: 'warn',
-				message: `Arbitrary hex colors in ${rel}: ${[...new Set(meaningful)].join(', ')}. Use theme tokens instead.`
-			});
-		}
-		// Arbitrary radius/spacing (#345, WARN). Exact-path exemption only
-		// (#345 review, mirroring #361): the canonical implementation at its
-		// exact catalog path (plus precise installed-addon component paths) is
-		// exempt — an unapproved new component in the same directory warns.
-		const relPosix = path.relative(componentsDir, file).split(path.sep).join('/');
-		const approvedPaths = new Set(Object.values(SVFORGE_CATALOG).map((entry) => entry.path));
-		const installedModules = readManifestModules(fs, path, projectRoot);
-		const isCanonicalImplementation =
-			approvedPaths.has(relPosix) || isApprovedAddonComponent(relPosix, installedModules);
-		if (!isCanonicalImplementation) {
-			const offenders = new Set<string>();
-			for (const match of content.matchAll(/class="([^"]*)"/g)) {
-				for (const token of checkArbitraryTokens(match[1])) offenders.add(token);
-			}
-			if (offenders.size > 0) {
-				results.push({
-					module: 'ds',
-					status: 'warn',
-					message: `Arbitrary radius/spacing in ${rel}: ${[...offenders].join(', ')}. Use the Tailwind scale or theme tokens instead.`
-				});
-			}
-		}
-	}
-
-	// ── 4. Components outside the canonical svforge structure (WARN) ──
-	if (fs.existsSync(componentsDir)) {
-		const walk = (dir: string, out: string[] = []): string[] => {
-			for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-				const full = path.join(dir, entry.name);
-				if (entry.isDirectory()) walk(full, out);
-				else if (entry.name.endsWith('.svelte')) out.push(full);
-			}
-			return out;
-		};
-		const svforgeFiles = walk(componentsDir);
-		const allowedDirs = new Set(['primitives', 'ui', 'layout', 'dnd', 'graph', 'tiptap', 'uploads']);
-		for (const file of svforgeFiles) {
-			if (isRegisteredUiComponent(projectRoot, file)) continue;
-			const rel = path.relative(componentsDir, file);
-			const top = rel.split(path.sep)[0];
-			if (!allowedDirs.has(top)) {
-				results.push({
-					module: 'ds',
-					status: 'warn',
-					message: `Component ${rel} lives outside the canonical structure (${[...allowedDirs].join(', ')}). Move it.`
-				});
-			}
-		}
-	}
-
-	// ── 5. Skeleton markup composition (#335, ERROR) ───────────────
-	if (fs.existsSync(srcDir)) {
-		const approvedPaths = new Set(Object.values(SVFORGE_CATALOG).map((entry) => entry.path));
-		const installedModules = readManifestModules(fs, path, projectRoot);
-		const markupCtx: MarkupContext = {
-			utilities: SKELETON_UTILITIES,
-			prefixes: SKELETON_UTILITY_PREFIXES,
-			projectUtilities: collectProjectUtilities(fs, path, srcDir)
-		};
-		const collectMarkup = (dir: string, out: string[] = []): string[] => {
-			for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-				const full = path.join(dir, entry.name);
-				if (entry.isDirectory()) collectMarkup(full, out);
-				else if (entry.name.endsWith('.svelte') || entry.name.endsWith('.html')) out.push(full);
-			}
-			return out;
-		};
-		for (const file of collectMarkup(srcDir)) {
-			if (isRegisteredUiComponent(projectRoot, file)) continue;
-			const source = fs.readFileSync(file, 'utf-8');
-			const rel = path.relative(projectRoot, file);
-			// Catalog avoid patterns (#342, WARN). Exact-path exemption only
-			// (#342 review, mirroring #361): the canonical implementation at its
-			// exact catalog path (plus precise installed-addon component paths)
-			// never warns about its own markup — an unapproved new component in
-			// the same directory still does.
-			// Catalog paths and addon mappings are relative to componentsDir.
-			const relPosix = path.relative(componentsDir, file).split(path.sep).join('/');
-			const isCanonicalImplementation =
-				approvedPaths.has(relPosix) || isApprovedAddonComponent(relPosix, installedModules);
-			if (!isCanonicalImplementation) {
-				for (const { component, reason } of checkAvoidPatterns(source)) {
-					results.push({
-						module: 'ds',
-						status: 'warn',
-						message: `${rel}: ${reason} — consider ${component}`
-					});
-				}
-			}
-			for (const { className, violations } of checkSvelteMarkup(source, markupCtx)) {
-				for (const violation of violations) {
-					results.push({
-						module: 'ds',
-						status: violation.severity,
-						message: `${rel}: "${className}" — ${violation.message}`
-					});
-				}
-			}
-			// Page-header action drift (#601, WARN): equivalent header actions must
-			// share the shared Button defaults; a pinned size is reviewable, not fatal.
-			for (const override of pageHeaderActionOverrides(source)) {
-				results.push({
-					module: 'ds',
-					status: 'warn',
-					message: `[svforge/${DESIGN_RULE_IDS.pageHeaderActionSize}] ${DESIGN_MESSAGES.pageHeaderActionSize(override.size, `${rel}:${override.line}`)}`
-				});
-			}
-		}
-	}
-
-	// ── 6. Experimental structural duplication (#353, WARN) ───────
-	// Explicit opt-in keeps calibrated similarity matching non-blocking.
-	if (options.experimentalStructuralDuplication || process.env.SVFORGE_EXPERIMENTAL_STRUCTURAL_DUPLICATION === '1') {
-		for (const finding of checkStructuralDuplicates(projectRoot)) {
-			results.push({
-				module: 'ds',
-				status: 'warn',
-				message: `${finding.file}: structurally duplicates ${finding.component} (${Math.round(finding.score * 100)}%). ${finding.evidence.join('; ')} — reuse ${finding.component}`
-			});
-		}
-	}
-
-	// ── 7. CSS drift outside Skeleton (#314) ─────────────────────
-	if (fs.existsSync(srcDir)) {
-		const cssFiles: string[] = [];
-		const walkCss = (dir: string) => {
-			if (!fs.existsSync(dir)) return;
-			for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-				const full = path.join(dir, entry.name);
-				if (entry.isDirectory()) walkCss(full);
-				else if (entry.name.endsWith('.css')) cssFiles.push(full);
-			}
-		};
-		walkCss(srcDir);
-		const themeFiles = new Set(
-			cssFiles.filter((file) => isSkeletonThemeCss(fs.readFileSync(file, 'utf-8')))
-		);
-		for (const file of cssFiles) {
-			const rel = path.relative(projectRoot, file).split(path.sep).join('/');
-			const content = fs.readFileSync(file, 'utf-8');
-			const findings =
-				rel === 'src/routes/layout.css'
-					? checkLayoutCss(content)
-					: checkCssVariables(rel, content, themeFiles.has(file));
-			for (const finding of findings) {
-				results.push({ module: 'ds', status: finding.severity, message: `[svforge/${finding.rule}] ${finding.message}` });
-			}
-		}
-		// Wrappers stay thin: <style> blocks with literal colors/radii drift.
-		// Same exact-path exemption as the other wrappers checks (#361/#345):
-		// the canonical implementation at its catalog path (and installed addon
-		// component paths) never warns — a new component in the same directory
-		// still does.
-		if (fs.existsSync(componentsDir)) {
-			const approvedPaths = new Set(Object.values(SVFORGE_CATALOG).map((entry) => entry.path));
-			const installedModules = readManifestModules(fs, path, projectRoot);
-			const walkSvelte = (dir: string, out: string[] = []): string[] => {
-				for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-					const full = path.join(dir, entry.name);
-					if (entry.isDirectory()) walkSvelte(full, out);
-					else if (entry.name.endsWith('.svelte')) out.push(full);
-				}
-				return out;
-			};
-			for (const file of walkSvelte(componentsDir)) {
-				// Exemption paths are componentsDir-relative (catalog + addon mapping).
-				const relPosix = path.relative(componentsDir, file).split(path.sep).join('/');
-				if (approvedPaths.has(relPosix) || isApprovedAddonComponent(relPosix, installedModules)) continue;
-				const rel = path.relative(projectRoot, file).split(path.sep).join('/');
-				for (const finding of checkStyleBlockDrift(fs.readFileSync(file, 'utf-8'))) {
-					results.push({ module: 'ds', status: finding.severity, message: `${rel}: [svforge/${finding.rule}] ${finding.message}` });
-				}
-			}
-		}
-	}
-
 	return results;
 }
 
-/**
- * Extract markup violations from a Svelte/HTML source (#335, #320).
- *
- * Three families:
- * - class="..." attributes on plain elements → primitive conflicts, invented
- *   Skeleton-looking utilities, invented radii, removed scaffold aliases;
- * - class="..." on an SVForge wrapper component (Button, Card, …) containing
- *   a Skeleton primitive → the wrapper already owns its primitive; the class
- *   contract is "props = Skeleton choice, class = local Tailwind";
- * - QUOTED LITERALS inside class={…} expressions and <script> blocks (#320):
- *   ghost classes are typically assembled through cn(...) ternaries
- *   (`size === 'md' ? 'btn-md' : 'btn-lg'`), invisible to the static-attribute
- *   scan. The SAME deterministic rules apply to those literals — no second
- *   denylist.
- */
 export function checkSvelteMarkup(source: string, ctx: MarkupContext): { className: string; violations: MarkupViolation[] }[] {
 	const out: { className: string; violations: MarkupViolation[] }[] = [];
 	const wrapperNames = Object.keys(SVFORGE_CATALOG).join('|');
@@ -1082,36 +853,6 @@ export function isApprovedAddonComponent(
 	installedModules: readonly string[]
 ): boolean {
 	return installedModules.some((moduleId) => (ADDON_COMPONENTS[moduleId] ?? []).includes(relPosixPath));
-}
-
-/** Read the installed addon module ids from the project manifest (.svforge.json). */
-function readManifestModules(fs: typeof import('node:fs'), path: typeof import('node:path'), projectRoot: string): string[] {
-	const manifestPath = path.join(projectRoot, '.svforge.json');
-	if (!fs.existsSync(manifestPath)) return [];
-	try {
-		const modules = JSON.parse(fs.readFileSync(manifestPath, 'utf-8')).modules;
-		return Array.isArray(modules) ? modules.filter((module): module is string => typeof module === 'string') : [];
-	} catch {
-		return [];
-	}
-}
-
-/** Collect @utility names redefined by the project's own CSS files. */
-function collectProjectUtilities(fs: typeof import('node:fs'), path: typeof import('node:path'), srcDir: string): string[] {
-	const names: string[] = [];
-	const walk = (dir: string) => {
-		if (!fs.existsSync(dir)) return;
-		for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-			const full = path.join(dir, entry.name);
-			if (entry.isDirectory()) walk(full);
-			else if (entry.name.endsWith('.css')) {
-				const source = fs.readFileSync(full, 'utf-8');
-				for (const match of source.matchAll(/@utility\s+([a-zA-Z0-9-]+)/g)) names.push(match[1]);
-			}
-		}
-	};
-	walk(srcDir);
-	return names;
 }
 
 // ── CSS drift outside Skeleton (#314) ─────────────────────────

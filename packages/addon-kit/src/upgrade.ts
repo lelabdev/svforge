@@ -302,12 +302,18 @@ export interface UpgradeRecipe {
 	rootPaths: readonly string[];
 	/** Manifest paths REMOVED by this recipe version (deletion migrations). */
 	deletions?: readonly string[];
+	/** Keep a deleted integration when a customized dependent file could still reference it. */
+	deletionGuards?: Readonly<Record<string, readonly string[]>>;
 	/** Rename/move migrations: old manifest path → new manifest path. */
 	moves?: Readonly<Record<string, string>>;
 	/** Dependency migrations applied to package.json. */
 	dependencies?: readonly { name: string; range: string; dev?: boolean }[];
 	/** package.json script migrations; null removes the script. */
 	scripts?: Readonly<Record<string, string | null>>;
+	/** Conditional script migrations only apply when the current value matches a known scaffolded version. */
+	scriptMigrations?: readonly { name: string; from: readonly string[]; to: string | null }[];
+	/** Targeted, idempotent text removals for retiring generated integrations while preserving user edits. */
+	fileMigrations?: readonly { path: string; removePatterns: readonly string[] }[];
 	/** JSON transformations: deep-set keys inside an existing JSON file. */
 	jsonTransforms?: readonly { file: string; set: Record<string, unknown> }[];
 }
@@ -339,6 +345,7 @@ export interface PlannedOperation {
 	dependency?: { name: string; range: string; dev: boolean; previous?: string };
 	script?: { name: string; command: string | null; previous?: string };
 	jsonTransform?: { file: string; keys: string[] };
+	textMigration?: { removePatterns: readonly string[] };
 }
 
 export interface UpgradePlan {
@@ -540,10 +547,37 @@ export function planUpgrade(recipe: UpgradeRecipe, projectRoot: string, options:
 		}
 	}
 
+	// ── targeted text migrations ──
+	for (const migration of recipe.fileMigrations ?? []) {
+		claim(migration.path, 'text migration');
+		const full = safeProjectPath(projectRoot, migration.path, `recipe "${recipe.id}" text migration`);
+		if (!existsSync(full) || statSync(full).isDirectory()) {
+			operations.push({ action: 'modify', path: migration.path, resolution: 'unchanged', reason: 'Migration target is absent.' });
+			continue;
+		}
+		const current = readFileSync(full, 'utf8');
+		const changed = migration.removePatterns.some((pattern) => new RegExp(pattern, 'm').test(current));
+		operations.push({
+			action: 'modify',
+			path: migration.path,
+			resolution: changed ? 'apply' : 'unchanged',
+			reason: changed ? 'Removing the retired generated integration; unrelated edits are preserved.' : 'Retired integration is already absent.',
+			textMigration: { removePatterns: migration.removePatterns },
+			diff: changed ? diffFor(migration.path, current, migration.removePatterns.reduce((text, pattern) => text.replace(new RegExp(pattern, 'gm'), ''), current)) : undefined
+		});
+	}
+
 	// ── delete ──
 	for (const manifestPath of recipe.deletions ?? []) {
 		const dest = resolveDestination(manifestPath, recipe.rootPaths);
 		claim(dest, 'deletion');
+		const guardedByConflict = (recipe.deletionGuards?.[manifestPath] ?? []).some((guardPath) =>
+			operations.some((operation) => operation.path === guardPath && operation.resolution === 'conflict')
+		);
+		if (guardedByConflict) {
+			operations.push({ action: 'delete', path: dest, resolution: 'skipped', reason: 'A dependent project file was customized and still may reference this generated integration; preserved.' });
+			continue;
+		}
 		const full = safeProjectPath(projectRoot, dest, `recipe "${recipe.id}" deletion`);
 		if (!existsSync(full)) {
 			operations.push({ action: 'delete', path: dest, resolution: 'unchanged', reason: 'Already absent.' });
@@ -673,6 +707,23 @@ export function planUpgrade(recipe: UpgradeRecipe, projectRoot: string, options:
 				: `Script "${name}"${previous ? `: ${previous} → ${command}` : ` set to ${command}`}.`,
 			script: { name, command, previous }
 		});
+	}
+
+	// ── conditional script migration ──
+	for (const migration of recipe.scriptMigrations ?? []) {
+		const pkg = readPackageJson(projectRoot).json;
+		const previous = (pkg.scripts as Record<string, string | undefined> | undefined)?.[migration.name];
+		if (previous === migration.to) {
+			operations.push({ action: 'script', path: 'package.json', resolution: 'unchanged', reason: `Script "${migration.name}" already migrated.`, script: { name: migration.name, command: migration.to, previous } });
+		} else if (previous === undefined && migration.from.length === 0) {
+			operations.push({ action: 'script', path: 'package.json', resolution: 'apply', reason: `Adding script "${migration.name}".`, script: { name: migration.name, command: migration.to, previous } });
+		} else if (previous === undefined) {
+			operations.push({ action: 'script', path: 'package.json', resolution: 'unchanged', reason: `Script "${migration.name}" is absent.`, script: { name: migration.name, command: migration.to, previous } });
+		} else if (migration.from.includes(previous)) {
+			operations.push({ action: 'script', path: 'package.json', resolution: 'apply', reason: `Migrating scaffolded script "${migration.name}".`, script: { name: migration.name, command: migration.to, previous } });
+		} else {
+			operations.push({ action: 'script', path: 'package.json', resolution: 'conflict', reason: `Script "${migration.name}" was customized and is preserved.`, script: { name: migration.name, command: migration.to, previous } });
+		}
 	}
 
 	// ── json transformation ──
@@ -957,6 +1008,14 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 
 		// ── Phase 2: writes with journal ──
 		const applyOne = (op: PlannedOperation): void => {
+			if (op.action === 'modify' && op.textMigration) {
+				const full = safeProjectPath(projectRoot, op.path, 'applied text migration');
+				const current = readFileSync(full, 'utf8');
+				const migrated = op.textMigration.removePatterns.reduce((text, pattern) => text.replace(new RegExp(pattern, 'gm'), ''), current);
+				journal.push({ dest: op.path, existed: true });
+				writeFileSync(full, migrated);
+				return;
+			}
 			if (op.action === 'add' || op.action === 'modify') {
 				const manifestPath = Object.keys(recipe.files).find((p) => resolveDestination(p, recipe.rootPaths) === op.path);
 				if (!manifestPath) throw new Error(`Apply lost the recipe content for "${op.path}".`);

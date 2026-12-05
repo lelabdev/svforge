@@ -5,10 +5,7 @@ import { tmpdir } from 'node:os';
 import { checkDesignSystem, SVFORGE_CATALOG } from '../packages/svforge/src/design-system';
 import { ROOT } from './helpers';
 
-/**
- * Tests for #240/#480 — preserve strict Skeleton validation while allowing
- * explicitly selected UI libraries. Tested on throwaway projects.
- */
+/** Tests for the advisory catalog and focused component-reuse check. */
 describe('design-system harness (#240)', () => {
 	let project: string;
 
@@ -40,40 +37,6 @@ describe('design-system harness (#240)', () => {
 		expect(errors).toEqual([]);
 	});
 
-	it('reports an imported unregistered UI package as actionable WARN, never ERROR', async () => {
-		const pkgPath = join(project, 'package.json');
-		const pkg = JSON.parse(readFileSync(pkgPath, 'utf-8'));
-		pkg.dependencies['@example/arbitrary-ui'] = '^1.0.0';
-		writeFileSync(pkgPath, JSON.stringify(pkg));
-		const page = join(project, 'src/routes/+page.svelte');
-		writeFileSync(page, `<script>import { Dialog } from '@example/arbitrary-ui';</script><Dialog />`);
-		try {
-			const results = await checkDesignSystem(project);
-			const notice = results.find((result) => result.message.includes('@example/arbitrary-ui'));
-			expect(notice?.status).toBe('warn');
-			expect(notice?.message).toContain('svforge ui register @example/arbitrary-ui');
-			expect(results.some((result) => result.status === 'error')).toBe(false);
-		} finally {
-			delete pkg.dependencies['@example/arbitrary-ui'];
-			writeFileSync(pkgPath, JSON.stringify(pkg));
-			writeFileSync(page, '');
-		}
-	});
-
-	it('flags a duplicated Skeleton primitive as ERROR', async () => {
-		// Dialog.svelte outside the svforge dir is a duplicate of Skeleton's Dialog
-		mkdirSync(join(project, 'src/lib/features/employees'), { recursive: true });
-		writeFileSync(join(project, 'src/lib/features/employees/Dialog.svelte'), '<div>custom</div>');
-		try {
-			const results = await checkDesignSystem(project);
-			const dup = results.find((r) => r.message.includes('Duplicated Skeleton primitive "Dialog"'));
-			expect(dup).toBeDefined();
-			expect(dup!.status).toBe('error');
-		} finally {
-			rmSync(join(project, 'src/lib/features'), { recursive: true, force: true });
-		}
-	});
-
 	it('passes components inside the svforge dir (ours by construction)', async () => {
 		mkdirSync(join(project, 'src/lib/components/svforge/ui'), { recursive: true });
 		writeFileSync(join(project, 'src/lib/components/svforge/ui/StatCard.svelte'), '<div>stat</div>');
@@ -100,16 +63,5 @@ describe('design-system harness (#240)', () => {
 		expect(script).toMatch(/svforge-check\.mjs/);
 	});
 
-	it('scaffold gate inspects the compiled CSS for canonical classes (#320)', () => {
-		const script = readFileSync(join(ROOT, 'scripts/test-scaffold.sh'), 'utf-8');
-		expect(script).toMatch(/compiled CSS canonical-class gate \(#320\)/);
-		// ghosts must be asserted absent…
-		for (const ghost of ['btn-md', 'badge-sm', 'badge-md', 'badge-lg', 'preset-tonal-info', 'rounded-card']) {
-			expect(script).toContain(ghost);
-		}
-		// …and canonical replacements asserted present.
-		for (const canonical of ['btn-base', 'preset-tonal-primary', 'rounded-container']) {
-			expect(script).toContain(canonical);
-		}
-	});
+
 });

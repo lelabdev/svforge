@@ -381,8 +381,8 @@ describe('install-time baseline initialization (#327 scaffold)', () => {
 			// 2. Upgrade immediately: the baseline proves everything is ours.
 			const result = await upgrade('base', dir);
 			expect(result.operations.filter((op) => op.resolution === 'conflict')).toHaveLength(0);
-			// Every recipe file (src AND root-delivered) is unchanged.
-			expect(result.files.filter((f) => f.status === 'unchanged').length).toBe(Object.keys(BASE_RECIPE.files).length);
+			// Every file, script and deletion migration is a no-op on a fresh install.
+			expect(result.files.every((file) => file.status === 'unchanged')).toBe(true);
 			expect(result.applied).toBe(0);
 			// The state on disk is untouched.
 			const state = JSON.parse(readFileSync(join(dir, TRACKING_FILE), 'utf-8'));

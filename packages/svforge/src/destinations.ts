@@ -9,13 +9,13 @@
  */
 import { baseRootFiles, dashboardRootFiles } from './templates';
 
-/** Base: the Vitest config lives at the root (#235) + the Paraglide/design-system root files (#239, #187). */
+/** Base root files: Vitest config plus the generated project guidance and design-check entrypoint. */
 export const BASE_ROOT_PATHS: string[] = ['/vitest.config.ts', ...Object.keys(baseRootFiles)];
 
 /**
  * Dashboard: test configs at the root (#186) — `/e2e/` is a directory prefix —
  * plus EVERY root-delivered file the recipe ships: the base root files
- * (Paraglide, checker, ESLint tooling — #239) and the dashboard root files
+ * (Paraglide, focused checker, ESLint config — #239) and the dashboard root files
  * (#187: drizzle.config.ts, .env.example, scripts/setup.sh, static/robots.txt).
  */
 export const DASHBOARD_ROOT_PATHS: string[] = [

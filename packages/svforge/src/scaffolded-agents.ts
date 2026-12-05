@@ -70,7 +70,7 @@ NOT a component library and NOT a shadcn clone.
   Textarea, Select, Checkbox, Toggle, Card, Badge, Alert, Table + infra
   (ThemeToggle, Seo, Sitemap, Logo). **Do not rewrite them.**
 ${uiGuidance}
-- The full installed Skeleton inventory (${primitives}) is protected by \`svforge check\`.
+- The full installed Skeleton inventory (${primitives}) is documented in the vendored Skeleton reference.
 - A project owner may explicitly choose a second UI/headless library; this is not a design-system violation.
 - The agent must not install/register another UI kit, change the project's UI strategy or create a new generic primitive without an explicit user request.
 - Reuse one existing Button/Input/Card/etc. and its variants across pages instead of generating a different implementation per use case.
@@ -105,10 +105,7 @@ behavior with Tailwind or custom CSS.
 - \`variant-*\` — this is the OLD Skeleton v2 naming (renamed \`preset-*\` in v3)
 - \`preset-ghost\` — use \`preset-outlined-*\` or \`preset-tonal-*\`
 - \`alert alert-*\` — Bootstrap classes; use the \`Alert\` component (\`variant="error"\` etc.) or the dashboard \`Feedback\` component
-- \`btn-md\`, \`badge-sm\`, \`preset-tonal-info\`, \`input-error\` — invented utilities; \`svforge check\` rejects them
-
-\`svforge check\` validates every class against the actually installed Skeleton inventory: inventing a
-utility or stacking two incompatible primitives fails before merge.
+- \`btn-md\`, \`badge-sm\`, \`preset-tonal-info\`, \`input-error\` — verify utility names against the vendored docs and project lint.
 
 ## Tailwind/Skeleton class lint (#482)
 
@@ -123,10 +120,11 @@ intentionally required, a human can add a targeted ESLint disable or change/remo
 
 ## Advisory vs enforced
 
-This file is **advisory**: it tells agents what to prefer. The mechanical
-enforcement is \`npx svforge check\` — duplicated Skeleton primitives and invalid utilities
-fail there; unregistered UI libraries receive actionable guidance rather than blocking. This file is
-the sole agent convention of the project: keep it accurate when the
+This file is **advisory**: it tells agents what to prefer. Use the project's
+standard check, lint, and build commands for framework and syntax validation.
+The focused SVForge reuse checker is available as \`npm run check:design\` and
+only reports exact copies of an existing Skeleton or SVForge component. This
+file is the sole agent convention of the project: keep it accurate when the
 conventions change.
 
 ## Component conventions (\`src/lib/components/svforge/\`)
@@ -153,7 +151,7 @@ keep it in its feature area (e.g. \`src/lib/features/...\` or the route folder).
 
 - The **shell owns navigation and global context**; page content states its purpose without unnecessarily repeating the shell title.
 - **Every page header uses \`layout/PageHeader.svelte\`** (\`title\`, optional \`description\`, \`actions\` snippet). It owns the heading typography, the description, the spacing and the responsive action row. Do not hand-roll a \`flex … justify-between\` header with an \`<h2>\` per route.
-- **Default-first styling**: a page-header action is a plain \`Button\` — the shared defaults (variant, color, size, typography) ARE the contract, for both the \`href\` and the \`onclick\` branch. Add a style prop (\`size\`, \`variant\`, \`color\`, a sizing \`class\`) only when the context genuinely differs (compact table row, dense toolbar, icon-only control) and be ready to justify it. An explicit \`size\` on an equivalent header action is the drift \`svforge check\` reports (\`pageHeaderActionSize\`).
+- **Default-first styling**: a page-header action is a plain \`Button\` — the shared defaults (variant, color, size, typography) ARE the contract, for both the \`href\` and the \`onclick\` branch. Add a style prop (\`size\`, \`variant\`, \`color\`, a sizing \`class\`) only when the context genuinely differs (compact table row, dense toolbar, icon-only control) and be ready to justify it. Keep equivalent header actions consistent; adapt styles when context requires it.
 - A **section** groups related content. A Card is a functional unit, not a default wrapper: use it for a stat, focused form, or bounded detail. Keep lists and tables direct when that better serves scanning.
 - Let width follow the content: compact forms, readable prose, wide data views, and field workflows have different needs. Admin pages are full width by default — add a page-level \`max-w-*\` only for a deliberately constrained form or prose column, not to imitate a screenshot, and never narrow a data table.
 - Give an area **one dominant action**. Use secondary/tonal or outlined actions for supporting work; \`primary\`, \`secondary\`, \`surface\`, and semantic colors describe roles, not a mandatory brand.
@@ -211,21 +209,8 @@ MUST NOT:
 - add global visual overrides in \`layout.css\` when the Skeleton theme or presets already own the behavior
 - redesign the global visual language inside a feature PR
 
-Run \`svforge check\` (via npx/bunx) before finishing a feature — it flags duplicated Skeleton primitives and invalid utilities as errors, and reports unregistered UI libraries/arbitrary values as warnings.
+Run \`${pm} run check:design\` when you want to look for exact copies of an existing Skeleton or SVForge component implementation. The checker does not judge styling, class names, layout, or domain-specific compositions. Normal \`${pm} run check\`, \`${pm} run lint\`, and \`${pm} run build\` do not invoke it.
 
-### Optional strict pre-commit hook
-
-No Git hook is installed by default. To opt in while scaffolding or re-adding
-SvelteForge, select Lefthook (CLI: \`sv add svforge=hooks:lefthook\`). It
-installs a \`pre-commit\` hook after dependency installation in a Git
-repository (the install is a no-op until you run \`git init\`; re-run your
-package manager's install command then) that runs \`node svforge-check.mjs
---strict\`: both WARN and ERROR block the commit. Lefthook only invokes it
-when relevant staged \`.svelte\`, \`.html\`, \`.css\`, or \`.json\` files
-changed; when invoked, the checker examines the whole project because it has
-no partial-file mode. Remove it with \`${pm} remove lefthook\`, delete
-\`.lefthook.yml\`, then remove the Lefthook \`prepare\` script entry from
-\`package.json\`.
 
 Components wrap Skeleton classes + Tailwind only — never raw CSS
 - \`cn()\` + \`class\` prop on every component (merge/override)
@@ -337,7 +322,7 @@ const DASHBOARD = (pm: string) => `
 The admin screens are canonical examples agents should copy:
 
 - **\`/admin/users\`** — CRUD data table: the SvelteForge \`Table\` primitive (columns + \`children\` slot for avatar/badge/actions), search filter, create/edit/invite/status flows composed through the shared \`AppDialog\` shell with SvelteForge form primitives, \`Feedback\` for success/error, empty state. Never hand-roll a raw \`<table>\` (see catalogue \`avoid\`).
-- **\`/admin\`** — the canonical page header (\`layout/PageHeader.svelte\`) with ONE primary route action, stats cards (\`Card variant="elevated"\`) + recent list with \`Badge\` status. Equivalent header actions keep the shared Button defaults — never pin a \`size\` on one of them (\`svforge check\`: \`pageHeaderActionSize\`).
+- **\`/admin\`** — the canonical page header (\`layout/PageHeader.svelte\`) with ONE primary route action, stats cards (\`Card variant="elevated"\`) + recent list with \`Badge\` status. Equivalent header actions should share Button defaults; adapt styles when context requires it.
 - **\`/admin/settings\`** — form with client-side validation + \`Feedback\`.
 - **\`AdminLayout\`** — sidebar/mobile drawer with \`aria-expanded\`, \`aria-current\`, labelled navigation.
 - **All UI copy is i18n via Paraglide**: import \`* as m from '#lib/paraglide/messages.js'\` and call \`m.key()\` — never hard-code user-visible text. Keys live in EVERY catalog under \`messages/\` (keep parity across all locales configured in \`project.inlang/settings.json\`).

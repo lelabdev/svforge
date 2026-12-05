@@ -117,12 +117,12 @@ export default defineAddon({
 			// knowledge — the question states WHEN it runs, each label states
 			// its practical consequence. Longer explanations live in the
 			// generated next steps, not in this prompt.
-			question: 'Run strict SVForge design checks before Git commits?',
+			question: 'Run the optional SVForge component-reuse check before Git commits?',
 			type: 'select',
 			default: 'none',
 			options: [
 				{ value: 'none', label: 'None — no automatic commit check' },
-				{ value: 'lefthook', label: 'Lefthook — block commits containing design-system errors or warnings' }
+				{ value: 'lefthook', label: 'Lefthook — run the focused design checker on UI changes' }
 			]
 		})
 		.add('testing', {
@@ -231,17 +231,14 @@ export default defineAddon({
 			);
 		}
 		if (hooks === 'lefthook') {
-			// #416: state the practical consequence and the removal path.
 			lines.push(
-				'Lefthook runs `node svforge-check.mjs --strict` before commits that touch staged UI files — errors AND warnings block the commit.',
-				'This is a development safeguard only: the app runs and builds without it. Remove anytime — remove the lefthook devDependency, delete .lefthook.yml, and drop the `prepare` script line.',
-				`Run the same check manually: \`node svforge-check.mjs --strict\` (or \`${pm} run check\` for the full check).`
+				'Lefthook runs `node svforge-check.mjs` before commits that touch staged Svelte or HTML files.',
+				'This optional check only detects exact component implementation copies. Remove anytime — remove the lefthook devDependency, delete .lefthook.yml, and drop the `prepare` script line.',
+				`Run the same focused check manually with \`${pm} run check:design\`.`
 			);
 		} else {
-			// #416: a None user must know the check exists, is manual, and is
-			// not required for the app to work.
 			lines.push(
-				'No automatic commit check installed (optional). You can still check manually anytime: `node svforge-check.mjs --strict` (or `' + pm + ' run check` for the full check).'
+				'No automatic component-reuse check installed. Run it manually with `' + pm + ' run check:design` when useful; it is not part of check, lint or build.'
 			);
 		}
 		return lines;

@@ -1,6 +1,6 @@
 import prettier from 'eslint-config-prettier';
-import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
+import { existsSync, readFileSync } from 'node:fs';
 import { includeIgnoreFile } from '@eslint/compat';
 import js from '@eslint/js';
 import svelte from 'eslint-plugin-svelte';
@@ -8,7 +8,6 @@ import { defineConfig } from 'eslint/config';
 import globals from 'globals';
 import tailwindcss from 'eslint-plugin-tailwindcss';
 import ts from 'typescript-eslint';
-import svforge from './eslint-plugin-svforge.mjs';
 
 const svelteConfigPath = new URL('./svelte.config.js', import.meta.url);
 const svelteConfig = existsSync(svelteConfigPath) ? (await import(svelteConfigPath.href)).default : undefined;
@@ -28,15 +27,13 @@ if (existsSync(svforgeManifestPath)) {
 				const rootSegments = normalizedRoot.split('/');
 				const sharedComponentDir = ['ui', 'primitives', 'layout'].includes(rootSegments[3]);
 				if (rootSegments.length < 4 || !normalizedRoot.startsWith('src/lib/components/') || rootSegments[3] === 'svforge' || (sharedComponentDir && rootSegments.length === 4)) continue;
-				const globRoot = normalizedRoot;
-				uiIntegrationFiles.push(`${globRoot}/**/*.{svelte,svelte.js,svelte.ts}`);
+				uiIntegrationFiles.push(`${normalizedRoot}/**/*.{svelte,svelte.js,svelte.ts}`);
 			}
 		}
 	} catch {
-		// svforge-check.mjs reports malformed manifest details without disabling normal lint rules.
+		// An unreadable optional manifest must not disable normal lint rules.
 	}
 }
-
 export default defineConfig(
 	includeIgnoreFile(gitignorePath),
 	// SVForge-owned files are machine-managed (the checker embeds a generated
@@ -45,9 +42,6 @@ export default defineConfig(
 	// noise (#325).
 	{
 		ignores: [
-			'svforge-check.mjs',
-			'svforge-design-system-vite-plugin.mjs',
-			'eslint-plugin-svforge.mjs',
 			'src/lib/server/db/auth.schema.ts',
 			'auth-schema.review.ts'
 		]
@@ -98,7 +92,7 @@ export default defineConfig(
 		}
 	},
 	{
-		plugins: { svforge, tailwindcss },
+		plugins: { tailwindcss },
 		settings: {
 			tailwindcss: {
 				// Load the scaffold's real Tailwind v4 entrypoint, including Skeleton,
@@ -107,21 +101,11 @@ export default defineConfig(
 			}
 		},
 		rules: {
-			// Deterministic design-system violations are editor diagnostics too.
-			'svforge/no-design-violations': 'error',
 			// Validate static class candidates against the configured compiler.
 			'tailwindcss/no-custom-classname': 'error'
 		}
 	},
 	...(uiIntegrationFiles.length
-		? [{
-			files: uiIntegrationFiles,
-			rules: {
-				// A registered copy-in integration owns its own component API/classes.
-				// Scope exemptions to its declared roots; keep all other project checks strict.
-				'svforge/no-design-violations': 'off',
-				'tailwindcss/no-custom-classname': 'off'
-			}
-		}]
+		? [{ files: uiIntegrationFiles, rules: { 'tailwindcss/no-custom-classname': 'off' } }]
 		: [])
 );

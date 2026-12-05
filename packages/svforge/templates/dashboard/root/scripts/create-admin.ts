@@ -16,27 +16,16 @@
  * non-destructive no-op for setup automation), 1 = invalid input or failure.
  * Safe to retry.
  */
-import { parseArgs } from 'node:util';
+import { parseArgs, parseEnv } from 'node:util';
 import { readFileSync, existsSync } from 'node:fs';
 import postgres from 'postgres';
 import { drizzle } from 'drizzle-orm/postgres-js';
 import * as schema from '../src/lib/server/db/schema.js';
 import { bootstrapFirstAdmin, AdminExistsError } from '../src/lib/server/first-admin.js';
 
-/** Minimal .env loader — same lookup rules as drizzle-kit (KEY=VALUE lines). */
-function loadDotEnv(): Record<string, string> {
-	const path = '.env';
-	if (!existsSync(path)) return {};
-	const values: Record<string, string> = {};
-	for (const line of readFileSync(path, 'utf8').split('\n')) {
-		const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)\s*$/);
-		if (!match) continue;
-		values[match[1]] = match[2].replace(/^["']|["']$/g, '').trim();
-	}
-	return values;
-}
-
-const dotEnv = loadDotEnv();
+// Use Node's dotenv parser so quoting, escapes and multiline values match the
+// setup script and runtime tooling instead of maintaining a partial parser.
+const dotEnv = existsSync('.env') ? parseEnv(readFileSync('.env', 'utf8')) : {};
 const env = (key: string): string | undefined => process.env[key] ?? dotEnv[key];
 
 const { values } = parseArgs({
