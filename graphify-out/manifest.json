@@ -1,6 +1,6 @@
 {
   "docs/audit-baseline.json": {
-    "ast_hash": "0962f18755bbac7ba87b6e63c848d3ff",
+    "ast_hash": "bcf9fadf61faf8597363e2a0930e3da3",
     "semantic_hash": ""
   },
   "docs/release-plan.schema.json": {
@@ -12,7 +12,7 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "ast_hash": "156da83bf320893101297b919a6b34ca",
+    "ast_hash": "913c0223629d6467dba1752a961ddba7",
     "semantic_hash": ""
   },
   "packages/addon-kit/package.json": {
@@ -504,7 +504,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/package.json": {
-    "ast_hash": "3853589088076545194ae69749211121",
+    "ast_hash": "a5415123becf37dfa87657fd592a219c",
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/root/eslint-plugin-svforge.mjs": {
@@ -672,7 +672,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/package.json": {
-    "ast_hash": "136708ac6e75b6a334fefb5c372e5fe9",
+    "ast_hash": "55624d1cc17356801195fe7fe455a37e",
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/root/scripts/create-admin.ts": {
@@ -1056,7 +1056,7 @@
     "semantic_hash": ""
   },
   "tests/audit.test.ts": {
-    "ast_hash": "05e73befd5e3c59a89328455543c32f0",
+    "ast_hash": "af9ca44738bb211cde9c39d05e19b898",
     "semantic_hash": ""
   },
   "tests/auth-schema-check.test.ts": {
@@ -1768,7 +1768,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/docs/sveltekit-compatibility.md": {
-    "ast_hash": "b73306e59f9624bd4e9d0b616ad72646",
+    "ast_hash": "9cd3575133bad1966e81dfe61e69a0a9",
     "semantic_hash": ""
   },
   ".changeset/config.json": {
@@ -2180,7 +2180,7 @@
     "semantic_hash": ""
   },
   "docker/examples/app/package.json": {
-    "ast_hash": "52a734f1a1afc176c2d7f08256764405",
+    "ast_hash": "e2ba858f8fc44aa05f7049e568fa1430",
     "semantic_hash": ""
   },
   "docker/examples/app/src/routes/+page.server.ts": {
@@ -2337,6 +2337,10 @@
   },
   ".changeset/quiet-cars-repair.md": {
     "ast_hash": "7b7ad1cb9d67f0b7dee2256a822dfc64",
+    "semantic_hash": ""
+  },
+  ".changeset/safe-packages-upgrade.md": {
+    "ast_hash": "970437ad9b967269915e60b0b2e33b49",
     "semantic_hash": ""
   }
 }
