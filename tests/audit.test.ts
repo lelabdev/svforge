@@ -137,7 +137,7 @@ describe('dependency audit (#351)', () => {
 		const copies = collectPackages().filter((pkg) => pkg.name === 'minimatch');
 		expect(copies.length).toBeGreaterThan(0);
 		for (const pkg of copies) {
-			expect(versionAtLeast(pkg.version, '11.0.1'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
+			expect(versionAtLeast(pkg.version, '11.0.8'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
 		}
 	});
 
@@ -147,7 +147,45 @@ describe('dependency audit (#351)', () => {
 			const version = overrides?.minimatch;
 			expect(version, `${manifest}: minimatch must be explicitly pinned`).toBeDefined();
 			expect(version.startsWith('11.'), `${manifest}: minimatch must stay on patched v11`).toBe(true);
-			expect(versionAtLeast(version, '11.0.1'), `${manifest}: minimatch@${version}`).toBe(true);
+			expect(versionAtLeast(version, '11.0.8'), `${manifest}: minimatch@${version}`).toBe(true);
+		}
+	});
+
+	it('pins patched cross-spawn in the repository and generated Base/Dashboard manifests', () => {
+		for (const manifest of ['package.json', 'packages/svforge/templates/base/package.json', 'packages/svforge/templates/dashboard/package.json']) {
+			const overrides = JSON.parse(readFileSync(join(process.cwd(), manifest), 'utf8')).overrides;
+			expect(overrides?.['cross-spawn'], `${manifest}: cross-spawn must be explicitly pinned`).toBe('7.1.0');
+		}
+		for (const pkg of collectPackages().filter((entry) => entry.name === 'cross-spawn')) {
+			expect(versionAtLeast(pkg.version, '7.1.0'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
+		}
+	});
+
+	it('keeps SvelteKit and adapter manifest floors on patched releases', () => {
+		const kitManifests = [
+			'packages/svforge/templates/base/package.json',
+			'packages/svforge/templates/dashboard/package.json',
+			'docker/examples/app/package.json'
+		];
+		for (const manifest of kitManifests) {
+			const pkg = JSON.parse(readFileSync(join(process.cwd(), manifest), 'utf8'));
+			const kitRange = pkg.dependencies?.['@sveltejs/kit'] ?? pkg.devDependencies?.['@sveltejs/kit'];
+			expect(versionAtLeast(kitRange?.replace(/^[~^]/, ''), '3.1.1'), `${manifest}: Kit floor ${kitRange}`).toBe(true);
+		}
+		const consumer = JSON.parse(readFileSync(join(process.cwd(), 'docker/examples/app/package.json'), 'utf8'));
+		expect(versionAtLeast(consumer.devDependencies['@sveltejs/adapter-node'].replace(/^[~^]/, ''), '6.0.1')).toBe(true);
+	});
+
+	it('resolves patched ws, Kit and adapter-node versions in all audited lockfiles', () => {
+		const packages = collectPackages();
+		for (const pkg of packages.filter((entry) => entry.name === 'ws')) {
+			expect(versionAtLeast(pkg.version, '8.23.0'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
+		}
+		for (const pkg of packages.filter((entry) => entry.name === '@sveltejs/kit')) {
+			expect(versionAtLeast(pkg.version, '3.1.1'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
+		}
+		for (const pkg of packages.filter((entry) => entry.name === '@sveltejs/adapter-node')) {
+			expect(versionAtLeast(pkg.version, '6.0.1'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
 		}
 	});
 
