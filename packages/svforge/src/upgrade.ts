@@ -82,9 +82,13 @@ export interface UpgradeResult {
 	applied: number;
 	/** Versioned backup directory (project-relative), when backups were made. */
 	backupDir?: string;
-	/** True when a mid-apply failure reverted every write (#327 atomicity). */
+	/** True only when a failed apply was completely restored (#327 atomicity). */
 	rolledBack: boolean;
-	/** Error message when rolledBack. */
+	/** True when rollback left at least one path unrestored. */
+	rollbackFailed?: boolean;
+	/** Paths that could not be restored. */
+	rollbackFailures?: string[];
+	/** Error message when apply failed. */
 	error?: string;
 	/** Aggregate plan summary. */
 	summary: UpgradePlan['summary'];
@@ -217,7 +221,7 @@ function toResult(
 	toVersion: string,
 	plan: UpgradePlan,
 	changes: ChangelogEntry[],
-	applied: Pick<ApplyResult, 'dryRun' | 'applied' | 'rolledBack' | 'error' | 'backupDir'>
+	applied: Pick<ApplyResult, 'dryRun' | 'applied' | 'rolledBack' | 'rollbackFailed' | 'rollbackFailures' | 'error' | 'backupDir'>
 ): UpgradeResult {
 	const files: UpgradeFile[] = plan.operations.map((op) => ({
 		path: op.path,
@@ -242,6 +246,7 @@ function toResult(
 		applied: applied.applied,
 		rolledBack: applied.rolledBack,
 		...(applied.error ? { error: applied.error } : {}),
+		...(applied.rollbackFailed ? { rollbackFailed: true, rollbackFailures: applied.rollbackFailures } : {}),
 		...(applied.backupDir ? { backupDir: applied.backupDir } : {}),
 		summary: plan.summary
 	};
@@ -275,6 +280,10 @@ export function printUpgradeResult(result: UpgradeResult): void {
 		`\n  ${result.applied} operation(s) applied, ${result.operations.filter((op) => op.resolution === 'unchanged').length} unchanged, ${conflicts} conflict(s), ${result.operations.filter((op) => op.resolution === 'skipped').length} skipped.`
 	);
 	if (result.backupDir) console.log(`  Backups: ${result.backupDir}`);
-	if (result.rolledBack) console.log(`  ✗ FAILED, rolled back: ${result.error}`);
+	if (result.error) {
+		console.log(`  ✗ FAILED${result.rollbackFailed ? ', rollback incomplete' : ', rolled back'}: ${result.error}`);
+		if (result.rollbackFailures?.length) console.log(`  Paths still needing restoration: ${result.rollbackFailures.join(', ')}`);
+		if (result.rollbackFailed && result.backupDir) console.log(`  Recovery backup preserved at: ${result.backupDir}`);
+	}
 	console.log('');
 }

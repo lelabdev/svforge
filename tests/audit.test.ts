@@ -137,7 +137,7 @@ describe('dependency audit (#351)', () => {
 		const copies = collectPackages().filter((pkg) => pkg.name === 'minimatch');
 		expect(copies.length).toBeGreaterThan(0);
 		for (const pkg of copies) {
-			expect(versionAtLeast(pkg.version, '11.0.8'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
+			expect(versionAtLeast(pkg.version, '11.0.10'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
 		}
 	});
 
@@ -147,17 +147,17 @@ describe('dependency audit (#351)', () => {
 			const version = overrides?.minimatch;
 			expect(version, `${manifest}: minimatch must be explicitly pinned`).toBeDefined();
 			expect(version.startsWith('11.'), `${manifest}: minimatch must stay on patched v11`).toBe(true);
-			expect(versionAtLeast(version, '11.0.8'), `${manifest}: minimatch@${version}`).toBe(true);
+			expect(versionAtLeast(version, '11.0.10'), `${manifest}: minimatch@${version}`).toBe(true);
 		}
 	});
 
 	it('pins patched cross-spawn in the repository and generated Base/Dashboard manifests', () => {
 		for (const manifest of ['package.json', 'packages/svforge/templates/base/package.json', 'packages/svforge/templates/dashboard/package.json']) {
 			const overrides = JSON.parse(readFileSync(join(process.cwd(), manifest), 'utf8')).overrides;
-			expect(overrides?.['cross-spawn'], `${manifest}: cross-spawn must be explicitly pinned`).toBe('7.1.0');
+			expect(overrides?.['cross-spawn'], `${manifest}: cross-spawn must be explicitly pinned`).toBe('7.1.1');
 		}
 		for (const pkg of collectPackages().filter((entry) => entry.name === 'cross-spawn')) {
-			expect(versionAtLeast(pkg.version, '7.1.0'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
+			expect(versionAtLeast(pkg.version, '7.1.1'), `${pkg.lockfile}: ${pkg.name}@${pkg.version}`).toBe(true);
 		}
 	});
 

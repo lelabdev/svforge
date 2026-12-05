@@ -750,6 +750,8 @@ export interface ApplyOptions {
 	dryRun?: boolean;
 	/** Fixed timestamp source (tests / deterministic backups). */
 	now?: Date;
+	/** @internal Deterministic fault injection for rollback regression tests. */
+	testHook?: (event: 'after-apply' | 'before-tracking-write' | 'remove-move-target' | 'restore-move-source' | 'restore-file' | 'restore-tracking', path: string) => void;
 }
 
 export interface ApplyResult {
@@ -758,9 +760,13 @@ export interface ApplyResult {
 	applied: number;
 	/** Backup directory (project-relative) when destructive writes happened. */
 	backupDir?: string;
-	/** True when a mid-apply failure reverted every completed write. */
+	/** True only when a failed apply was completely restored. */
 	rolledBack: boolean;
-	/** Populated when rolledBack — the original error message. */
+	/** True when restoration could not restore every changed path. */
+	rollbackFailed?: boolean;
+	/** Paths that could not be restored. */
+	rollbackFailures?: string[];
+	/** Populated when apply fails — the original error message. */
 	error?: string;
 }
 
@@ -771,8 +777,8 @@ interface JournalEntry {
 	existed: boolean;
 	/** Project-relative backup path of the ORIGINAL content (when existed). */
 	backupPath?: string;
-	/** Content to restore for a move source (kept in memory — small files). */
-	moveFrom?: string;
+	/** Project-relative source path for a move. */
+	moveFromPath?: string;
 }
 
 function pruneEmptyDirs(projectRoot: string, dir: string): void {
@@ -788,6 +794,8 @@ function pruneEmptyDirs(projectRoot: string, dir: string): void {
 	}
 }
 
+const TRACKING_RECOVERY_FILE = 'tracking-recovery.json';
+
 function stamp(now: Date): string {
 	return now.toISOString().replace(/[:.]/g, '-');
 }
@@ -797,7 +805,7 @@ function stamp(now: Date): string {
  * timestamped directory; any failure rolls back every completed write — files
  * AND the tracking file — so the project is left exactly as it was (#327).
  * Backup and tracking destinations are containment-checked like recipe paths
- * (#386); after a rollback the freshly created backup directory is removed.
+ * (#386); recovery backups survive whenever any restoration is incomplete.
  */
 export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot: string, options: ApplyOptions = {}): ApplyResult {
 	const dryRun = options.dryRun ?? false;
@@ -846,6 +854,7 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 		}
 		mkdirSync(candidate, { recursive: true });
 		selectedBackup = candidate;
+		backupDir = candidate.slice(projectRoot.length + 1);
 		return candidate;
 	};
 
@@ -853,8 +862,14 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 		const backupPath = join(backupRootDir, dest);
 		mkdirSync(dirname(backupPath), { recursive: true });
 		copyFileSync(safeProjectPath(projectRoot, dest, 'backup source'), backupPath);
-		return backupPath;
+		return backupPath.slice(projectRoot.length + 1);
 	};
+	const backupPaths = new Map<string, string>();
+	const backedUpPaths = new Set<string>();
+
+	const trackingPath = join(projectRoot, TRACKING_FILE);
+	let trackingMutationStarted = false;
+	let trackingRecoveryPath: string | undefined;
 
 	const writeTracking = () => {
 		const tracking = loadTrackingFile(projectRoot);
@@ -884,13 +899,37 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 			fileChecksums: checksums,
 			updatedAt: now.toISOString()
 		};
+		const backupRootDir = ensureBackupDir();
+		const recoveryContents = JSON.stringify({
+			exists: trackingSnapshot !== undefined,
+			...(trackingSnapshot !== undefined ? { contents: trackingSnapshot } : {})
+		});
+		for (let suffix = 0; ; suffix++) {
+			const recoveryName = suffix === 0 ? TRACKING_RECOVERY_FILE : `tracking-recovery-${suffix}.json`;
+			const overlapsFileBackup = [...backedUpPaths].some((path) =>
+				path === recoveryName || path.startsWith(`${recoveryName}/`) || recoveryName.startsWith(`${path}/`)
+			);
+			if (overlapsFileBackup) continue;
+			const candidate = safeProjectPath(
+				projectRoot,
+				join(backupRootDir.slice(projectRoot.length + 1), recoveryName),
+				'tracking recovery backup'
+			);
+			try {
+				writeFileSync(candidate, recoveryContents, { flag: 'wx' });
+				trackingRecoveryPath = candidate;
+				break;
+			} catch (error) {
+				if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
+			}
+		}
+		trackingMutationStarted = true;
+		options.testHook?.('before-tracking-write', TRACKING_FILE);
 		saveTrackingFile(projectRoot, tracking);
 	};
 
-	// Exact pre-apply state of the tracking file — writeTracking runs INSIDE
-	// the try below, so a rollback must be able to restore it byte for byte
-	// (#327 atomicity).
-	const trackingPath = join(projectRoot, TRACKING_FILE);
+	// Snapshot bytes before any effects so a tracking write failure is recoverable
+	// from disk, including apply-only upgrades that otherwise need no backup dir.
 	const trackingSnapshot = lstatSafe(trackingPath) ? readFileSync(trackingPath, 'utf-8') : undefined;
 
 	try {
@@ -902,9 +941,17 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 			if (op.action === 'dependency' || op.action === 'script') toBackup.push('package.json');
 		}
 		const uniqueBackups = [...new Set(toBackup)].filter((dest) => existsSync(join(projectRoot, dest)));
+		for (const dest of uniqueBackups) {
+			if (statSync(join(projectRoot, dest)).isDirectory()) {
+				throw new Error(`Cannot back up "${dest}": destination is a directory.`);
+			}
+		}
 		if (uniqueBackups.length > 0) {
 			const backupRootDir = ensureBackupDir();
-			for (const dest of uniqueBackups) backupOf(dest, backupRootDir);
+			for (const dest of uniqueBackups) {
+				backupPaths.set(dest, backupOf(dest, backupRootDir));
+				backedUpPaths.add(dest);
+			}
 			backupDir = backupRootDir.slice(projectRoot.length + 1);
 		}
 
@@ -914,6 +961,9 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 				const manifestPath = Object.keys(recipe.files).find((p) => resolveDestination(p, recipe.rootPaths) === op.path);
 				if (!manifestPath) throw new Error(`Apply lost the recipe content for "${op.path}".`);
 				const full = safeProjectPath(projectRoot, op.path, `applied ${op.action}`);
+				if (existsSync(full) && statSync(full).isDirectory()) {
+					throw new Error(`Cannot apply "${op.path}": destination is a directory.`);
+				}
 				const existed = existsSync(full);
 				// Journal BEFORE mutating: if mkdir/write fails after changing the
 				// filesystem, rollback must already know how to undo this operation.
@@ -970,7 +1020,10 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 				// is half-moved. Both undo halves are safe no-ops when nothing (or
 				// only part) was written: rmSync(force) on an absent target, and
 				// rewriting identical content over an intact source.
-				journal.push({ dest: op.to, existed: false, moveFrom: content });
+				if (existsSync(toFull) && statSync(toFull).isDirectory()) {
+					throw new Error(`Cannot apply move to "${op.to}": destination is a directory.`);
+				}
+				journal.push({ dest: op.to, existed: false, moveFromPath: op.from, backupPath: backupPaths.get(op.from) });
 				mkdirSync(dirname(toFull), { recursive: true });
 				writeFileSync(toFull, content);
 				rmSync(fromFull, { force: true });
@@ -978,10 +1031,14 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 				return;
 			}
 			if (op.action === 'delete') {
+				const full = safeProjectPath(projectRoot, op.path, 'applied deletion');
+				if (existsSync(full) && statSync(full).isDirectory()) {
+					throw new Error(`Cannot delete "${op.path}": destination is a directory.`);
+				}
 				// Journal BEFORE mutating: rm/pruning can fail after the file or
 				// its parent directory has already been removed.
 				journal.push({ dest: op.path, existed: true });
-				rmSync(safeProjectPath(projectRoot, op.path, 'applied deletion'), { force: true });
+				rmSync(full, { force: true });
 				pruneEmptyDirs(projectRoot, dirname(join(projectRoot, op.path)));
 				return;
 			}
@@ -996,65 +1053,116 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 			if (op.action === 'move') return 2;
 			return 3;
 		};
-		for (const op of [...applicable].sort((a, b) => order(a) - order(b))) applyOne(op);
+		for (const op of [...applicable].sort((a, b) => order(a) - order(b))) {
+			applyOne(op);
+			options.testHook?.('after-apply', op.path);
+		}
 
 		// ── Phase 3: tracking — INSIDE the rollback-protected try, as the
 		// LAST write (#327): a failure here must roll the whole apply back,
 		// never leave files upgraded with stale or absent tracking.
 		writeTracking();
+		if (trackingRecoveryPath) {
+			try {
+				rmSync(trackingRecoveryPath, { force: true });
+				trackingRecoveryPath = undefined;
+			} catch {
+				// A stale recovery record is safer than turning a successful apply into failure.
+			}
+		}
+		if (uniqueBackups.length === 0 && selectedBackup) {
+			try {
+				rmSync(selectedBackup, { recursive: true, force: true });
+				pruneEmptyDirs(projectRoot, dirname(selectedBackup));
+				selectedBackup = undefined;
+				backupDir = undefined;
+			} catch {
+				// Best-effort cleanup of an empty, recovery-only backup directory.
+			}
+		}
 	} catch (error) {
 		// ── Rollback: undo every completed write, newest first ──
+		const rollbackFailures = new Set<string>();
+		const recordFailure = (path: string) => rollbackFailures.add(path);
 		for (let i = journal.length - 1; i >= 0; i--) {
 			const entry = journal[i];
-			const full = safeProjectPath(projectRoot, entry.dest, 'rollback');
-			try {
-				if (entry.moveFrom !== undefined) {
-					// A move wrote `to` and deleted `from` — reverse both halves.
-					rmSync(full, { force: true });
-					pruneEmptyDirs(projectRoot, dirname(full));
-					const from = operationsSourcePath(plan, entry);
-					if (from) {
-						const fromFull = join(projectRoot, from);
-						// The apply pruned the now-empty source parent dirs (#327):
-						// recreate them FIRST, or this write dies with ENOENT —
-						// swallowed by the best-effort catch below — and the source
-						// file is silently LOST.
-						mkdirSync(dirname(fromFull), { recursive: true });
-						writeFileSync(fromFull, entry.moveFrom);
+			if (entry.moveFromPath !== undefined) {
+				// A move has two independent recovery obligations. A failure to
+				// remove the target must not prevent restoring its source.
+				try {
+					const target = safeProjectPath(projectRoot, entry.dest, 'rollback move target');
+					options.testHook?.('remove-move-target', entry.dest);
+					rmSync(target, { force: true });
+					pruneEmptyDirs(projectRoot, dirname(target));
+				} catch {
+					recordFailure(entry.dest);
+				}
+				try {
+					const source = safeProjectPath(projectRoot, entry.moveFromPath, 'rollback move source');
+					options.testHook?.('restore-move-source', entry.moveFromPath);
+					const sourceBackup = entry.backupPath
+						? safeProjectPath(projectRoot, entry.backupPath, 'rollback move backup')
+						: undefined;
+					if (!sourceBackup || !existsSync(sourceBackup)) {
+						recordFailure(entry.moveFromPath);
+						continue;
 					}
-				} else if (entry.existed) {
-					const manifestPath = Object.keys(recipe.files).find((p) => resolveDestination(p, recipe.rootPaths) === entry.dest);
-					// The apply may have PRUNED this file's parent dirs (a delete of
-					// the last file in a nested directory, or the source half of a
-					// move): recreate them FIRST, or this restore dies with ENOENT —
-					// swallowed by the best-effort catch below — and the file is
-					// silently LOST (same pattern as the move rollback above).
+					mkdirSync(dirname(source), { recursive: true });
+					copyFileSync(sourceBackup, source);
+				} catch {
+					recordFailure(entry.moveFromPath);
+				}
+				continue;
+			}
+			try {
+				const full = safeProjectPath(projectRoot, entry.dest, 'rollback');
+				if (entry.existed) {
 					mkdirSync(dirname(full), { recursive: true });
-					// Restore from the SELECTED backup dir — on a same-second
-					// collision that is the SUFFIXED directory, never the
-					// unsuffixed backupBase (#327).
-					const backupPath = selectedBackup ? join(selectedBackup, entry.dest) : undefined;
-					if (backupPath && existsSync(backupPath)) copyFileSync(backupPath, full);
-					else if (manifestPath) writeFileSync(full, recipe.files[manifestPath]);
+					const backupPath = selectedBackup
+						? safeProjectPath(projectRoot, join(selectedBackup.slice(projectRoot.length + 1), entry.dest), 'rollback backup source')
+						: undefined;
+					if (!backupPath || !existsSync(backupPath)) {
+						recordFailure(entry.dest);
+						continue;
+					}
+					options.testHook?.('restore-file', entry.dest);
+					copyFileSync(backupPath, full);
 				} else {
 					rmSync(full, { force: true });
 					pruneEmptyDirs(projectRoot, dirname(full));
 				}
 			} catch {
-				// Best-effort rollback: keep unwinding the remaining entries.
+				// Keep unwinding other paths even when one restoration fails.
+				recordFailure(entry.dest);
 			}
 		}
-		// Restore the tracking file to its exact pre-apply state (#327).
-		try {
-			if (trackingSnapshot === undefined) rmSync(trackingPath, { force: true });
-			else writeFileSync(trackingPath, trackingSnapshot);
-		} catch {
-			// Best-effort: the journal unwind above already restored the files.
+		// Tracking is only restored if its write was actually reached. Its
+		// original bytes (or absent state) are persisted before that write.
+		if (trackingMutationStarted) {
+			try {
+				if (!trackingRecoveryPath || !existsSync(trackingRecoveryPath)) {
+					recordFailure(TRACKING_FILE);
+				} else {
+					const recovery = JSON.parse(readFileSync(trackingRecoveryPath, 'utf-8')) as { exists: boolean; contents?: string };
+					const fullTrackingPath = safeProjectPath(projectRoot, TRACKING_FILE, 'rollback tracking');
+					const currentTracking = lstatSafe(fullTrackingPath) ? readFileSync(fullTrackingPath, 'utf-8') : undefined;
+					if (recovery.exists) {
+						if (typeof recovery.contents !== 'string') recordFailure(TRACKING_FILE);
+						else if (currentTracking !== recovery.contents) {
+							options.testHook?.('restore-tracking', TRACKING_FILE);
+							writeFileSync(fullTrackingPath, recovery.contents);
+						}
+					} else if (currentTracking !== undefined) {
+					options.testHook?.('restore-tracking', TRACKING_FILE);
+						rmSync(fullTrackingPath, { force: true });
+					}
+				}
+			} catch {
+				recordFailure(TRACKING_FILE);
+			}
 		}
-		// The project is unchanged again — the fresh backup must not survive as
-		// a stray claiming content that is no longer applied: remove the
-		// SELECTED (possibly suffixed) directory, then prune its empty parents.
-		if (selectedBackup) {
+		// Only discard the recovery copy when every rollback operation succeeded.
+		if (selectedBackup && rollbackFailures.size === 0) {
 			try {
 				rmSync(selectedBackup, { recursive: true, force: true });
 				pruneEmptyDirs(projectRoot, dirname(selectedBackup));
@@ -1062,10 +1170,16 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 				// Best-effort.
 			}
 		}
+		const failedPaths = [...rollbackFailures];
 		return {
 			dryRun: false,
 			applied: 0,
-			rolledBack: true,
+			rolledBack: failedPaths.length === 0,
+			...(failedPaths.length > 0 ? {
+				rollbackFailed: true,
+				rollbackFailures: failedPaths,
+				backupDir: backupDir ?? (selectedBackup ? selectedBackup.slice(projectRoot.length + 1) : undefined)
+			} : {}),
 			error: error instanceof Error ? error.message : String(error)
 		};
 	}
@@ -1076,10 +1190,4 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 		rolledBack: false,
 		...(backupDir ? { backupDir } : {})
 	};
-}
-
-/** Recover a move's SOURCE path from the plan (rollback bookkeeping). */
-function operationsSourcePath(plan: UpgradePlan, entry: JournalEntry): string | undefined {
-	const op = plan.operations.find((candidate) => candidate.action === 'move' && candidate.to === entry.dest);
-	return op?.from;
 }

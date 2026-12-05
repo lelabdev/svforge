@@ -1,12 +1,14 @@
 import { describe, it, expect } from 'vitest';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { delimiter, dirname, join } from 'node:path';
-import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, statSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync, existsSync, readdirSync, statSync, chmodSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { ROOT } from './helpers';
 import { COMPAT_MANIFEST } from '../packages/svforge/src/compat';
 import { buildManifest } from '../packages/svforge/src/ai-context';
 import { scaffoldedAgents } from '../packages/svforge/src/scaffolded-agents';
+import { BASE_RECIPE } from '../packages/svforge/src/upgrade';
+import { initTrackingJson, TRACKING_FILE } from '../packages/addon-kit/src/upgrade';
 
 /**
  * REAL-BIN behavioral coverage (#426 review): the previous review round
@@ -59,6 +61,7 @@ function runBin(args: string[], cwd: string, env: Record<string, string> = {}): 
 	const result = spawnSync(process.execPath, [BIN, ...args], {
 		cwd,
 		encoding: 'utf8',
+		maxBuffer: 10 * 1024 * 1024,
 		env: { ...process.env, SV_STUB_LOG: logPath, ...env }
 	});
 	const stubLog = existsSync(logPath)
@@ -369,6 +372,83 @@ describe('real bin — svforge add (#426 review)', () => {
 		expect(applied.code).toBe(1);
 		expect(applied.stubLog).toEqual([]);
 		rmSync(cwd, { recursive: true, force: true });
+	});
+});
+
+describe('real bin — svforge upgrade failure recovery (#700)', () => {
+	it('returns non-zero and reports complete rollback in text and JSON, with or without --force', () => {
+		if (process.getuid?.() === 0) return; // chmod-based write failure cannot be exercised as root.
+		const sourcePaths = Object.keys(BASE_RECIPE.files).filter((path) => !BASE_RECIPE.rootPaths.includes(path));
+		const firstManifestPath = sourcePaths[0];
+		const firstFile = `src${firstManifestPath}`;
+		const firstParent = dirname(firstFile);
+		const blockedManifestPath = [...sourcePaths].reverse().find((path) => dirname(`src${path}`) !== firstParent)!;
+		const blockedFile = `src${blockedManifestPath}`;
+		const original = 'user original bytes\n';
+
+		for (const json of [false, true]) {
+			for (const force of [false, true]) {
+				const cwd = mkdtempSync(join(tmpdir(), 'sf-realbin-upgrade-complete-'));
+				mkdirSync(dirname(join(cwd, firstFile)), { recursive: true });
+				mkdirSync(dirname(join(cwd, blockedFile)), { recursive: true });
+				writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: {}, devDependencies: {}, scripts: {} }));
+				writeFileSync(join(cwd, firstFile), original);
+				writeFileSync(join(cwd, TRACKING_FILE), initTrackingJson('base', '1.0.0', { [firstManifestPath]: original }, BASE_RECIPE.rootPaths));
+				chmodSync(dirname(join(cwd, blockedFile)), 0o555);
+				const run = runBin(['upgrade', 'base', ...(force ? ['--force'] : []), ...(json ? ['--json'] : [])], cwd);
+				mkdirSync(dirname(join(cwd, blockedFile)), { recursive: true });
+				chmodSync(dirname(join(cwd, blockedFile)), 0o755);
+
+				expect(run.code).toBe(1);
+				if (json) {
+					const result = JSON.parse(run.stdout);
+					expect(result.rolledBack).toBe(true);
+					expect(result.rollbackFailed).toBeUndefined();
+					expect(result.error).toBeTruthy();
+					expect(result.backupDir).toBeUndefined();
+				} else {
+					expect(run.stdout).toContain('FAILED, rolled back:');
+					expect(run.stdout).not.toContain('Recovery backup preserved at:');
+				}
+				expect(readFileSync(join(cwd, firstFile), 'utf8')).toBe(original);
+				rmSync(cwd, { recursive: true, force: true });
+			}
+		}
+	});
+
+	it('returns non-zero and reports incomplete recovery in text and JSON, with or without --force', () => {
+		if (process.getuid?.() === 0) return; // chmod-based write failure cannot be exercised as root.
+		const manifestPath = Object.keys(BASE_RECIPE.files).find((path) => !BASE_RECIPE.rootPaths.includes(path))!;
+		const projectFile = `src${manifestPath}`;
+		const original = 'user original bytes\n';
+
+		for (const json of [false, true]) {
+			for (const force of [false, true]) {
+				const cwd = mkdtempSync(join(tmpdir(), 'sf-realbin-upgrade-failure-'));
+				mkdirSync(dirname(join(cwd, projectFile)), { recursive: true });
+				writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: {}, devDependencies: {}, scripts: {} }));
+				writeFileSync(join(cwd, projectFile), original);
+				writeFileSync(join(cwd, TRACKING_FILE), initTrackingJson('base', '1.0.0', { [manifestPath]: original }, BASE_RECIPE.rootPaths));
+				chmodSync(join(cwd, projectFile), 0o444);
+				const args = ['upgrade', 'base', ...(force ? ['--force'] : []), ...(json ? ['--json'] : [])];
+				const run = runBin(args, cwd);
+
+				expect(run.code).toBe(1);
+				if (json) {
+					const result = JSON.parse(run.stdout);
+					expect(result.rollbackFailed).toBe(true);
+					expect(result.rollbackFailures).toContain(projectFile);
+					expect(result.backupDir).toBeTruthy();
+					expect(existsSync(join(cwd, result.backupDir, projectFile))).toBe(true);
+					expect(readFileSync(join(cwd, result.backupDir, projectFile), 'utf8')).toBe(original);
+				} else {
+					expect(run.stdout).toContain('rollback incomplete');
+					expect(run.stdout).toContain(projectFile);
+					expect(run.stdout).toContain('Recovery backup preserved at:');
+				}
+				rmSync(cwd, { recursive: true, force: true });
+			}
+		}
 	});
 });
 
