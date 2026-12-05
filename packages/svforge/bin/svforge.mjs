@@ -417,7 +417,8 @@ async function main() {
 				api.printUpgradeResult(result);
 			}
 			const conflicts = result.operations.filter((op) => op.resolution === 'conflict').length;
-			process.exitCode = conflicts > 0 && !force ? 1 : 0;
+			const applyFailed = result.error || result.rollbackFailed;
+			process.exitCode = applyFailed || (conflicts > 0 && !force) ? 1 : 0;
 		} catch (e) {
 			console.error(`Upgrade failed: ${e instanceof Error ? e.message : e}`);
 			process.exitCode = 1;

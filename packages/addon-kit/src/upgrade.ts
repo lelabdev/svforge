@@ -758,9 +758,13 @@ export interface ApplyResult {
 	applied: number;
 	/** Backup directory (project-relative) when destructive writes happened. */
 	backupDir?: string;
-	/** True when a mid-apply failure reverted every completed write. */
+	/** True only when a failed apply was completely restored. */
 	rolledBack: boolean;
-	/** Populated when rolledBack — the original error message. */
+	/** True when restoration could not restore every changed path. */
+	rollbackFailed?: boolean;
+	/** Paths that could not be restored. */
+	rollbackFailures?: string[];
+	/** Populated when apply fails — the original error message. */
 	error?: string;
 }
 
@@ -1004,10 +1008,15 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 		writeTracking();
 	} catch (error) {
 		// ── Rollback: undo every completed write, newest first ──
+		const rollbackFailures: string[] = [];
 		for (let i = journal.length - 1; i >= 0; i--) {
 			const entry = journal[i];
-			const full = safeProjectPath(projectRoot, entry.dest, 'rollback');
 			try {
+				const full = safeProjectPath(projectRoot, entry.dest, 'rollback');
+				// A path may have become a directory after planning. A failed
+				// write to that directory did not change it; do not mistake it for
+				// an unrestored file (or attempt to overwrite it during rollback).
+				if (existsSync(full) && statSync(full).isDirectory()) continue;
 				if (entry.moveFrom !== undefined) {
 					// A move wrote `to` and deleted `from` — reverse both halves.
 					rmSync(full, { force: true });
@@ -1023,7 +1032,6 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 						writeFileSync(fromFull, entry.moveFrom);
 					}
 				} else if (entry.existed) {
-					const manifestPath = Object.keys(recipe.files).find((p) => resolveDestination(p, recipe.rootPaths) === entry.dest);
 					// The apply may have PRUNED this file's parent dirs (a delete of
 					// the last file in a nested directory, or the source half of a
 					// move): recreate them FIRST, or this restore dies with ENOENT —
@@ -1035,13 +1043,17 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 					// unsuffixed backupBase (#327).
 					const backupPath = selectedBackup ? join(selectedBackup, entry.dest) : undefined;
 					if (backupPath && existsSync(backupPath)) copyFileSync(backupPath, full);
-					else if (manifestPath) writeFileSync(full, recipe.files[manifestPath]);
+					else {
+						rollbackFailures.push(entry.dest);
+						continue;
+					}
 				} else {
 					rmSync(full, { force: true });
 					pruneEmptyDirs(projectRoot, dirname(full));
 				}
 			} catch {
-				// Best-effort rollback: keep unwinding the remaining entries.
+				// Keep unwinding other paths even when one restoration fails.
+				rollbackFailures.push(entry.dest);
 			}
 		}
 		// Restore the tracking file to its exact pre-apply state (#327).
@@ -1049,12 +1061,10 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 			if (trackingSnapshot === undefined) rmSync(trackingPath, { force: true });
 			else writeFileSync(trackingPath, trackingSnapshot);
 		} catch {
-			// Best-effort: the journal unwind above already restored the files.
+			rollbackFailures.push(TRACKING_FILE);
 		}
-		// The project is unchanged again — the fresh backup must not survive as
-		// a stray claiming content that is no longer applied: remove the
-		// SELECTED (possibly suffixed) directory, then prune its empty parents.
-		if (selectedBackup) {
+		// Only discard the recovery copy when every rollback operation succeeded.
+		if (selectedBackup && rollbackFailures.length === 0) {
 			try {
 				rmSync(selectedBackup, { recursive: true, force: true });
 				pruneEmptyDirs(projectRoot, dirname(selectedBackup));
@@ -1065,7 +1075,12 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 		return {
 			dryRun: false,
 			applied: 0,
-			rolledBack: true,
+			rolledBack: rollbackFailures.length === 0,
+			...(rollbackFailures.length > 0 ? {
+				rollbackFailed: true,
+				rollbackFailures,
+				backupDir: backupDir ?? (selectedBackup ? selectedBackup.slice(projectRoot.length + 1) : undefined)
+			} : {}),
 			error: error instanceof Error ? error.message : String(error)
 		};
 	}

@@ -12,7 +12,7 @@
     "semantic_hash": ""
   },
   "package.json": {
-    "ast_hash": "9f2f57ee664b1c3df18ddb24313653ec",
+    "ast_hash": "156da83bf320893101297b919a6b34ca",
     "semantic_hash": ""
   },
   "packages/addon-kit/package.json": {
@@ -36,7 +36,7 @@
     "semantic_hash": ""
   },
   "packages/addon-kit/src/upgrade.ts": {
-    "ast_hash": "e172fadf355a5ebe97b4685d74b7561f",
+    "ast_hash": "625b908467f4da3ea2882dec22b75ac7",
     "semantic_hash": ""
   },
   "packages/addon-kit/tsdown.config.ts": {
@@ -400,11 +400,11 @@
     "semantic_hash": ""
   },
   "packages/svforge/bin/svforge.mjs": {
-    "ast_hash": "0b6d9f0639f86158e40e84e3c041d6af",
+    "ast_hash": "96be03ecb814a01cbb661108aac2cd58",
     "semantic_hash": ""
   },
   "packages/svforge/package.json": {
-    "ast_hash": "e68dbe52a6def883acd9e5ef3d5b4444",
+    "ast_hash": "8f49ab936f9c23fcf2ac05c6caad121b",
     "semantic_hash": ""
   },
   "packages/svforge/scripts/fetch-llms-docs.sh": {
@@ -432,7 +432,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/changelog.ts": {
-    "ast_hash": "39c4af34647afb9fb5e1e00b9aed745c",
+    "ast_hash": "dd5d05bb3684dc87ca5c8adec77c9a40",
     "semantic_hash": ""
   },
   "packages/svforge/src/design-system.ts": {
@@ -472,7 +472,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/recipe-version.ts": {
-    "ast_hash": "739ba77812d6e1d4657385ac084ffc9d",
+    "ast_hash": "498340204d87d47fa09b18470f3e18b0",
     "semantic_hash": ""
   },
   "packages/svforge/src/scaffolded-agents.ts": {
@@ -492,7 +492,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/upgrade.ts": {
-    "ast_hash": "42e0d04a6194e7302bbae3d8690ae4ea",
+    "ast_hash": "abb0c8dbc3828cb00307b100d2cd4e1b",
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/.vscode/extensions.json": {
@@ -504,7 +504,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/package.json": {
-    "ast_hash": "1339057249b84b6326a14b31586ef64e",
+    "ast_hash": "3853589088076545194ae69749211121",
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/root/eslint-plugin-svforge.mjs": {
@@ -672,7 +672,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/package.json": {
-    "ast_hash": "cbeab54c0fcf8a11aa2a11c214df6fcb",
+    "ast_hash": "136708ac6e75b6a334fefb5c372e5fe9",
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/root/scripts/create-admin.ts": {
@@ -996,11 +996,11 @@
     "semantic_hash": ""
   },
   "scripts/gen-modules-table.mjs": {
-    "ast_hash": "1b32cd7fb9a69baff270daa667969e97",
+    "ast_hash": "98782802c5e83bfb1ce4a33092ce42d1",
     "semantic_hash": ""
   },
   "scripts/npm-consumer-smoke.mjs": {
-    "ast_hash": "2c2dd02595e83bbca2d98bb002b27a2a",
+    "ast_hash": "c1604eeace8a10df9ca99b57a56ebbe1",
     "semantic_hash": ""
   },
   "scripts/prebuild-utils.ts": {
@@ -1056,7 +1056,7 @@
     "semantic_hash": ""
   },
   "tests/audit.test.ts": {
-    "ast_hash": "81a0aee3388292f8251d475298baff73",
+    "ast_hash": "05e73befd5e3c59a89328455543c32f0",
     "semantic_hash": ""
   },
   "tests/auth-schema-check.test.ts": {
@@ -1232,7 +1232,7 @@
     "semantic_hash": ""
   },
   "tests/npm-consumer-smoke.test.ts": {
-    "ast_hash": "6309c543b6d17d6c1afe39c42b250afa",
+    "ast_hash": "364e996b1e5a97f98eee56b418747c2e",
     "semantic_hash": ""
   },
   "tests/oauth-declarations.test.ts": {
@@ -1300,7 +1300,7 @@
     "semantic_hash": ""
   },
   "tests/signup-security.test.ts": {
-    "ast_hash": "a3997ba2f4f1505728bcf06110841f98",
+    "ast_hash": "d861b53807dd84131c36fc4d49488d01",
     "semantic_hash": ""
   },
   "tests/skeleton-markup.test.ts": {
@@ -1372,7 +1372,7 @@
     "semantic_hash": ""
   },
   "tests/upgrade-engine.test.ts": {
-    "ast_hash": "58677314016fd2aece2fbabf346dbd35",
+    "ast_hash": "b9fca2a457ba4a335404da055158e8b3",
     "semantic_hash": ""
   },
   "tests/upload-security.test.ts": {
@@ -1424,7 +1424,7 @@
     "semantic_hash": ""
   },
   "README.md": {
-    "ast_hash": "981f085b24eb31cc1b2c8c9e9bac5e74",
+    "ast_hash": "8cf793510b8cdd504c71aaa5e9112c60",
     "semantic_hash": ""
   },
   "SECURITY.md": {
@@ -1432,7 +1432,7 @@
     "semantic_hash": ""
   },
   "docs/RELEASE.md": {
-    "ast_hash": "d270676fc81fc633b5250ddb29aa941f",
+    "ast_hash": "bebb4ded0b64436da9a3c102122c646d",
     "semantic_hash": ""
   },
   "docs/better-auth-upgrades.md": {
@@ -1492,7 +1492,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/README.md": {
-    "ast_hash": "2f484d9166a039139d01c2cc74593efe",
+    "ast_hash": "9141e61fd2dbde9b253af314ad5b4864",
     "semantic_hash": ""
   },
   "packages/svforge/docs/deployment-profiles.md": {
@@ -1576,7 +1576,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/compat-manifest.ts": {
-    "ast_hash": "916fe578c200824b7e9d6ba62f584144",
+    "ast_hash": "d511e2d3a9186128d9a150b2d4462e1f",
     "semantic_hash": ""
   },
   "packages/svforge/src/compat.ts": {
@@ -1632,7 +1632,7 @@
     "semantic_hash": ""
   },
   "tests/user-journey.test.ts": {
-    "ast_hash": "8fdba9d25d39c38d242605573eaa761e",
+    "ast_hash": "cee65a9214d0eb9322ae58d4cb519965",
     "semantic_hash": ""
   },
   "tests/vite-config-modern-scaffold.test.ts": {
@@ -1828,7 +1828,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/CHANGELOG.md": {
-    "ast_hash": "9922e1ac0ef029cc6200f428087b8759",
+    "ast_hash": "210f69505ab39c7f5606b1b97aca0870",
     "semantic_hash": ""
   },
   "packages/tiptap/CHANGELOG.md": {
@@ -1904,7 +1904,7 @@
     "semantic_hash": ""
   },
   ".changeset/release-candidates.json": {
-    "ast_hash": "ecc5fb63c1ff8275da0dd045fe63780b",
+    "ast_hash": "797f9e7b8da034c53a34229a52e16b73",
     "semantic_hash": ""
   },
   "packages/svforge/bin/prompts.mjs": {
@@ -2064,7 +2064,7 @@
     "semantic_hash": ""
   },
   "tests/docs-current-contract.test.ts": {
-    "ast_hash": "b850dd480eff79f99c0ab4d3dd3db0fe",
+    "ast_hash": "007cc2c714db58b0d2f966f3775bab4b",
     "semantic_hash": ""
   },
   "packages/svforge/docs/llms-snapshots.json": {
@@ -2248,7 +2248,7 @@
     "semantic_hash": ""
   },
   "tests/showcase.test.ts": {
-    "ast_hash": "31a8005f1a8cd133078e8cad6bc50a82",
+    "ast_hash": "3d250f92e002da29493b415f4045b48e",
     "semantic_hash": ""
   },
   "packages/ui_toast/templates/src/routes/showcase/ui-toast/+page.svelte": {
@@ -2327,8 +2327,16 @@
     "ast_hash": "d3595bc116b26f44397be96604e32021",
     "semantic_hash": ""
   },
-  ".changeset/patched-selector-parser-and-audit-coverage.md": {
-    "ast_hash": "4d8a9772eae22793d0315db57d3ab4c4",
+  ".changeset/npm-readme-quickstart.md": {
+    "ast_hash": "ce82f7349783c80fa1ebee8cea6c88e0",
+    "semantic_hash": ""
+  },
+  "packages/svforge/docs/usage-guide.md": {
+    "ast_hash": "f5da1a2d32a95a2d8e20c48a62dcee9b",
+    "semantic_hash": ""
+  },
+  ".changeset/quiet-cars-repair.md": {
+    "ast_hash": "7b7ad1cb9d67f0b7dee2256a822dfc64",
     "semantic_hash": ""
   }
 }

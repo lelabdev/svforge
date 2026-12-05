@@ -462,12 +462,16 @@ describe('versioned backups + atomicity (#327)', () => {
 		const plan = planUpgrade(recipe, project);
 		expect(plan.operations.find((op) => op.action === 'move')?.resolution).toBe('apply');
 
-		// Force a TRACKING failure: the move applies, THEN the last write — the
-		// tracking file — fails (read-only → EACCES; tests run as non-root
-		// locally and on CI).
-		chmodSync(join(project, TRACKING_FILE), 0o444);
-
-		const result = applyPlan(recipe, plan, project);
+		// Append a failing move after the real move so rollback exercises the
+		// restored source and pruned parent directories deterministically.
+		const sabotaged = {
+			...plan,
+			operations: [...plan.operations, {
+				action: 'move' as const, path: 'src/lib/missing.ts', from: 'src/lib/missing.ts',
+				to: 'src/lib/failed.ts', resolution: 'apply' as const, reason: 'sabotage'
+			}]
+		};
+		const result = applyPlan(recipe, sabotaged, project);
 		expect(result.rolledBack).toBe(true);
 		expect(result.error).toBeTruthy();
 
@@ -547,11 +551,16 @@ describe('versioned backups + atomicity (#327)', () => {
 		const plan = planUpgrade(recipe, project);
 		expect(plan.operations.find((op) => op.action === 'delete')?.resolution).toBe('apply');
 
-		// Force a TRACKING failure: the delete applies, THEN the last write — the
-		// tracking file — fails (read-only → EACCES).
-		chmodSync(join(project, TRACKING_FILE), 0o444);
-
-		const result = applyPlan(recipe, plan, project);
+		// Append a failing directory deletion after the real deletion so rollback
+		// must restore the file after its parent directories were pruned.
+		const sabotaged = {
+			...plan,
+			operations: [...plan.operations, {
+				action: 'delete' as const, path: 'src/lib/z.ts', resolution: 'apply' as const, reason: 'sabotage'
+			}]
+		};
+		mkdirSync(join(project, 'src/lib/z.ts'));
+		const result = applyPlan(recipe, sabotaged, project);
 		expect(result.rolledBack).toBe(true);
 		expect(result.error).toBeTruthy();
 
