@@ -36,7 +36,7 @@
     "semantic_hash": ""
   },
   "packages/addon-kit/src/upgrade.ts": {
-    "ast_hash": "625b908467f4da3ea2882dec22b75ac7",
+    "ast_hash": "9baf9ea908628e3a61e0d1234f945f8f",
     "semantic_hash": ""
   },
   "packages/addon-kit/tsdown.config.ts": {
@@ -1372,7 +1372,7 @@
     "semantic_hash": ""
   },
   "tests/upgrade-engine.test.ts": {
-    "ast_hash": "b9fca2a457ba4a335404da055158e8b3",
+    "ast_hash": "915a595707440596a7aaf418f7c7c2f4",
     "semantic_hash": ""
   },
   "tests/upload-security.test.ts": {
@@ -1572,7 +1572,7 @@
     "semantic_hash": ""
   },
   "tests/real-bin.test.ts": {
-    "ast_hash": "957e3840793813e6a90a4fbd1b7f1ebf",
+    "ast_hash": "06266afc2d5d8eb668bba8a103924632",
     "semantic_hash": ""
   },
   "packages/svforge/src/compat-manifest.ts": {

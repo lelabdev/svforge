@@ -2776,7 +2776,7 @@
       "label": "ApplyResult",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L755",
+      "source_location": "L757",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2786,7 +2786,7 @@
       "label": "JournalEntry",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L771",
+      "source_location": "L773",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2796,7 +2796,7 @@
       "label": "pruneEmptyDirs()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L782",
+      "source_location": "L784",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2805,7 +2805,7 @@
       "label": "stamp()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L795",
+      "source_location": "L799",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2814,16 +2814,7 @@
       "label": "applyPlan()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L806",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_addon_kit_src_upgrade_operationssourcepath",
-      "label": "operationsSourcePath()",
-      "file_type": "code",
-      "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L1097",
+      "source_location": "L810",
       "_callable": true,
       "_origin": "ast"
     },
@@ -27385,7 +27376,7 @@
       "label": "BIN",
       "file_type": "code",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L22",
+      "source_location": "L24",
       "_origin": "ast"
     },
     {
@@ -27393,7 +27384,7 @@
       "label": "STUB_SV",
       "file_type": "code",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L37",
+      "source_location": "L39",
       "_origin": "ast"
     },
     {
@@ -27401,7 +27392,7 @@
       "label": "BinRun",
       "file_type": "code",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L50",
+      "source_location": "L52",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -27411,7 +27402,7 @@
       "label": "runBin()",
       "file_type": "code",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L57",
+      "source_location": "L59",
       "_callable": true,
       "_origin": "ast"
     },
@@ -27420,7 +27411,7 @@
       "label": "scaffoldedProject()",
       "file_type": "code",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L70",
+      "source_location": "L73",
       "_callable": true,
       "_origin": "ast"
     },
@@ -29372,7 +29363,7 @@
       "label": "makeRecipe()",
       "file_type": "code",
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "_callable": true,
       "_origin": "ast"
     },
@@ -29381,7 +29372,7 @@
       "label": "installBaseline()",
       "file_type": "code",
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L236",
+      "source_location": "L237",
       "_callable": true,
       "_origin": "ast"
     },
@@ -37790,6 +37781,15 @@
       "external": true,
       "source_file": "",
       "_origin": "semantic"
+    },
+    {
+      "id": "packages_addon_kit_src_index_backup_root",
+      "label": "packages_addon_kit_src_index_backup_root",
+      "file_type": "concept",
+      "type": "external",
+      "external": true,
+      "source_file": "",
+      "_origin": "semantic"
     }
   ],
   "links": [
@@ -41736,7 +41736,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L755",
+      "source_location": "L757",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41746,7 +41746,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L771",
+      "source_location": "L773",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41756,7 +41756,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L782",
+      "source_location": "L784",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41766,7 +41766,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L795",
+      "source_location": "L799",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41776,17 +41776,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L806",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_addon_kit_src_upgrade",
-      "target": "packages_addon_kit_src_upgrade_operationssourcepath",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L1097",
+      "source_location": "L810",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42017,7 +42007,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L819",
+      "source_location": "L823",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42028,7 +42018,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L821",
+      "source_location": "L825",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42039,7 +42029,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L831",
+      "source_location": "L835",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42050,7 +42040,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L847",
+      "source_location": "L851",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42061,7 +42051,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L864",
+      "source_location": "L874",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42072,7 +42062,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L874",
+      "source_location": "L884",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42083,7 +42073,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L875",
+      "source_location": "L885",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42094,7 +42084,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L891",
+      "source_location": "L913",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42105,7 +42095,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L941",
+      "source_location": "L969",
       "weight": 1,
       "_origin": "ast"
     },
@@ -42116,18 +42106,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L981",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_addon_kit_src_upgrade_applyplan",
-      "target": "packages_addon_kit_src_upgrade_operationssourcepath",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L1024",
+      "source_location": "L1012",
       "weight": 1,
       "_origin": "ast"
     },
@@ -96427,11 +96406,66 @@
     },
     {
       "source": "tests_real_bin_test",
+      "target": "packages_svforge_src_upgrade",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/real-bin.test.ts",
+      "source_location": "L10",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_real_bin_test",
+      "target": "packages_svforge_src_upgrade_base_recipe",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/real-bin.test.ts",
+      "source_location": "L10",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_real_bin_test",
+      "target": "packages_addon_kit_src_upgrade",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/real-bin.test.ts",
+      "source_location": "L11",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_real_bin_test",
+      "target": "packages_addon_kit_src_upgrade_inittrackingjson",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/real-bin.test.ts",
+      "source_location": "L11",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_real_bin_test",
+      "target": "packages_addon_kit_src_upgrade_tracking_file",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/real-bin.test.ts",
+      "source_location": "L11",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_real_bin_test",
       "target": "tests_real_bin_test_bin",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1,
       "_origin": "ast"
     },
@@ -96441,7 +96475,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L37",
+      "source_location": "L39",
       "weight": 1,
       "_origin": "ast"
     },
@@ -96451,7 +96485,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L50",
+      "source_location": "L52",
       "weight": 1,
       "_origin": "ast"
     },
@@ -96461,7 +96495,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L57",
+      "source_location": "L59",
       "weight": 1,
       "_origin": "ast"
     },
@@ -96471,7 +96505,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L70",
+      "source_location": "L73",
       "weight": 1,
       "_origin": "ast"
     },
@@ -96482,7 +96516,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L85",
+      "source_location": "L88",
       "weight": 1,
       "_origin": "ast"
     },
@@ -96493,7 +96527,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/real-bin.test.ts",
-      "source_location": "L102",
+      "source_location": "L105",
       "weight": 1,
       "_origin": "ast"
     },
@@ -102150,6 +102184,17 @@
     },
     {
       "source": "tests_upgrade_engine_test",
+      "target": "packages_addon_kit_src_index_backup_root",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-engine.test.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_engine_test",
       "target": "packages_addon_kit_src_index_definemodulerecipe",
       "relation": "imports",
       "context": "import",
@@ -102166,7 +102211,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1,
       "_origin": "ast"
     },
@@ -102176,7 +102221,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1,
       "_origin": "ast"
     },
@@ -102186,7 +102231,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L236",
+      "source_location": "L237",
       "weight": 1,
       "_origin": "ast"
     },
@@ -102197,7 +102242,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L97",
+      "source_location": "L98",
       "weight": 1,
       "_origin": "ast"
     },
@@ -102208,7 +102253,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L246",
+      "source_location": "L247",
       "weight": 1,
       "_origin": "ast"
     },
@@ -112815,6 +112860,17 @@
     },
     {
       "source": "tests_upgrade_engine_test",
+      "target": "packages_addon_kit_src_upgrade_backup_root",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-engine.test.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_engine_test",
       "target": "packages_addon_kit_src_upgrade_definemodulerecipe",
       "relation": "imports",
       "context": "import",
@@ -112831,7 +112887,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1,
       "_origin": "ast"
     },
@@ -114808,7 +114864,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L82",
+      "source_location": "L83",
       "weight": 1,
       "_origin": "ast"
     },
@@ -114820,7 +114876,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L238",
+      "source_location": "L239",
       "weight": 1,
       "_origin": "ast"
     },
@@ -114832,7 +114888,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "tests/upgrade-engine.test.ts",
-      "source_location": "L242",
+      "source_location": "L243",
       "weight": 1,
       "_origin": "ast"
     },
