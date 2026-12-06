@@ -30,13 +30,13 @@
 	"rules": {
 		"reuseFirst": "Prefer reuse over invention. Coherence > originality on first pass.",
 		"defaultFirst": "Pass style props (size, variant, color) only when the context genuinely differs; equivalent page-header actions keep the shared Button defaults.",
-		"pageHeader": "Compose page titles and header actions with layout/PageHeader.svelte; svforge check warns when a header action pins its own size.",
+		"pageHeader": "Compose page titles and header actions with layout/PageHeader.svelte.",
 		"pageWidth": "Admin content is full width by default; constrain a page only for focused forms or readable prose.",
 		"titleIcons": "Decorative page-title icons are optional, never required for consistency; functional/navigation icons are a separate concern.",
 		"mustNot": [
 			"add a UI library without explicit user request",
 			"duplicate a Skeleton/SvelteForge primitive",
-			"hardcode arbitrary colors/radius/spacing when a token exists"
+			"copy an existing Skeleton or SVForge component implementation instead of reusing it"
 		]
 	},
 	"goldenPages": {

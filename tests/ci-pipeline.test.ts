@@ -148,17 +148,10 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 		expect(addAddon).toBeGreaterThan(selectedManager);
 	});
 
-	it('probes remaining design-system errors while accepting selected UI imports (#523)', () => {
-		expect(scaffoldScript).toContain("SelectedUi.js");
-		expect(scaffoldScript).toContain("SelectedUi.ts");
-		expect(scaffoldScript).toContain("SelectedUi.svelte");
-		expect(scaffoldScript).toContain("Dialog.svelte");
-		expect(scaffoldScript).toContain("InvalidClass.svelte");
-		expect(scaffoldScript).toContain("tailwindcss/no-custom-classname");
-		expect(scaffoldScript).toContain("svforge/no-design-violations");
-		expect(scaffoldScript).toContain("['SelectedUi.js', 'SelectedUi.ts', 'SelectedUi.svelte', 'Valid.svelte']");
-		expect(scaffoldScript).not.toContain('Violation.js');
-		expect(scaffoldScript).not.toContain('Violation.ts');
+	it('keeps design checks on their explicit command and removes build/ESLint enforcement', () => {
+		expect(scaffoldScript).toContain('node svforge-check.mjs');
+		expect(scaffoldScript).not.toContain('svforge/no-design-violations');
+		expect(scaffoldScript).not.toContain('Vite build gate rejects duplicated Skeleton primitives');
 	});
 
 	it('runs UI browser smoke on a generated base scaffold only in the release battery', () => {

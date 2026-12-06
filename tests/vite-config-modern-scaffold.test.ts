@@ -107,8 +107,8 @@ describe('modern sv layout generates a valid vite.config.ts (#415, #584)', () =>
 				expect(config).toContain('filename.split(/[/\\\\]/)');
 				// …no literal newline landed inside the character class…
 				expect(config).not.toMatch(/split\(\/\[\/\\\\\n/);
-				// …and SVForge wired its plugins into the generated config.
-				expect(config).toContain('svforgeDesignSystemPlugin()');
+				// The design checker is not a Vite/build gate.
+				expect(config).not.toContain('svforgeDesignSystemPlugin');
 				expect(config).toContain('paraglideVitePlugin({');
 				expect(config).not.toMatch(/\balias\s*:/);
 				expect(vitestConfig).toMatch(/'#lib': (?:fileURLToPath\(new URL\('\.\/src\/lib', import\.meta\.url\)\)|resolve\('src\/lib'\))/);
@@ -165,7 +165,7 @@ describe('modern sv layout generates a valid vite.config.ts (#415, #584)', () =>
 			const stylesheet = readFileSync(join(app, 'src/routes/layout.css'), 'utf8');
 
 			expect(config.match(/tailwindcss\(\)/g)).toHaveLength(1);
-			expect(config.match(/svforgeDesignSystemPlugin\(\)/g)).toHaveLength(1);
+			expect(config).not.toContain('svforgeDesignSystemPlugin');
 			expect(config.match(/paraglideVitePlugin\(\{/g)).toHaveLength(1);
 			expect(config).toContain('sveltekit({');
 			expect(stylesheet.match(/@import 'tailwindcss';/g)).toHaveLength(1);

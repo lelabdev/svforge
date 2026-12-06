@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { readDirRecursively } from '../scripts/prebuild-utils';
 import { discoverPrebuildPackages } from '../scripts/check-generated.mjs';
 
@@ -42,28 +43,13 @@ describe('manifest freshness — templates.ts matches templates/ (#206)', () => 
 		expect(onDisk, STALE_MESSAGE).toEqual(dashboardRootFiles);
 	});
 
-	it('svforge: baseRootFiles matches templates/base/root + injected inventory (#239, #335)', async () => {
+	it('svforge: Base root checker and validator are delivered from their canonical sources', async () => {
 		const { baseRootFiles } = await import('../packages/svforge/src/templates');
-		const { buildSkeletonInventory } = await import('../packages/svforge/scripts/generate-skeleton-inventory');
-		const { ADDON_COMPONENTS } = await import('../packages/svforge/src/addon-components');
-		const { AVOID_PATTERNS } = await import('../packages/svforge/src/design-system');
+		const checker = readFileSync(join(ROOT, 'packages/svforge/src/design-checker.mjs'), 'utf8');
+		const componentRoots = readFileSync(join(ROOT, 'packages/svforge/src/svforge-ui-component-roots.mjs'), 'utf8');
 		const onDisk = readDirRecursively(join(ROOT, 'packages/svforge/templates/base/root'));
-		// The prebuild injects the generated Skeleton inventory AND the approved
-		// addon component paths into the scaffolded checker — reproduce both (#361).
-		const checkerKey = '/svforge-check.mjs';
-		onDisk[checkerKey] = onDisk[checkerKey]
-			.replace(
-				/\/\*__SKELETON_INVENTORY__\*\/.*/,
-				`/*__SKELETON_INVENTORY__*/ ${JSON.stringify(buildSkeletonInventory(ROOT))}`
-			)
-			.replace(
-				/\/\*__ADDON_COMPONENTS__\*\/.*/,
-				`/*__ADDON_COMPONENTS__*/ ${JSON.stringify(ADDON_COMPONENTS)}`
-			)
-			.replace(
-				/\/\*__AVOID_PATTERNS__\*\/.*/,
-				`/*__AVOID_PATTERNS__*/ ${JSON.stringify(AVOID_PATTERNS)}`
-			);
+		expect(baseRootFiles['/svforge-check.mjs']).toBe(checker);
+		expect(baseRootFiles['/svforge-ui-component-roots.mjs']).toBe(componentRoots);
 		expect(onDisk, STALE_MESSAGE).toEqual(baseRootFiles);
 	});
 

@@ -2,6 +2,8 @@ import * as fs from 'node:fs';
 import * as path from 'node:path';
 import { validateManifestShape } from '@svforge/addon-kit';
 import { regenerateLlmstxt } from './ai-context';
+import { validateComponentRoot } from './svforge-ui-component-roots.mjs';
+export { getRegisteredUiComponentRoots, isRegisteredUiComponent } from './svforge-ui-component-roots.mjs';
 
 export interface UiLibrary {
 	package: string;
@@ -18,7 +20,6 @@ interface UiManifest extends Record<string, unknown> {
 }
 
 const DEFAULT_UI: UiProjectConfig = { preferred: 'skeleton', libraries: [] };
-const componentRootsCache = new Map<string, { mtimeMs: number; size: number; roots: string[] }>();
 
 function parseManifest(root: string): UiManifest {
 	const manifestPath = path.join(root, '.svforge.json');
@@ -46,23 +47,6 @@ function packageNameIsValid(name: string): boolean {
 	return /^(?:@[a-zA-Z0-9._-]+\/)?[a-zA-Z0-9._-]+$/.test(name);
 }
 
-function validateComponentRoot(root: string, componentRoot: string): string {
-	if (!componentRoot || path.isAbsolute(componentRoot) || /^[a-z]:[\\/]/i.test(componentRoot) || /^[/\\]{2}/.test(componentRoot) || /(^|[\\/])\.\.([\\/]|$)/.test(componentRoot) || /[*?{}]/.test(componentRoot)) throw new Error('Component roots must be safe project-relative paths without traversal or glob patterns.');
-	const absoluteRoot = path.resolve(root);
-	const absoluteComponentRoot = path.resolve(absoluteRoot, componentRoot);
-	const relativeRoot = path.relative(absoluteRoot, absoluteComponentRoot);
-	if (!relativeRoot || relativeRoot === '..' || relativeRoot.startsWith(`..${path.sep}`) || path.isAbsolute(relativeRoot)) {
-		throw new Error(`Component root "${componentRoot}" must be a narrow directory inside src/lib/components/<library>.`);
-	}
-	const normalizedRoot = relativeRoot.split(path.sep).join('/');
-	const segments = normalizedRoot.split('/');
-	const sharedComponentDir = ['ui', 'primitives', 'layout'].includes(segments[3]);
-	if (segments.length < 4 || !normalizedRoot.startsWith('src/lib/components/') || segments[3] === 'svforge' || (sharedComponentDir && segments.length === 4)) {
-		throw new Error(`Component root "${componentRoot}" must be a narrow directory inside src/lib/components/<library>.`);
-	}
-	return normalizedRoot;
-}
-
 export function renderUiAgentGuidance(ui: UiProjectConfig): string {
 	const lines = [
 		'<!-- SVFORGE:UI-STRATEGY:START -->',
@@ -88,7 +72,6 @@ function writeUiContext(root: string, manifest: UiManifest): void {
 	const manifestContent = `${JSON.stringify(manifest, null, 2)}\n`;
 	const llmsContent = regenerateLlmstxt(manifestContent);
 	fs.writeFileSync(manifestPath, manifestContent);
-	componentRootsCache.delete(root);
 	fs.writeFileSync(path.join(root, 'llms.txt'), llmsContent);
 	const agentsPath = path.join(root, 'AGENTS.md');
 	if (!fs.existsSync(agentsPath)) return;
@@ -145,38 +128,6 @@ export function setPreferredUi(projectRoot: string, preferred: string): UiProjec
 	manifest.ui = next;
 	writeUiContext(root, manifest);
 	return next;
-}
-
-/** Read the registered component roots, validated as project-relative paths. */
-export function getRegisteredUiComponentRoots(projectRoot: string): string[] {
-	const root = path.resolve(projectRoot);
-	const manifestPath = path.join(root, '.svforge.json');
-	try {
-		const { mtimeMs, size } = fs.statSync(manifestPath);
-		const cached = componentRootsCache.get(root);
-		if (cached?.mtimeMs === mtimeMs && cached.size === size) return cached.roots;
-		const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8')) as UiManifest;
-		const ui = normalizedUi(manifest);
-		const roots = ui.libraries.flatMap((library) =>
-			Array.isArray(library.componentRoots)
-				? library.componentRoots.map((componentRoot) => validateComponentRoot(root, componentRoot))
-				: []
-		);
-		componentRootsCache.set(root, { mtimeMs, size, roots });
-		return roots;
-	} catch {
-		return [];
-	}
-}
-
-/** Whether a file belongs to one of the explicitly registered source roots. */
-export function isRegisteredUiComponent(projectRoot: string, filename: string): boolean {
-	const absoluteFile = path.resolve(filename);
-	return getRegisteredUiComponentRoots(projectRoot).some((componentRoot) => {
-		const absoluteRoot = path.resolve(projectRoot, componentRoot);
-		const relative = path.relative(absoluteRoot, absoluteFile);
-		return relative === '' || (relative !== '..' && !relative.startsWith(`..${path.sep}`) && !path.isAbsolute(relative));
-	});
 }
 
 /** Generic package-name signal for likely UI/headless libraries; no framework allowlist. */

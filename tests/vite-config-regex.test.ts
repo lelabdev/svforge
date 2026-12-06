@@ -55,10 +55,10 @@ describe('vite/Vitest config patches keep imports and runes valid (#415, #584)',
 		expect(errors.map((diagnostic) => diagnostic.messageText)).toEqual([]);
 	});
 
-	it('keeps the SVForge plugins and the original sveltekit options', () => {
+	it('keeps Paraglide and the original sveltekit options without a design build gate', () => {
 		const patched = patchViteConfig(SV_0_17_VITE_CONFIG);
 
-		expect(patched).toContain('svforgeDesignSystemPlugin()');
+		expect(patched).not.toContain('svforgeDesignSystemPlugin');
 		expect(patched).toContain('paraglideVitePlugin({');
 		expect(patched).toContain('sveltekit({');
 		expect(patched).not.toContain("alias: { $lib: 'src/lib' }");

@@ -15,15 +15,16 @@ import { seedOfficialFoundation } from './helpers/official-foundation';
  * Decision: one file to read, one file to edit. No tool-specific instruction
  * file (Claude, Gemini, Copilot, Cursor) is scaffolded. `svforge context`
  * synchronizes only the managed Paraglide locale block; other guidance remains
- * user-editable. Instructions are advisory; mechanical enforcement stays
- * `svforge check`.
+ * user-editable. Instructions are advisory; routine mechanical validation is handled by
+ * the project's check, lint, and build commands.
  */
 
 describe('AGENTS.md as the sole agent convention (#347)', () => {
 	it('is the only generated instruction file and carries the conventions', () => {
 		const canonical = scaffoldedAgents('base');
 		expect(canonical).toContain('# AGENTS.md');
-		expect(canonical).toContain('svforge check');
+		expect(canonical).toContain('npm run check:design');
+		expect(canonical).toContain('Normal `npm run check`, `npm run lint`, and `npm run build` do not invoke it.');
 		expect(canonical).toMatch(/advisory/i);
 		expect(canonical).toContain('## Tailwind/Skeleton class lint (#482)');
 		expect(canonical).toContain('Unknown or custom class names are errors by default');

@@ -343,9 +343,9 @@ export async function runCreateCommand(
 			])) as 'vitest' | 'playwright';
 		}
 		if (!options.hooks) {
-			hooks = (await prompt.select('Run strict SVForge design checks before Git commits?', [
+			hooks = (await prompt.select('Run the optional SVForge component-reuse check before Git commits?', [
 				{ value: 'none', label: 'None — no automatic commit check' },
-				{ value: 'lefthook', label: 'Lefthook — block commits containing design-system errors or warnings' }
+				{ value: 'lefthook', label: 'Lefthook — run the focused design checker on UI changes' }
 			])) as 'none' | 'lefthook';
 		}
 		if (!modulesChoice) {

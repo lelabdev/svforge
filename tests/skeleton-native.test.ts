@@ -168,8 +168,9 @@ describe('generated AGENTS.md teaches the real Skeleton model (#317)', () => {
 		expect(canonical).toContain('preset-ghost');
 	});
 
-	it('references the real Skeleton inventory shipped in the scaffold', () => {
-		expect(canonical).toContain('svforge-check.mjs');
+	it('points to the installed Skeleton inventory as reference rather than a design restriction', () => {
+		expect(canonical).toMatch(/installed Skeleton inventory.*vendored Skeleton reference/s);
+		expect(canonical).toContain('does not judge styling, class names, layout');
 	});
 });
 

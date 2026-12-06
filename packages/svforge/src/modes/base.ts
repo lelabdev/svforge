@@ -10,12 +10,6 @@ import { scaffoldedLocalDocs } from '../local-docs';
 // resolved through the ONE canonical resolver shared with the upgrade engine
 // (#327) — BASE_ROOT_PATHS in destinations.ts.
 
-const LEFTHOOK_CONFIG = `pre-commit:
-  commands:
-    svforge-check:
-      glob: '*.{svelte,html,css,json}'
-      run: node svforge-check.mjs --strict
-`;
 
 export type HookMode = 'none' | 'lefthook';
 
@@ -98,8 +92,7 @@ const PARAGLIDE_PLUGIN_CALL = `paraglideVitePlugin({
 		})`;
 
 /**
- * Wire the SVForge Vite plugins (Paraglide + the production design-system
- * gate) into the generated `vite.config.ts`, keeping the `plugins:` array
+ * Wire Paraglide into the generated `vite.config.ts`, keeping the `plugins:` array
  * prettier-stable (#325). Bracket matching is BALANCED (#415) so a plugin
  * option containing `[`/`]` — a regex character class, an array — can never
  * truncate the array and corrupt the config.
@@ -108,9 +101,6 @@ export function patchViteConfig(content: string): string {
 	let updated = content;
 	if (!updated.includes("from '@inlang/paraglide-js'")) {
 		updated = `import { paraglideVitePlugin } from '@inlang/paraglide-js';\n${updated}`;
-	}
-	if (!updated.includes("from './svforge-design-system-vite-plugin.mjs'")) {
-		updated = `import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\n${updated}`;
 	}
 	if (!updated.includes('paraglideVitePlugin({')) {
 		updated = updated.replace(/plugins:\s*\[/, `plugins: [${PARAGLIDE_PLUGIN_CALL}, `);
@@ -132,9 +122,6 @@ export function patchViteConfig(content: string): string {
 				`paraglideVitePlugin({ ${PARAGLIDE_STRATEGY}, `
 			);
 		}
-	}
-	if (!updated.includes('svforgeDesignSystemPlugin()')) {
-		updated = updated.replace(/plugins:\s*\[/, 'plugins: [svforgeDesignSystemPlugin(), ');
 	}
 	// #325: the scaffold ships `lint: prettier --check . && eslint .` — the
 	// patched plugins array must be prettier-stable (printWidth 100). When the
@@ -299,24 +286,20 @@ export function deliverBaseScaffold(sv: SvApi, options: BaseDeliveryOptions): Ba
 			format: 'prettier --write .',
 			test: 'vitest run',
 			'test:watch': 'vitest',
-			// #343: the design-system check rides on `bun run check` —
-			// self-contained local invocation (no network install). The checker
-			// exits non-zero on ERROR and zero on WARN-only, so plain && keeps
-			// "ERROR fails the command, WARN stays informational".
 			check:
-				'svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url cookie baseLocale && svelte-check --tsconfig ./tsconfig.json && node svforge-check.mjs',
+				'svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url cookie baseLocale && svelte-check --tsconfig ./tsconfig.json',
+			'check:design': 'node svforge-check.mjs',
 			'check:watch':
 				'svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url cookie baseLocale && svelte-check --tsconfig ./tsconfig.json --watch'
 		};
 		return `${JSON.stringify(pkg, null, '\t')}\n`;
 	});
 
-// Strict checks stay opt-in (#344): Lefthook only runs for commits with
-	// staged relevant files, then checks the project because the checker has no
-	// safe partial-file mode. Its prepare script installs the Git hook on install.
+// Keep the existing optional Git-hook integration, but invoke the focused
+	// design checker without making cosmetic warnings an enforcement policy.
 	if (hooks === 'lefthook') {
 		sv.devDependency('lefthook', '^2.0.13');
-		sv.file('.lefthook.yml', () => LEFTHOOK_CONFIG);
+		sv.file('.lefthook.yml', () => `pre-commit:\n  commands:\n    svforge-design:\n      glob: '*.{svelte,html}'\n      run: node svforge-check.mjs\n`);
 		sv.file('package.json', (content: string) => {
 			const pkg = JSON.parse(content);
 			const prepare = pkg.scripts?.prepare;
@@ -328,9 +311,8 @@ export function deliverBaseScaffold(sv: SvApi, options: BaseDeliveryOptions): Ba
 		});
 	}
 
-	// Paraglide (#239) and the production-only design-system gate (#350)
-	// share vite.config.ts. The gate imports the scaffolded checker, so Vite
-	// builds and `bun run check` produce the same diagnostics.
+	// Paraglide is the only SVForge-owned Vite integration. Design checks remain
+	// an explicit script and never gate compilation.
 	sv.file('vite.config.ts', (content) => patchViteConfig(content));
 	// Write all base template files — destinations come from the ONE canonical
 	// resolver shared with the upgrade engine (#327): no install/upgrade drift.

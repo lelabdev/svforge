@@ -61,13 +61,14 @@ function generatedCheckScript(files: Map<string, string>): string {
 	return pkg.scripts?.check ?? '';
 }
 
-describe('bun run check chains the design-system check (#343)', () => {
-	it('base mode chains svforge-check.mjs after the svelte checks', () => {
+describe('design check has a focused entrypoint', () => {
+	it('base mode keeps check focused on framework validation', () => {
 		const sv = fakeSv();
 		applyBaseMode(asSvApi(sv), { '/lib/base.ts': 'base' });
 		const check = generatedCheckScript(sv.files);
 		expect(check).toContain('svelte-check');
-		expect(check).toMatch(/&& node svforge-check\.mjs$/);
+		expect(check).not.toContain('svforge-check');
+		expect(JSON.parse(sv.files.get('package.json')!).scripts['check:design']).toBe('node svforge-check.mjs');
 	});
 
 	// Real scaffold order: the base mode runs first, the dashboard overlay after.
@@ -79,12 +80,10 @@ describe('bun run check chains the design-system check (#343)', () => {
 		return sv.files;
 	}
 
-	it('dashboard mode (vitest) keeps the chained design check', () => {
-		expect(generatedCheckScript(scaffoldDashboard('vitest'))).toMatch(/&& node svforge-check\.mjs$/);
-	});
-
-	it('dashboard mode (playwright) keeps the chained design check', () => {
-		expect(generatedCheckScript(scaffoldDashboard('playwright'))).toMatch(/&& node svforge-check\.mjs$/);
+	it.each(['vitest', 'playwright'] as const)('dashboard %s mode does not add a custom design check to check', (testing) => {
+		const files = scaffoldDashboard(testing);
+		expect(generatedCheckScript(files)).not.toContain('svforge-check');
+		expect(JSON.parse(files.get('package.json')!).scripts['check:design']).toBe('node svforge-check.mjs');
 	});
 
 	it('template package.json files stay consistent with the generated script', () => {
@@ -92,7 +91,8 @@ describe('bun run check chains the design-system check (#343)', () => {
 			const pkg = JSON.parse(
 				readFileSync(join(ROOT, `packages/svforge/templates/${template}/package.json`), 'utf-8')
 			);
-			expect(pkg.scripts.check, `${template} template check`).toMatch(/&& node svforge-check\.mjs$/);
+			expect(pkg.scripts.check, `${template} template check`).not.toContain('svforge-check');
+			expect(pkg.scripts['check:design']).toBe('node svforge-check.mjs');
 		}
 	});
 });

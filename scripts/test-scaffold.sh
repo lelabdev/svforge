@@ -504,37 +504,6 @@ if [ -f src/lib/components/svforge/ui/NotificationsBell.svelte ] || [ -f src/rou
 fi
 echo "✓ compiled CSS canonical-class gate (#320)"
 
-# 4a. Production Vite build gate (#350): an AI-created component that shadows
-# a Skeleton primitive must block `bun run build`, not only `bun run check`.
-# Exercise both primary scaffolds after their clean builds and always remove the
-# fixture before continuing with their normal checks.
-if [ "$TEMPLATE" = "base" ] || [ "$TEMPLATE" = "dashboard" ]; then
-	DS_FIXTURE="src/lib/features/ai/Dialog.svelte"
-	mkdir -p "$(dirname "$DS_FIXTURE")"
-	echo '<div>duplicate</div>' > "$DS_FIXTURE"
-	set +e
-	ds_build_output=$(bun run build 2>&1)
-	ds_build_status=$?
-	set -e
-	rm -rf src/lib/features/ai
-	if [ "$ds_build_status" -eq 0 ]; then
-		echo "❌ bun run build passed despite a duplicated Skeleton primitive (#350):"
-		echo "$ds_build_output"
-		exit 1
-	fi
-	if ! printf '%s' "$ds_build_output" | grep -q 'Duplicated Skeleton primitive "Dialog"'; then
-		echo "❌ Vite build did not report the duplicated Skeleton primitive (#350):"
-		echo "$ds_build_output"
-		exit 1
-	fi
-	if ! printf '%s' "$ds_build_output" | grep -q '@skeletonlabs/skeleton-svelte'; then
-		echo "❌ Vite build did not identify Skeleton as the canonical source (#350):"
-		echo "$ds_build_output"
-		exit 1
-	fi
-	echo "✓ Vite build gate rejects duplicated Skeleton primitives (#350)"
-fi
-
 # 4b. Svelte/TypeScript quality gate (#266): run the generated project's own
 # check script on the main scaffolds. dashboard-foundations joined after #265
 # fixed the UUID number/string drift in the DB modules.
@@ -542,53 +511,9 @@ if [ "$TEMPLATE" = "base" ] || [ "$TEMPLATE" = "dashboard" ] || [ "$TEMPLATE" = 
 	bun run check || { echo "❌ svelte-check failed on $TEMPLATE scaffold (#266)"; exit 1; }
 fi
 
-# ESLint design diagnostics (#346/#482/#523): verify generated ESLint for base,
-# dashboard and a representative optional-module composition. A chosen UI library
-# is accepted in JS/TS/Svelte; actual Skeleton duplication and invalid utilities
-# still fail, while valid Tailwind/Skeleton classes pass.
+# 4c. Ordinary lint stays available as the ecosystem's class-syntax validation.
 if [ "$TEMPLATE" = "base" ] || [ "$TEMPLATE" = "dashboard" ] || [ "$TEMPLATE" = "base-ui-modules" ]; then
-	test -f eslint.config.js || { echo "❌ eslint.config.js missing at project root (#346)"; exit 1; }
-	test -f eslint-plugin-svforge.mjs || { echo "❌ eslint-plugin-svforge.mjs missing (#346)"; exit 1; }
-	# First prove the untouched generated app passes the complete lint chain.
-	# This includes Prettier and catches generated project.inlang/.lix artifacts.
-	if ! bun run lint >/tmp/sf-eslint-clean.log 2>&1; then
-		cat /tmp/sf-eslint-clean.log; echo "❌ lint failed on clean $TEMPLATE scaffold (#523)"; exit 1
-	fi
-	mkdir -p src/lib/lint-probe
-	printf "export { Dialog } from 'bits-ui';\n" > src/lib/lint-probe/SelectedUi.js
-	printf "export { Dialog } from 'bits-ui';\n" > src/lib/lint-probe/SelectedUi.ts
-	printf "<script>\n\timport { Dialog } from 'bits-ui';\n\tvoid Dialog;\n</script>\n<div>Selected UI library</div>\n" > src/lib/lint-probe/SelectedUi.svelte
-	printf '<div>custom dialog</div>\n' > src/lib/lint-probe/Dialog.svelte
-	printf '<div class="hover:bg-surface-50-900"></div>\n' > src/lib/lint-probe/InvalidClass.svelte
-	printf '<div class="bg-surface-50-950 hover:bg-surface-100-900 focus:bg-surface-200-800 md:bg-surface-50-950"></div>\n' > src/lib/lint-probe/Valid.svelte
-	# The lint script runs Prettier before ESLint; format all temporary probes
-	# so intended diagnostics, not fixture formatting, determine the result.
-	bunx prettier --write src/lib/lint-probe >/dev/null
-	# Exercise ESLint's diagnostics directly after the clean full lint passed.
-	if bunx eslint . --format json > /tmp/sf-eslint.json 2>/tmp/sf-eslint-json-error.log; then
-		echo "❌ ESLint accepted deliberate design violations (#523)"; exit 1
-	fi
-	node - /tmp/sf-eslint.json <<'NODE'
-const fs = require('node:fs');
-const results = JSON.parse(fs.readFileSync(process.argv[2], 'utf8'));
-const resultFor = (name) => results.find((result) => result.filePath.endsWith(`/src/lib/lint-probe/${name}`));
-const requireRule = (name, ruleId) => {
-	const result = resultFor(name);
-	if (!result?.messages.some((message) => message.ruleId === ruleId && message.severity === 2)) {
-		throw new Error(`${name} did not report ${ruleId}`);
-	}
-};
-requireRule('Dialog.svelte', 'svforge/no-design-violations');
-requireRule('InvalidClass.svelte', 'tailwindcss/no-custom-classname');
-for (const name of ['SelectedUi.js', 'SelectedUi.ts', 'SelectedUi.svelte', 'Valid.svelte']) {
-	const result = resultFor(name);
-	if (!result || result.errorCount !== 0 || result.messages.length !== 0) {
-		throw new Error(`${name} was unexpectedly rejected: ${JSON.stringify(result?.messages ?? [])}`);
-	}
-}
-NODE
-	echo "✓ generated ESLint accepts selected UI imports and reports design violations (#523)"
-	rm -rf src/lib/lint-probe
+	bun run lint || { echo "❌ lint failed on clean $TEMPLATE scaffold"; exit 1; }
 fi
 
 # Favicon + static assets (#325, #613): every app.html-referenced brand icon is
@@ -875,55 +800,11 @@ if [ "$TEMPLATE" = "base" ] || [ "$TEMPLATE" = "dashboard" ] || [ "$TEMPLATE" = 
 	test -f svforge-modules.json || { echo "❌ svforge-modules.json missing (#236)"; exit 1; }
 	test -f .svforge.json || { echo "❌ .svforge.json missing (#234)"; exit 1; }
 	test -f llms.txt || { echo "❌ llms.txt missing (#234)"; exit 1; }
-	# Assert the checker exit code AND zero diagnostics (ERROR or WARN) —
-	# not just one display string (#361 review). The capture is set -e safe:
-	# the assignment failure is neutralized so the real scaffold error is
-	# always printed before the gate resolves it.
-	set +e
-	check_output=$(node svforge-check.mjs 2>&1)
-	check_status=$?
-	set -e
-	if [ "$check_status" -ne 0 ] || printf '%s' "$check_output" | grep -Eq '✗|⚠'; then
-		echo "❌ svforge check produced diagnostics or failed (exit $check_status) (#240, #335):"
-		echo "$check_output"
-		exit 1
+	# The design checker is intentionally explicit, separate from routine checks.
+	grep -q '"check:design": "node svforge-check.mjs"' package.json || { echo "❌ explicit check:design script missing (#723)"; exit 1; }
+	if grep -Eq 'svforge-check\.mjs' <<< "$(node -e 'console.log(JSON.stringify(require("./package.json").scripts.check))')"; then
+		echo "❌ routine check unexpectedly runs the optional design checker (#723)"; exit 1
 	fi
-	# bun run check chains the design-system check (#343): the generated
-	# script must invoke the self-contained local checker.
-	grep -q 'svforge-check.mjs' package.json || { echo "❌ bun run check does not chain svforge-check.mjs (#343)"; exit 1; }
-fi
-
-# 5e (#343) severity contract through the REAL `bun run check` (base only —
-# it compiles Paraglide and runs svelte-check, ~1 min). ERROR fails the
-# command; WARN-only still succeeds.
-if [ "$TEMPLATE" = "base" ]; then
-	mkdir -p src/routes/__ds343
-	# ERROR: invented Skeleton-looking utility.
-	echo '<div class="btn-md"></div>' > src/routes/__ds343/+page.svelte
-	set +e
-	err_output=$(bun run check 2>&1)
-	err_status=$?
-	set -e
-	if [ "$err_status" -eq 0 ]; then
-		echo "❌ bun run check passed despite a design-system ERROR (#343):"
-		echo "$err_output"
-		rm -rf src/routes/__ds343
-		exit 1
-	fi
-	printf '%s' "$err_output" | grep -q 'btn-md does not exist' || { echo "❌ design-system ERROR not reported by bun run check (#343):"; echo "$err_output"; rm -rf src/routes/__ds343; exit 1; }
-	# WARN-only: arbitrary hex stays informational — the command still succeeds.
-	echo '<!-- #a1b2c3 -->' > src/routes/__ds343/+page.svelte
-	set +e
-	warn_output=$(bun run check 2>&1)
-	warn_status=$?
-	set -e
-	rm -rf src/routes/__ds343
-	if [ "$warn_status" -ne 0 ]; then
-		echo "❌ bun run check failed on a WARN-only project (#343):"
-		echo "$warn_output"
-		exit 1
-	fi
-	echo "✓ bun run check severity contract: ERROR fails, WARN-only passes (#343)"
 fi
 
 # 5f. Better Auth runtime gate (#319): the PINNED better-auth version must

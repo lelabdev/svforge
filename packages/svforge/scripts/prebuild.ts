@@ -1,12 +1,11 @@
 import { readDirRecursively } from '../../../scripts/prebuild-utils';
-import { AVOID_PATTERNS } from '../src/design-system';
 import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from 'fs';
 import { tmpdir } from 'os';
 import { join, dirname } from 'path';
 import { fileURLToPath, pathToFileURL } from 'url';
 import { readPackageChangelogs } from '../../../scripts/changelog.mjs';
 import { buildCompatManifest } from '../../../scripts/compat-manifest.mjs';
-import { buildAddonComponents, buildSkeletonInventory } from './generate-skeleton-inventory';
+import { buildSkeletonInventory } from './generate-skeleton-inventory';
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 
@@ -53,8 +52,8 @@ const dashboardOverlay = readDirRecursively(join(__dirname, '../templates/dashbo
 // Dashboard = base + overlay (dashboard files override base if same path)
 const dashboardFiles = dashboardOverlay;
 // Skeleton inventory (#335): generated from the installed @skeletonlabs
-// packages. The scaffolded checker (svforge-check.mjs) receives it injected
-// so its Skeleton knowledge can never drift from the shipped version.
+// packages for the public API and generated agent guidance. The checker reads
+// installed component source directly rather than maintaining a second list.
 const skeletonInventory = buildSkeletonInventory(join(__dirname, '../../..'));
 
 // Catalog guidance fix (#320): svforge-catalog.json must list ONLY the real
@@ -76,12 +75,18 @@ const skeletonInventory = buildSkeletonInventory(join(__dirname, '../../..'));
 	writeFileSync(catalogPath, corrected);
 }
 
-// Approved addon component paths (#335): the EXACT .svelte paths the addons
-// deliver under src/lib/components/svforge/. Exemption is per precise path —
-// never per addon directory — so a new local component matching a Skeleton
-// primitive is still rejected. Generated with SORTED enumeration (#361):
-// unsorted readdir made both artifacts drift on CI clean checkouts.
-const addonComponents = buildAddonComponents(join(__dirname, '../../..'));
+// Deliver the single checker implementation and the shared registered-root
+// validator to generated projects. The CLI imports these same sources; neither
+// checker policy nor root-validation logic is copied into a second adapter.
+writeFileSync(
+	join(__dirname, '../templates/base/root/svforge-check.mjs'),
+	readFileSync(join(__dirname, '../src/design-checker.mjs'), 'utf8')
+);
+writeFileSync(
+	join(__dirname, '../templates/base/root/svforge-ui-component-roots.mjs'),
+	readFileSync(join(__dirname, '../src/svforge-ui-component-roots.mjs'), 'utf8')
+);
+
 const baseRootFilesRaw = readDirRecursively(join(__dirname, '../templates/base/root'));
 // Read EARLY: the generated .prettierignore (#325) needs its keys below.
 // Root-level files (drizzle.config.ts, .env.example, scripts/setup.sh,
@@ -90,10 +95,7 @@ const baseRootFilesRaw = readDirRecursively(join(__dirname, '../templates/base/r
 const dashboardRootFiles = readDirRecursively(join(__dirname, '../templates/dashboard/root'));
 const skeletonCheckerPath = '/svforge-check.mjs';
 if (!baseRootFilesRaw[skeletonCheckerPath]) {
-	throw new Error('svforge-check.mjs missing from base root template — inventory cannot be injected.');
-}
-if (!baseRootFilesRaw[skeletonCheckerPath].includes('/*__SKELETON_INVENTORY__*/')) {
-	throw new Error('svforge-check.mjs is missing the /*__SKELETON_INVENTORY__*/ placeholder.');
+	throw new Error('svforge-check.mjs missing from base root template.');
 }
 
 // ── .prettierignore (#325) ────────────────────────────────────────────
@@ -172,23 +174,10 @@ ${prettierIgnoredDelivered.join('\n')}
 // every other file on disk is unchanged).
 baseRootFilesRaw['/.prettierignore'] = readDirRecursively(join(__dirname, '../templates/base/root'))['/.prettierignore'];
 
-baseRootFilesRaw[skeletonCheckerPath] = baseRootFilesRaw[skeletonCheckerPath].replace(
-	/\/\*__SKELETON_INVENTORY__\*\/.*/,
-	`/*__SKELETON_INVENTORY__*/ ${JSON.stringify(skeletonInventory)}`
-);
-baseRootFilesRaw[skeletonCheckerPath] = baseRootFilesRaw[skeletonCheckerPath]
-	.replace(
-		/\/\*__ADDON_COMPONENTS__\*\/.*/,
-		`/*__ADDON_COMPONENTS__*/ ${JSON.stringify(addonComponents)}`
-	)
-	.replace(
-		/\/\*__AVOID_PATTERNS__\*\/.*/,
-		`/*__AVOID_PATTERNS__*/ ${JSON.stringify(AVOID_PATTERNS)}`
-	);
 const baseRootFiles = baseRootFilesRaw;
 // Base root-level files (Paraglide: messages/, project.inlang/) written at the
 // PROJECT ROOT by the base mode (#239) — same delivery model as dashboard root.
-// (baseRootFiles with the injected inventory is built above; the dashboard
+// (baseRootFiles is read after the checker/helper source copies; dashboard
 // root files were read early for the .prettierignore generation.)
 void baseRootFiles;
 
@@ -241,11 +230,6 @@ export interface CompatManifest {
 
 export const COMPAT_MANIFEST: CompatManifest = ${JSON.stringify(compatManifest, null, 2)};
 `
-);
-
-writeFileSync(
-	join(__dirname, '../src/addon-components.ts'),
-	`// AUTO-GENERATED - DO NOT EDIT\n// Exact component paths each SVForge addon delivers under src/lib/components/svforge/,\n// keyed by addon id. An addon's paths are only exemptions while that addon is\n// installed (.svforge.json modules). Run bun run prebuild to regenerate.\n\nexport const ADDON_COMPONENTS: Record<string, string[]> = ${JSON.stringify(addonComponents)};\n`
 );
 
 // ── Module upgrade recipes (#327) ───────────────────────────────────────
@@ -412,7 +396,6 @@ export function entriesBetween(entries: ChangelogEntry[], packageName: string, f
 );
 
 console.log('✅ Generated src/templates.ts + src/recipe-version.ts + src/compat-manifest.ts + src/changelog.ts + src/skeleton-inventory.ts + src/module-recipes.ts');
-console.log(`   approved addon components: ${Object.keys(addonComponents).length} addons`);
 console.log(`   ${Object.keys(baseFiles).length} base files`);
 console.log(`   ${Object.keys(dashboardFiles).length} dashboard files`);
 console.log(`   ${Object.keys(dashboardRootFiles).length} dashboard root files`);

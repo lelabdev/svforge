@@ -94,12 +94,39 @@ export interface UpgradeResult {
 	summary: UpgradePlan['summary'];
 }
 
+/** One conservative retirement plan shared by Base and Dashboard upgrades. */
+const DESIGN_CHECK_RETIREMENT = {
+	rootDeletions: ['svforge-design-system-vite-plugin.mjs', 'eslint-plugin-svforge.mjs'],
+	deletionGuards: {
+		'svforge-design-system-vite-plugin.mjs': ['vite.config.ts'],
+		'eslint-plugin-svforge.mjs': ['eslint.config.js']
+	},
+	fileGuards: { '/svforge-check.mjs': ['vite.config.ts', 'eslint.config.js'] },
+	fileMigrations: [{
+		path: 'vite.config.ts',
+		markers: ['svforge-design-system-vite-plugin.mjs', 'svforgeDesignSystemPlugin'],
+		replacements: [
+			{ from: "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\n", to: '' },
+			{ from: '\n\t\tsvforgeDesignSystemPlugin(),', to: '' }
+		]
+	}]
+} satisfies Pick<UpgradeRecipe, 'rootDeletions' | 'deletionGuards' | 'fileGuards' | 'fileMigrations'>;
+
 /** The base recipe: src/** plus the root-delivered files (vitest config, Paraglide, checker…). */
 export const BASE_RECIPE: UpgradeRecipe = {
 	id: 'base',
 	version: SDFORGE_RECIPE_VERSION,
 	files: { ...baseFiles, ...baseRootFiles },
-	rootPaths: BASE_ROOT_PATHS
+	rootPaths: BASE_ROOT_PATHS,
+	...DESIGN_CHECK_RETIREMENT,
+	scriptMigrations: [{
+		name: 'check',
+		from: [
+			'svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url cookie baseLocale && svelte-check --tsconfig ./tsconfig.json && node svforge-check.mjs',
+			'svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && svelte-check --tsconfig ./tsconfig.json && node svforge-check.mjs'
+		],
+		to: 'svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url cookie baseLocale && svelte-check --tsconfig ./tsconfig.json'
+	}, { name: 'check:design', from: [], to: 'node svforge-check.mjs', guardPaths: ['vite.config.ts', 'eslint.config.js', 'svforge-check.mjs'] }]
 };
 
 /** The dashboard recipe: base + overlay + root files, with root-delivered test configs (#186). */
@@ -107,7 +134,16 @@ export const DASHBOARD_RECIPE: UpgradeRecipe = {
 	id: 'dashboard',
 	version: SDFORGE_RECIPE_VERSION,
 	files: { ...baseFiles, ...baseRootFiles, ...dashboardFiles, ...dashboardRootFiles },
-	rootPaths: DASHBOARD_ROOT_PATHS
+	rootPaths: DASHBOARD_ROOT_PATHS,
+	...DESIGN_CHECK_RETIREMENT,
+	scriptMigrations: [{
+		name: 'check',
+		from: [
+			'svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url cookie baseLocale && svelte-check --tsconfig ./tsconfig.json && node svforge-check.mjs',
+			'svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide && svelte-check --tsconfig ./tsconfig.json && node svforge-check.mjs'
+		],
+		to: 'svelte-kit sync && paraglide-js compile --project ./project.inlang --outdir ./src/lib/paraglide --strategy url cookie baseLocale && svelte-check --tsconfig ./tsconfig.json'
+	}, { name: 'check:design', from: [], to: 'node svforge-check.mjs', guardPaths: ['vite.config.ts', 'eslint.config.js', 'svforge-check.mjs'] }]
 };
 
 /**

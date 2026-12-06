@@ -1,6 +1,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, symlinkSync, writeFileSync, mkdirSync, statSync } from 'node:fs';
 import { join, dirname } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { tmpdir } from 'node:os';
 import {
 	upgrade,
@@ -8,6 +9,7 @@ import {
 	doctor,
 	MODULE_RECIPES,
 	BASE_RECIPE,
+	DASHBOARD_RECIPE,
 	changelogPackageOf,
 	sha256,
 	resolveDestination,
@@ -27,6 +29,40 @@ import { RELEASE_NOTES } from '../packages/svforge/src/changelog';
  * with the install-time baseline, plan/diff, dry-run, SHA-256 tracking and
  * versioned backups.
  */
+const legacyRetirementFixture = (name: string) => readFileSync(join(process.cwd(), 'tests/fixtures/design-check-retirement', name), 'utf8');
+
+function seedLegacyScaffold(project: string, recipe: typeof BASE_RECIPE | typeof DASHBOARD_RECIPE): void {
+	const files = { ...recipe.files };
+	delete files['/svforge-ui-component-roots.mjs'];
+	const fileChecksums: Record<string, string> = {};
+	for (const [manifestPath, current] of Object.entries(files)) {
+		const content = manifestPath === '/svforge-check.mjs'
+			? legacyRetirementFixture('legacy-checker.fixture')
+			: manifestPath === '/eslint.config.js'
+				? legacyRetirementFixture('legacy-eslint-config.txt')
+				: current;
+		const destination = resolveDestination(manifestPath, recipe.rootPaths);
+		const full = join(project, destination);
+		mkdirSync(dirname(full), { recursive: true });
+		writeFileSync(full, content);
+		fileChecksums[destination] = sha256(content);
+	}
+	const viteConfig = "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\nexport default {\n\tplugins: [\n\t\tsvforgeDesignSystemPlugin(),\n\t\ttailwindcss()\n\t]\n};\n";
+	writeFileSync(join(project, 'vite.config.ts'), viteConfig);
+	const oldPlugin = legacyRetirementFixture('eslint-plugin-svforge.mjs');
+	const oldVitePlugin = legacyRetirementFixture('svforge-design-system-vite-plugin.mjs');
+	writeFileSync(join(project, 'eslint-plugin-svforge.mjs'), oldPlugin);
+	writeFileSync(join(project, 'svforge-design-system-vite-plugin.mjs'), oldVitePlugin);
+	fileChecksums['eslint-plugin-svforge.mjs'] = sha256(oldPlugin);
+	fileChecksums['svforge-design-system-vite-plugin.mjs'] = sha256(oldVitePlugin);
+	const pkg = JSON.parse(readFileSync(join(project, 'package.json'), 'utf8'));
+	pkg.scripts.check = recipe.scriptMigrations?.find((migration) => migration.name === 'check')?.from[0];
+	writeFileSync(join(project, 'package.json'), JSON.stringify(pkg, null, 2));
+	writeFileSync(join(project, TRACKING_FILE), JSON.stringify({
+		[recipe.id]: { version: '4.9.9', fileChecksums, updatedAt: '2025-01-01T00:00:00.000Z' }
+	}, null, 2));
+}
+
 describe('svforge upgrade — shipped recipes (#327)', () => {
 	let project: string;
 	let cleanup: () => void;
@@ -75,6 +111,76 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 		// The resolver decision is shared with the mode writers (destinations.ts).
 		expect(BASE_RECIPE.rootPaths).toContain('/vitest.config.ts');
 		expect(BASE_RECIPE.rootPaths).toEqual(expect.arrayContaining(Object.keys(baseRootFiles)));
+	});
+
+	it('retires previous Base and Dashboard checker integrations from their tracked root paths', async () => {
+		for (const recipe of [BASE_RECIPE, DASHBOARD_RECIPE]) {
+			const root = mkdtempSync(join(tmpdir(), `sf-retire-${recipe.id}-`));
+			try {
+				writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'legacy-app', private: true, scripts: {} }, null, 2));
+				seedLegacyScaffold(root, recipe);
+				const oldChecker = legacyRetirementFixture('legacy-checker.fixture');
+				const first = await upgrade(recipe.id, root);
+				const vite = readFileSync(join(root, 'vite.config.ts'), 'utf8');
+				const eslint = readFileSync(join(root, 'eslint.config.js'), 'utf8');
+				expect(vite).not.toContain('svforgeDesignSystemPlugin');
+				expect(vite).not.toContain('svforge-design-system-vite-plugin');
+				expect(eslint).not.toContain('eslint-plugin-svforge');
+				expect(readFileSync(join(root, 'package.json'), 'utf8')).toContain('check:design');
+				expect(vite).not.toContain('\n\t\t\n');
+				expect(readFileSync(join(root, 'svforge-check.mjs'), 'utf8')).not.toBe(oldChecker);
+				for (const retired of ['eslint-plugin-svforge.mjs', 'svforge-design-system-vite-plugin.mjs']) {
+					expect(existsSync(join(root, retired)), retired).toBe(false);
+				}
+				expect(existsSync(join(root, 'svforge-ui-component-roots.mjs'))).toBe(true);
+				expect(first.operations.some((operation) => operation.path === 'eslint-plugin-svforge.mjs' && operation.resolution === 'apply')).toBe(true);
+
+				const repeated = await upgrade(recipe.id, root);
+				expect(repeated.operations.some((operation) => operation.action === 'add' && /eslint-plugin|svforge-design-system-vite-plugin/.test(operation.path))).toBe(false);
+			} finally {
+				rmSync(root, { recursive: true, force: true });
+			}
+		}
+	});
+
+	it('preserves the legacy checker and ESLint adapter when a customized ESLint config conflicts', async () => {
+		const root = mkdtempSync(join(tmpdir(), 'sf-retire-eslint-custom-'));
+		try {
+			writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'legacy-app', private: true, scripts: {} }, null, 2));
+			seedLegacyScaffold(root, BASE_RECIPE);
+			const oldChecker = legacyRetirementFixture('legacy-checker.fixture');
+			const customConfig = `${readFileSync(join(root, 'eslint.config.js'), 'utf8')}\n// Human-owned rule\n`;
+			writeFileSync(join(root, 'eslint.config.js'), customConfig);
+			const result = await upgrade('base', root);
+			expect(readFileSync(join(root, 'eslint.config.js'), 'utf8')).toBe(customConfig);
+			expect(readFileSync(join(root, 'svforge-check.mjs'), 'utf8')).toBe(oldChecker);
+			expect(existsSync(join(root, 'eslint-plugin-svforge.mjs'))).toBe(true);
+			expect(result.operations.find((operation) => operation.path === 'eslint-plugin-svforge.mjs')?.resolution).toBe('skipped');
+			const plugin = await import(pathToFileURL(join(root, 'eslint-plugin-svforge.mjs')).href);
+			expect(plugin.default.rules['no-design-violations']).toBeDefined();
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
+	it('preserves the Vite adapter and its checker when customized plugin options cannot be retired safely', async () => {
+		const root = mkdtempSync(join(tmpdir(), 'sf-retire-vite-custom-'));
+		try {
+			writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'legacy-app', private: true, scripts: {} }, null, 2));
+			seedLegacyScaffold(root, DASHBOARD_RECIPE);
+			const oldChecker = legacyRetirementFixture('legacy-checker.fixture');
+			const customized = "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\nexport default { plugins: [svforgeDesignSystemPlugin({ strict: true })] };\n";
+			writeFileSync(join(root, 'vite.config.ts'), customized);
+			const result = await upgrade('dashboard', root);
+			expect(readFileSync(join(root, 'vite.config.ts'), 'utf8')).toBe(customized);
+			expect(readFileSync(join(root, 'svforge-check.mjs'), 'utf8')).toBe(oldChecker);
+			expect(existsSync(join(root, 'svforge-design-system-vite-plugin.mjs'))).toBe(true);
+			expect(result.operations.find((operation) => operation.path === 'svforge-design-system-vite-plugin.mjs')?.resolution).toBe('skipped');
+			const adapter = await import(pathToFileURL(join(root, 'svforge-design-system-vite-plugin.mjs')).href);
+			expect(typeof adapter.svforgeDesignSystemPlugin).toBe('function');
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
 	});
 
 	it('writes src AND root files on first upgrade, with changelog release notes (#348)', async () => {
@@ -381,8 +487,8 @@ describe('install-time baseline initialization (#327 scaffold)', () => {
 			// 2. Upgrade immediately: the baseline proves everything is ours.
 			const result = await upgrade('base', dir);
 			expect(result.operations.filter((op) => op.resolution === 'conflict')).toHaveLength(0);
-			// Every recipe file (src AND root-delivered) is unchanged.
-			expect(result.files.filter((f) => f.status === 'unchanged').length).toBe(Object.keys(BASE_RECIPE.files).length);
+			// Every file, script and deletion migration is a no-op on a fresh install.
+			expect(result.files.every((file) => file.status === 'unchanged')).toBe(true);
 			expect(result.applied).toBe(0);
 			// The state on disk is untouched.
 			const state = JSON.parse(readFileSync(join(dir, TRACKING_FILE), 'utf-8'));
