@@ -84,13 +84,6 @@ function matchBracket(input: string, open: number): number {
  */
 const PARAGLIDE_STRATEGY = "strategy: ['url', 'cookie', 'baseLocale']";
 
-/** The plugin call SVForge writes when the official add-on did not create one. */
-const PARAGLIDE_PLUGIN_CALL = `paraglideVitePlugin({
-			project: './project.inlang',
-			outdir: './src/lib/paraglide',
-			${PARAGLIDE_STRATEGY}
-		})`;
-
 /**
  * Wire Paraglide into the generated `vite.config.ts`, keeping the `plugins:` array
  * prettier-stable (#325). Bracket matching is BALANCED (#415) so a plugin
@@ -162,7 +155,9 @@ export function patchViteConfig(content: string): string {
 			}
 		}
 	}
-	return updated;
+	// Official add-ons can leave whitespace after a comma when extending an
+	// existing plugins array. Keep generated configs Prettier-stable.
+	return updated.replace(/[ \t]+(?=\r?\n)/g, '');
 }
 
 /**
