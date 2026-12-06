@@ -36,7 +36,7 @@
     "semantic_hash": ""
   },
   "packages/addon-kit/src/upgrade.ts": {
-    "ast_hash": "1c19ec324cc700a93fec8036e79c84ad",
+    "ast_hash": "49ed43ea398abc04045503887d40b9bf",
     "semantic_hash": ""
   },
   "packages/addon-kit/tsdown.config.ts": {
@@ -412,15 +412,11 @@
     "semantic_hash": ""
   },
   "packages/svforge/scripts/generate-skeleton-inventory.ts": {
-    "ast_hash": "ba63089a191df8af43b1605822a7df41",
+    "ast_hash": "43e0c8425340fdb73e107d973181c33e",
     "semantic_hash": ""
   },
   "packages/svforge/scripts/prebuild.ts": {
-    "ast_hash": "ae0bdf1aa7cbfef556692496bcae4c24",
-    "semantic_hash": ""
-  },
-  "packages/svforge/src/addon-components.ts": {
-    "ast_hash": "df63e249561f64dfa3c52b1d980acb38",
+    "ast_hash": "1f68eb2944cc4260be7c232ba98fa83a",
     "semantic_hash": ""
   },
   "packages/svforge/src/ai-context.ts": {
@@ -436,7 +432,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/design-system.ts": {
-    "ast_hash": "e79b0e25d7ddbc0cb4720857e99cc45d",
+    "ast_hash": "38679d04adeda7c41d0fd90017594eaa",
     "semantic_hash": ""
   },
   "packages/svforge/src/destinations.ts": {
@@ -488,11 +484,11 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/templates.ts": {
-    "ast_hash": "a28773d1108370e75b870bdb6cacb96c",
+    "ast_hash": "343b836191ed91d0690f68b54a8f0f4c",
     "semantic_hash": ""
   },
   "packages/svforge/src/upgrade.ts": {
-    "ast_hash": "bca76bc7fe76dca1c9e991ee559ea065",
+    "ast_hash": "0989edee8cedc6081c8c69cbc2647aa3",
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/.vscode/extensions.json": {
@@ -528,7 +524,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/root/svforge-check.mjs": {
-    "ast_hash": "a585f9111340fea0de47644cadf1773e",
+    "ast_hash": "8525a880f3a994fa282c19332e256057",
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/root/svforge-modules.json": {
@@ -1184,7 +1180,7 @@
     "semantic_hash": ""
   },
   "tests/manifest-freshness.test.ts": {
-    "ast_hash": "1d35254b83ba1161ceb86c9af3bf87fe",
+    "ast_hash": "a266c35cf2a9a3477dd44f7691402c5b",
     "semantic_hash": ""
   },
   "tests/module-composition.test.ts": {
@@ -1332,11 +1328,11 @@
     "semantic_hash": ""
   },
   "tests/upgrade-behavioral.test.ts": {
-    "ast_hash": "c2286da481ba2eba0a26995e6bc77db4",
+    "ast_hash": "8a4fb19b814867b22a03196ca5657e34",
     "semantic_hash": ""
   },
   "tests/upgrade-engine.test.ts": {
-    "ast_hash": "8556d9e9f6a3c4c2d6bc9bdf48a1cf97",
+    "ast_hash": "a52d8b597140c303e53f2864d808eefa",
     "semantic_hash": ""
   },
   "tests/upload-security.test.ts": {
@@ -1640,11 +1636,11 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/ui-libraries.ts": {
-    "ast_hash": "0ce985105e4b54d03d941d2106057915",
+    "ast_hash": "dbc4d2c3c5f032305d476f1bbdb5dbbd",
     "semantic_hash": ""
   },
   "tests/ui-libraries.test.ts": {
-    "ast_hash": "b3c30f02bd8c26b8ef574419eabd20be",
+    "ast_hash": "3ac8265283ede0c4b4c1dec36b380b1a",
     "semantic_hash": ""
   },
   "tests/blog-i18n.test.ts": {
@@ -2300,11 +2296,43 @@
     "semantic_hash": ""
   },
   "tests/design-check.test.ts": {
-    "ast_hash": "6b82f87607840ba0a43e8cebaccc4bff",
+    "ast_hash": "74fe0fe3d78b9841b57d0c5ad6747156",
     "semantic_hash": ""
   },
   ".changeset/focused-design-check.md": {
-    "ast_hash": "bcefbd78ff262d0ea422ba86fd8b3da0",
+    "ast_hash": "7f14f10610db05fe5aae1947f050d636",
+    "semantic_hash": ""
+  },
+  "packages/svforge/src/design-checker.d.mts": {
+    "ast_hash": "4bc88133248157b2f2f8de04dacd33d6",
+    "semantic_hash": ""
+  },
+  "packages/svforge/src/design-checker.mjs": {
+    "ast_hash": "8525a880f3a994fa282c19332e256057",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/design-check-retirement/eslint-plugin-svforge.mjs": {
+    "ast_hash": "d530d6c0109022e54483e15474e7c674",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/design-check-retirement/svforge-design-system-vite-plugin.mjs": {
+    "ast_hash": "d552f4ade53a56609fbc345d5213756f",
+    "semantic_hash": ""
+  },
+  "tests/fixtures/design-check-retirement/legacy-eslint-config.txt": {
+    "ast_hash": "d44c7b921df3de2d8c7a71193d4149f0",
+    "semantic_hash": ""
+  },
+  "packages/svforge/src/svforge-ui-component-roots.d.mts": {
+    "ast_hash": "30528f964706fa6c50e8c56220ccae13",
+    "semantic_hash": ""
+  },
+  "packages/svforge/src/svforge-ui-component-roots.mjs": {
+    "ast_hash": "fbbacf87ee958237036b74dcb84841a4",
+    "semantic_hash": ""
+  },
+  "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs": {
+    "ast_hash": "fbbacf87ee958237036b74dcb84841a4",
     "semantic_hash": ""
   }
 }

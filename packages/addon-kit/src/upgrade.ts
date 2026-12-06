@@ -302,8 +302,12 @@ export interface UpgradeRecipe {
 	rootPaths: readonly string[];
 	/** Manifest paths REMOVED by this recipe version (deletion migrations). */
 	deletions?: readonly string[];
+	/** Explicit project-root paths retired by a recipe, independent of current delivery paths. */
+	rootDeletions?: readonly string[];
 	/** Keep a deleted integration when a customized dependent file could still reference it. */
 	deletionGuards?: Readonly<Record<string, readonly string[]>>;
+	/** Preserve the old delivered file while a customized dependent integration may still import it. */
+	fileGuards?: Readonly<Record<string, readonly string[]>>;
 	/** Rename/move migrations: old manifest path → new manifest path. */
 	moves?: Readonly<Record<string, string>>;
 	/** Dependency migrations applied to package.json. */
@@ -312,8 +316,8 @@ export interface UpgradeRecipe {
 	scripts?: Readonly<Record<string, string | null>>;
 	/** Conditional script migrations only apply when the current value matches a known scaffolded version. */
 	scriptMigrations?: readonly { name: string; from: readonly string[]; to: string | null }[];
-	/** Targeted, idempotent text removals for retiring generated integrations while preserving user edits. */
-	fileMigrations?: readonly { path: string; removePatterns: readonly string[] }[];
+	/** Exact known-generated fragment replacements; partial or repeated matches conflict conservatively. */
+	fileMigrations?: readonly { path: string; markers?: readonly string[]; replacements: readonly { from: string; to: string }[] }[];
 	/** JSON transformations: deep-set keys inside an existing JSON file. */
 	jsonTransforms?: readonly { file: string; set: Record<string, unknown> }[];
 }
@@ -345,7 +349,7 @@ export interface PlannedOperation {
 	dependency?: { name: string; range: string; dev: boolean; previous?: string };
 	script?: { name: string; command: string | null; previous?: string };
 	jsonTransform?: { file: string; keys: string[] };
-	textMigration?: { removePatterns: readonly string[] };
+	textMigration?: { replacements: readonly { from: string; to: string }[] };
 }
 
 export interface UpgradePlan {
@@ -556,20 +560,48 @@ export function planUpgrade(recipe: UpgradeRecipe, projectRoot: string, options:
 			continue;
 		}
 		const current = readFileSync(full, 'utf8');
-		const changed = migration.removePatterns.some((pattern) => new RegExp(pattern, 'm').test(current));
+		const counts = migration.replacements.map(({ from }) => current.split(from).length - 1);
+		const markers = migration.markers ?? [];
+		const hasRetiredMarker = markers.some((marker) => current.includes(marker));
+		const absent = counts.every((count) => count === 0) && !hasRetiredMarker;
+		const oneOfEach = counts.length > 0 && counts.every((count) => count === 1);
+		const migrated = oneOfEach
+			? migration.replacements.reduce((text, replacement) => text.replace(replacement.from, replacement.to), current)
+			: current;
+		const exact = oneOfEach && !markers.some((marker) => migrated.includes(marker));
 		operations.push({
 			action: 'modify',
 			path: migration.path,
-			resolution: changed ? 'apply' : 'unchanged',
-			reason: changed ? 'Removing the retired generated integration; unrelated edits are preserved.' : 'Retired integration is already absent.',
-			textMigration: { removePatterns: migration.removePatterns },
-			diff: changed ? diffFor(migration.path, current, migration.removePatterns.reduce((text, pattern) => text.replace(new RegExp(pattern, 'gm'), ''), current)) : undefined
+			resolution: exact ? 'apply' : absent ? 'unchanged' : 'conflict',
+			reason: exact
+				? 'Removed the exact generated integration fragments; all other config content is preserved.'
+				: absent
+					? 'Retired integration is already absent.'
+					: 'Generated integration syntax was customized or only partially matched; preserved for manual review.',
+			...(exact ? { textMigration: { replacements: migration.replacements } } : {}),
+			diff: exact ? diffFor(migration.path, current, migrated) : undefined
 		});
 	}
 
-	// ── delete ──
-	for (const manifestPath of recipe.deletions ?? []) {
+	// Guard updates as well as file deletion: a preserved customized adapter
+	// must continue to see the checker version it was authored against.
+	for (const [manifestPath, guards] of Object.entries(recipe.fileGuards ?? {})) {
 		const dest = resolveDestination(manifestPath, recipe.rootPaths);
+		const operation = operations.find((candidate) => candidate.path === dest && candidate.action === 'modify');
+		if (!operation || operation.resolution !== 'apply') continue;
+		if (guards.some((guardPath) => operations.some((candidate) => candidate.path === guardPath && candidate.resolution === 'conflict'))) {
+			operation.resolution = 'skipped';
+			operation.reason = 'A customized dependent integration was preserved; keeping its compatible checker version.';
+			delete operation.diff;
+		}
+	}
+
+	// ── delete ──
+	const deletions = [
+		...(recipe.deletions ?? []).map((manifestPath) => ({ manifestPath, dest: resolveDestination(manifestPath, recipe.rootPaths) })),
+		...(recipe.rootDeletions ?? []).map((dest) => ({ manifestPath: dest, dest }))
+	];
+	for (const { manifestPath, dest } of deletions) {
 		claim(dest, 'deletion');
 		const guardedByConflict = (recipe.deletionGuards?.[manifestPath] ?? []).some((guardPath) =>
 			operations.some((operation) => operation.path === guardPath && operation.resolution === 'conflict')
@@ -1011,7 +1043,7 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 			if (op.action === 'modify' && op.textMigration) {
 				const full = safeProjectPath(projectRoot, op.path, 'applied text migration');
 				const current = readFileSync(full, 'utf8');
-				const migrated = op.textMigration.removePatterns.reduce((text, pattern) => text.replace(new RegExp(pattern, 'gm'), ''), current);
+				const migrated = op.textMigration.replacements.reduce((text, replacement) => text.replace(replacement.from, replacement.to), current);
 				journal.push({ dest: op.path, existed: true });
 				writeFileSync(full, migrated);
 				return;

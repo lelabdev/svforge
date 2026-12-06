@@ -351,14 +351,17 @@ describe('migration model: delete, move, dependency, script, JSON transformation
 		expect(JSON.parse(readFileSync(pkgPath, 'utf8')).scripts.check).toBe('my custom validation command');
 	});
 
-	it('removes exact generated integration fragments without replacing a customized file', () => {
+	it('removes exact known-generated integration fragments and preserves unrelated config', () => {
 		const config = join(project, 'vite.config.ts');
 		writeFileSync(config, "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\n// Keep this project option.\nexport default { plugins: [svforgeDesignSystemPlugin(), tailwindcss()] };\n");
 		const recipe = makeRecipe({
 			id: 'demo',
 			fileMigrations: [{
 				path: 'vite.config.ts',
-				removePatterns: ['^import[^\\n]*svforge-design-system-vite-plugin\\.mjs[^\\n]*\\r?\\n', 'svforgeDesignSystemPlugin\\(\\),?\\s*']
+				replacements: [
+					{ from: "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\n", to: '' },
+					{ from: 'svforgeDesignSystemPlugin(),', to: '' }
+				]
 			}]
 		});
 		const plan = planUpgrade(recipe, project);
@@ -369,6 +372,48 @@ describe('migration model: delete, move, dependency, script, JSON transformation
 		expect(migrated).not.toContain('svforge-design-system-vite-plugin');
 		expect(migrated).toContain('// Keep this project option.');
 		expect(migrated).toContain('tailwindcss()');
+	});
+
+	it('preserves partially matching or option-bearing customized integrations as conflicts', () => {
+		const config = join(project, 'vite.config.ts');
+		const customized = "import { svforgeDesignSystemPlugin as designGate } from './svforge-design-system-vite-plugin.mjs';\nexport default { plugins: [designGate({ strict: true })] };\n";
+		writeFileSync(config, customized);
+		const recipe = makeRecipe({
+			id: 'demo',
+			fileMigrations: [{
+				path: 'vite.config.ts',
+				markers: ['svforge-design-system-vite-plugin.mjs', 'svforgeDesignSystemPlugin'],
+				replacements: [
+					{ from: "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\n", to: '' },
+					{ from: 'svforgeDesignSystemPlugin(),', to: '' }
+				]
+			}]
+		});
+		const plan = planUpgrade(recipe, project);
+		expect(plan.operations.find((op) => op.path === 'vite.config.ts')?.resolution).toBe('conflict');
+		applyPlan(recipe, plan, project);
+		expect(readFileSync(config, 'utf8')).toBe(customized);
+	});
+
+	it('does not remove an options call when a zero-argument example is only commented out', () => {
+		const config = join(project, 'vite.config.ts');
+		const customized = "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\nexport default { plugins: [\n  // Previously used svforgeDesignSystemPlugin(),\n  svforgeDesignSystemPlugin({ strict: true })\n] };\n";
+		writeFileSync(config, customized);
+		const recipe = makeRecipe({
+			id: 'demo',
+			fileMigrations: [{
+				path: 'vite.config.ts',
+				markers: ['svforge-design-system-vite-plugin.mjs', 'svforgeDesignSystemPlugin'],
+				replacements: [
+					{ from: "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\n", to: '' },
+					{ from: 'svforgeDesignSystemPlugin(),', to: '' }
+				]
+			}]
+		});
+		const plan = planUpgrade(recipe, project);
+		expect(plan.operations.find((op) => op.path === 'vite.config.ts')?.resolution).toBe('conflict');
+		applyPlan(recipe, plan, project);
+		expect(readFileSync(config, 'utf8')).toBe(customized);
 	});
 
 	it('applies JSON transformations and refuses invalid JSON', () => {

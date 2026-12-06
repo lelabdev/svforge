@@ -94,15 +94,31 @@ export interface UpgradeResult {
 	summary: UpgradePlan['summary'];
 }
 
+/** One conservative retirement plan shared by Base and Dashboard upgrades. */
+const DESIGN_CHECK_RETIREMENT = {
+	rootDeletions: ['svforge-design-system-vite-plugin.mjs', 'eslint-plugin-svforge.mjs'],
+	deletionGuards: {
+		'svforge-design-system-vite-plugin.mjs': ['vite.config.ts'],
+		'eslint-plugin-svforge.mjs': ['eslint.config.js']
+	},
+	fileGuards: { '/svforge-check.mjs': ['vite.config.ts', 'eslint.config.js'] },
+	fileMigrations: [{
+		path: 'vite.config.ts',
+		markers: ['svforge-design-system-vite-plugin.mjs', 'svforgeDesignSystemPlugin'],
+		replacements: [
+			{ from: "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\n", to: '' },
+			{ from: 'svforgeDesignSystemPlugin(),', to: '' }
+		]
+	}]
+} satisfies Pick<UpgradeRecipe, 'rootDeletions' | 'deletionGuards' | 'fileGuards' | 'fileMigrations'>;
+
 /** The base recipe: src/** plus the root-delivered files (vitest config, Paraglide, checker…). */
 export const BASE_RECIPE: UpgradeRecipe = {
 	id: 'base',
 	version: SDFORGE_RECIPE_VERSION,
 	files: { ...baseFiles, ...baseRootFiles },
 	rootPaths: BASE_ROOT_PATHS,
-	deletions: ['/svforge-design-system-vite-plugin.mjs', '/eslint-plugin-svforge.mjs'],
-	deletionGuards: { '/eslint-plugin-svforge.mjs': ['eslint.config.js'] },
-	fileMigrations: [{ path: 'vite.config.ts', removePatterns: ['^import[^\\n]*svforge-design-system-vite-plugin\\.mjs[^\\n]*\\r?\\n', 'svforgeDesignSystemPlugin\\(\\),?\\s*'] }],
+	...DESIGN_CHECK_RETIREMENT,
 	scriptMigrations: [{
 		name: 'check',
 		from: [
@@ -119,9 +135,7 @@ export const DASHBOARD_RECIPE: UpgradeRecipe = {
 	version: SDFORGE_RECIPE_VERSION,
 	files: { ...baseFiles, ...baseRootFiles, ...dashboardFiles, ...dashboardRootFiles },
 	rootPaths: DASHBOARD_ROOT_PATHS,
-	deletions: ['/svforge-design-system-vite-plugin.mjs', '/eslint-plugin-svforge.mjs'],
-	deletionGuards: { '/eslint-plugin-svforge.mjs': ['eslint.config.js'] },
-	fileMigrations: [{ path: 'vite.config.ts', removePatterns: ['^import[^\\n]*svforge-design-system-vite-plugin\\.mjs[^\\n]*\\r?\\n', 'svforgeDesignSystemPlugin\\(\\),?\\s*'] }],
+	...DESIGN_CHECK_RETIREMENT,
 	scriptMigrations: [{
 		name: 'check',
 		from: [

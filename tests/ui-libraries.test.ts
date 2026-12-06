@@ -90,8 +90,9 @@ describe('project-selected UI libraries (#480)', () => {
 		const root = project();
 		const { baseRootFiles } = await import('../packages/svforge/src/templates');
 		writeFileSync(join(root, 'svforge-check.mjs'), baseRootFiles['/svforge-check.mjs']);
+		writeFileSync(join(root, 'svforge-ui-component-roots.mjs'), baseRootFiles['/svforge-ui-component-roots.mjs']);
 		const firstRun = execFileSync('node', ['svforge-check.mjs'], { cwd: root, encoding: 'utf8' });
-		expect(firstRun).toContain('no exact component duplicates');
+		expect(firstRun).toContain('no exact component copies');
 
 		const componentRoot = join(root, 'src/lib/components/external');
 		mkdirSync(componentRoot, { recursive: true });
@@ -100,7 +101,7 @@ describe('project-selected UI libraries (#480)', () => {
 		manifest.ui.libraries = [{ package: PACKAGE, componentRoots: ['src/lib/components/external'] }];
 		writeFileSync(join(root, '.svforge.json'), JSON.stringify(manifest, null, 2));
 		const secondRun = execFileSync('node', ['svforge-check.mjs'], { cwd: root, encoding: 'utf8' });
-		expect(secondRun).toContain('no exact component duplicates');
+		expect(secondRun).toContain('no exact component copies');
 
 		manifest.ui.libraries[0].componentRoots = ['src'];
 		writeFileSync(join(root, '.svforge.json'), JSON.stringify(manifest, null, 2));

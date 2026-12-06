@@ -1,94 +1,116 @@
-#!/usr/bin/env node
-// @ts-nocheck
-/**
- * Focused SVForge design check. This checker reports only exact component
- * implementation reuse; styling and class validity belong to the configured
- * Tailwind/Skeleton tooling and are not policy enforced by SVForge.
- */
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
-import { join, relative, sep, resolve } from 'node:path';
+import * as fs from 'node:fs';
+import * as path from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { isRegisteredUiComponent } from './svforge-ui-component-roots.mjs';
 
-function walk(directory, out = []) {
-	if (!existsSync(directory)) return out;
-	for (const entry of readdirSync(directory, { withFileTypes: true })) {
-		const file = join(directory, entry.name);
-		if (entry.isDirectory()) walk(file, out);
-		else if (entry.name.endsWith('.svelte')) out.push(file);
+function walkSvelteFiles(directory, files = []) {
+	if (!fs.existsSync(directory)) return files;
+	for (const entry of fs.readdirSync(directory, { withFileTypes: true })) {
+		const filename = path.join(directory, entry.name);
+		if (entry.isDirectory()) walkSvelteFiles(filename, files);
+		else if (entry.isFile() && entry.name.endsWith('.svelte')) files.push(filename);
 	}
-	return out;
+	return files;
 }
 
-// Compare implementation markup, not component names: a domain-specific
-// component is not a duplicate merely because it shares a Skeleton name.
-function implementation(source) {
-	return source
-		.replace(/<!--[\s\S]*?-->/g, '')
-		.replace(/<script\b[^>]*>[\s\S]*?<\/script>/g, '')
-		.replace(/<style\b[^>]*>[\s\S]*?<\/style>/g, '')
-		.replace(/\s+/g, ' ')
-		.replace(/>\s+</g, '><')
-		.trim();
+// Only normalize platform line endings. Script, style, markup and whitespace
+// are all part of the implementation; no markup-similarity heuristic is used.
+function readImplementation(filename) {
+	return fs.readFileSync(filename, 'utf8').replace(/\r\n/g, '\n');
 }
 
-function registeredComponentRoots(root) {
-	const path = join(root, '.svforge.json');
-	if (!existsSync(path)) return [];
-	try {
-		const manifest = JSON.parse(readFileSync(path, 'utf8'));
-		return (manifest.ui?.libraries ?? []).flatMap((library) => library.componentRoots ?? [])
-			.filter((value) => typeof value === 'string' && value && !value.startsWith('/') && !value.split(/[\\/]/).includes('..'))
-			.map((value) => resolve(root, value));
-	} catch {
-		return [];
-	}
-}
+function canonicalComponents(root) {
+	const components = [];
+	const skeletonRoot = path.join(root, 'node_modules/@skeletonlabs/skeleton-svelte/dist/components');
+	for (const filename of walkSvelteFiles(skeletonRoot)) components.push({ filename, kind: 'Skeleton' });
 
-export async function checkDesignSystem(projectRoot = process.cwd()) {
-	const root = resolve(projectRoot);
-	if (!existsSync(join(root, 'package.json'))) return [{ status: 'error', msg: 'no package.json — run from the project root.' }];
-	const components = join(root, 'src/lib/components');
-	const local = join(components, 'svforge');
-	const candidates = walk(components);
-	const approvedRoots = registeredComponentRoots(root);
-	const isRegistered = (file) => approvedRoots.some((directory) => file === directory || file.startsWith(`${directory}${sep}`));
-	const references = [];
-	const skeletonComponents = join(root, 'node_modules/@skeletonlabs/skeleton-svelte/dist/components');
-	for (const file of walk(skeletonComponents)) references.push({ file, source: implementation(readFileSync(file, 'utf8')) });
-	const catalogPath = join(root, 'svforge-catalog.json');
-	if (existsSync(catalogPath)) {
+	const catalogPath = path.join(root, 'svforge-catalog.json');
+	const localRoot = path.join(root, 'src/lib/components/svforge');
+	if (fs.existsSync(catalogPath)) {
 		try {
-			const catalog = JSON.parse(readFileSync(catalogPath, 'utf8'));
-			for (const entry of Object.values(catalog.designSystem ?? {}).flatMap((section) => Object.values(section))) {
-				if (entry.path) {
-					const file = join(local, entry.path);
-					if (existsSync(file)) references.push({ file, source: implementation(readFileSync(file, 'utf8')) });
+			const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'));
+			for (const section of Object.values(catalog.designSystem ?? {})) {
+				if (!section || typeof section !== 'object') continue;
+				for (const entry of Object.values(section)) {
+					if (!entry || typeof entry.path !== 'string' || path.isAbsolute(entry.path) || entry.path.split(/[\\/]/).includes('..')) continue;
+					const filename = path.resolve(localRoot, entry.path);
+					const relative = path.relative(localRoot, filename);
+					if (relative.startsWith(`..${path.sep}`) || path.isAbsolute(relative) || !fs.existsSync(filename)) continue;
+					components.push({ filename, kind: 'SVForge' });
 				}
 			}
-		} catch { /* malformed or customized catalog: do not make a cosmetic gate */ }
+		} catch {
+			// A malformed or customized catalog is advisory; the installed Skeleton references still work.
+		}
 	}
+	return components;
+}
+
+function referencesByImplementation(root) {
+	const references = new Map();
+	const canonicalPaths = new Set();
+	for (const component of canonicalComponents(root)) {
+		const filename = path.resolve(component.filename);
+		canonicalPaths.add(filename);
+		const source = readImplementation(filename);
+		if (source && !references.has(source)) references.set(source, { filename, kind: component.kind });
+	}
+	return { references, canonicalPaths };
+}
+
+/** Return an exact canonical implementation match for a component file, if any. */
+export function findComponentDuplicate(projectRoot, filename) {
+	const root = path.resolve(projectRoot);
+	const candidate = path.resolve(filename);
+	if (!fs.existsSync(candidate) || isRegisteredUiComponent(root, candidate)) return null;
+	const source = readImplementation(candidate);
+	if (!source) return null;
+	const { references, canonicalPaths } = referencesByImplementation(root);
+	if (canonicalPaths.has(candidate)) return null;
+	return references.get(source) ?? null;
+}
+
+/** The one component-reuse checker used by both the CLI and scaffolded command. */
+export async function checkDesignSystem(projectRoot = process.cwd()) {
+	const root = path.resolve(projectRoot);
+	if (!fs.existsSync(path.join(root, 'package.json'))) {
+		return [{ status: 'error', msg: 'Cannot read package.json — run from the project root.' }];
+	}
+
+	const sourceRoot = path.join(root, 'src');
+	const candidates = walkSvelteFiles(sourceRoot).sort((left, right) => left.localeCompare(right));
+	const { references, canonicalPaths } = referencesByImplementation(root);
 	const diagnostics = [];
-	for (const file of candidates) {
-		if (isRegistered(file)) continue;
-		const source = implementation(readFileSync(file, 'utf8'));
-		const duplicate = references.find((reference) => reference.file !== file && reference.source === source);
-		if (duplicate) diagnostics.push({
-			status: 'error',
-			msg: `${relative(root, file)} duplicates the implementation in ${relative(root, duplicate.file)}; reuse the existing component.`
-		});
+	for (const filename of candidates) {
+		const absolute = path.resolve(filename);
+		if (canonicalPaths.has(absolute) || isRegisteredUiComponent(root, absolute)) continue;
+		const source = readImplementation(absolute);
+		if (!source) continue;
+		const reference = references.get(source);
+		if (reference && reference.filename !== absolute) {
+			diagnostics.push({
+				status: 'error',
+				msg: `${path.relative(root, absolute)} is an exact copy of ${path.relative(root, reference.filename)}; reuse the existing component.`,
+				file: path.relative(root, absolute),
+				reference: path.relative(root, reference.filename),
+				source: reference.kind
+			});
+		} else {
+			references.set(source, { filename: absolute, kind: 'project' });
+		}
 	}
 	return diagnostics;
 }
 
 export function printDesignSystemResults(diagnostics) {
 	if (diagnostics.length === 0) {
-		console.log('✓ [design] no exact component duplicates found.');
+		console.log('✓ [design] no exact component copies found.');
 		return;
 	}
 	for (const result of diagnostics) console.log(`✗ [design] ${result.msg}`);
 }
 
-if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
 	const diagnostics = await checkDesignSystem();
 	printDesignSystemResults(diagnostics);
 	process.exitCode = diagnostics.some((result) => result.status === 'error') ? 1 : 0;

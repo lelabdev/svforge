@@ -2,4 +2,4 @@
 'svforge': patch
 '@svforge/addon-kit': patch
 ---
-Simplify the generated design checker, move it to `check:design`, and remove redundant build/lint integrations while preserving customized upgrade scripts.
+Share one exact-copy component checker between the CLI and scaffolded `check:design` command, remove heuristic diagnostics and redundant build/lint integrations, and safely retire legacy integrations during Base and Dashboard upgrades while preserving customized configurations.

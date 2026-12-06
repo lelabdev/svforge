@@ -2651,7 +2651,7 @@
       "label": "defineModuleRecipe()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L322",
+      "source_location": "L326",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2660,7 +2660,7 @@
       "label": "PlannedAction",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L328",
+      "source_location": "L332",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2670,7 +2670,7 @@
       "label": "PlannedResolution",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L329",
+      "source_location": "L333",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2680,7 +2680,7 @@
       "label": "PlannedOperation",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L332",
+      "source_location": "L336",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2690,7 +2690,7 @@
       "label": "UpgradePlan",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L351",
+      "source_location": "L355",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2700,7 +2700,7 @@
       "label": "PlanOptions",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L359",
+      "source_location": "L363",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2710,7 +2710,7 @@
       "label": "readPackageJson()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L369",
+      "source_location": "L373",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2719,7 +2719,7 @@
       "label": "lineDiff()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L382",
+      "source_location": "L386",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2728,7 +2728,7 @@
       "label": "diffFor()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L447",
+      "source_location": "L451",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2737,7 +2737,7 @@
       "label": "currentRange()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L452",
+      "source_location": "L456",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2746,7 +2746,7 @@
       "label": "JsonNode",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L460",
+      "source_location": "L464",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2756,7 +2756,7 @@
       "label": "deepSet()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L462",
+      "source_location": "L466",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2765,7 +2765,7 @@
       "label": "planUpgrade()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L476",
+      "source_location": "L480",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2774,7 +2774,7 @@
       "label": "ApplyOptions",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L799",
+      "source_location": "L831",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2784,7 +2784,7 @@
       "label": "ApplyResult",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L808",
+      "source_location": "L840",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2794,7 +2794,7 @@
       "label": "JournalEntry",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L824",
+      "source_location": "L856",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -2804,7 +2804,7 @@
       "label": "pruneEmptyDirs()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L835",
+      "source_location": "L867",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2813,7 +2813,7 @@
       "label": "stamp()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L850",
+      "source_location": "L882",
       "_callable": true,
       "_origin": "ast"
     },
@@ -2822,7 +2822,7 @@
       "label": "applyPlan()",
       "file_type": "code",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L861",
+      "source_location": "L893",
       "_callable": true,
       "_origin": "ast"
     },
@@ -7588,7 +7588,7 @@
       "label": "SkeletonInventory",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L17",
+      "source_location": "L16",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -7598,7 +7598,7 @@
       "label": "kebabDirToExports()",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L28",
+      "source_location": "L27",
       "_callable": true,
       "_origin": "ast"
     },
@@ -7607,16 +7607,7 @@
       "label": "buildSkeletonInventory()",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L39",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_scripts_generate_skeleton_inventory_buildaddoncomponents",
-      "label": "buildAddonComponents()",
-      "file_type": "code",
-      "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L91",
+      "source_location": "L38",
       "_callable": true,
       "_origin": "ast"
     },
@@ -7669,19 +7660,11 @@
       "_origin": "ast"
     },
     {
-      "id": "packages_svforge_scripts_prebuild_addoncomponents",
-      "label": "addonComponents",
-      "file_type": "code",
-      "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L83",
-      "_origin": "ast"
-    },
-    {
       "id": "packages_svforge_scripts_prebuild_baserootfilesraw",
       "label": "baseRootFilesRaw",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L84",
+      "source_location": "L90",
       "_origin": "ast"
     },
     {
@@ -7689,7 +7672,7 @@
       "label": "dashboardRootFiles",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L89",
+      "source_location": "L95",
       "_origin": "ast"
     },
     {
@@ -7697,7 +7680,7 @@
       "label": "ROOT_DELIVERED_EXACT",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L105",
+      "source_location": "L111",
       "_origin": "ast"
     },
     {
@@ -7705,7 +7688,7 @@
       "label": "deliveredIgnorePath()",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L107",
+      "source_location": "L113",
       "_callable": true,
       "_origin": "ast"
     },
@@ -7714,7 +7697,7 @@
       "label": "prettierIgnoredDelivered",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L113",
+      "source_location": "L119",
       "_origin": "ast"
     },
     {
@@ -7722,7 +7705,7 @@
       "label": "PRETTIER_STATIC_IGNORES",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L120",
+      "source_location": "L126",
       "_origin": "ast"
     },
     {
@@ -7730,7 +7713,7 @@
       "label": "compatManifest",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L212",
+      "source_location": "L218",
       "_origin": "ast"
     },
     {
@@ -7738,7 +7721,7 @@
       "label": "MODULE_DIRS",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L241",
+      "source_location": "L242",
       "_origin": "ast"
     },
     {
@@ -7746,7 +7729,7 @@
       "label": "makeExtractionFixture()",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L246",
+      "source_location": "L247",
       "_callable": true,
       "_origin": "ast"
     },
@@ -7755,7 +7738,7 @@
       "label": "ExtractedRecipe",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L292",
+      "source_location": "L293",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -7765,7 +7748,7 @@
       "label": "extractModuleRecipe()",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L300",
+      "source_location": "L301",
       "_callable": true,
       "_origin": "ast"
     },
@@ -7774,7 +7757,7 @@
       "label": "extractionFixture",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L341",
+      "source_location": "L342",
       "_origin": "ast"
     },
     {
@@ -7782,7 +7765,7 @@
       "label": "moduleRecipes",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L342",
+      "source_location": "L343",
       "_origin": "ast"
     },
     {
@@ -7790,23 +7773,7 @@
       "label": "changelogEntries",
       "file_type": "code",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L373",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_addon_components",
-      "label": "addon-components.ts",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/addon-components.ts",
-      "source_location": "L1",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_addon_components_addon_components",
-      "label": "ADDON_COMPONENTS",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/addon-components.ts",
-      "source_location": "L6",
+      "source_location": "L374",
       "_origin": "ast"
     },
     {
@@ -8577,6 +8544,105 @@
       "_origin": "ast"
     },
     {
+      "id": "packages_svforge_src_design_checker_d",
+      "label": "design-checker.d.mts",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.d.mts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker_d_designcheckdiagnostic",
+      "label": "DesignCheckDiagnostic",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.d.mts",
+      "source_location": "L1",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker_d_componentduplicate",
+      "label": "ComponentDuplicate",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.d.mts",
+      "source_location": "L9",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker",
+      "label": "design-checker.mjs",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker_walksveltefiles",
+      "label": "walkSvelteFiles()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L6",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker_readimplementation",
+      "label": "readImplementation()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L18",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker_canonicalcomponents",
+      "label": "canonicalComponents()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L22",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker_referencesbyimplementation",
+      "label": "referencesByImplementation()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L49",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker_findcomponentduplicate",
+      "label": "findComponentDuplicate()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L62",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker_checkdesignsystem",
+      "label": "checkDesignSystem()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L74",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_checker_printdesignsystemresults",
+      "label": "printDesignSystemResults()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L105",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
       "id": "packages_svforge_src_design_system",
       "label": "design-system.ts",
       "file_type": "code",
@@ -8589,7 +8655,7 @@
       "label": "Severity",
       "file_type": "code",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L23",
+      "source_location": "L13",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -8599,7 +8665,7 @@
       "label": "AvoidPatternSpec",
       "file_type": "code",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L30",
+      "source_location": "L20",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -8609,7 +8675,7 @@
       "label": "CatalogEntry",
       "file_type": "code",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L45",
+      "source_location": "L35",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -8619,7 +8685,7 @@
       "label": "SVFORGE_CATALOG",
       "file_type": "code",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L66",
+      "source_location": "L56",
       "_origin": "ast"
     },
     {
@@ -8627,188 +8693,7 @@
       "label": "SKELETON_PRIMITIVES",
       "file_type": "code",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L254",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_removed_scaffold_aliases",
-      "label": "REMOVED_SCAFFOLD_ALIASES",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L261",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_skeleton_looking",
-      "label": "SKELETON_LOOKING",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L273",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_skeleton_tailwind_exceptions",
-      "label": "SKELETON_TAILWIND_EXCEPTIONS",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L279",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_theme_radii",
-      "label": "THEME_RADII",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L290",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_isrealradiussuffix",
-      "label": "isRealRadiusSuffix()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L293",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_tailwind_namespaces",
-      "label": "TAILWIND_NAMESPACES",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L301",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_tailwind_exact",
-      "label": "TAILWIND_EXACT",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L313",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_tailwind_variants",
-      "label": "TAILWIND_VARIANTS",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L321",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_istailwind",
-      "label": "isTailwind()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L323",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_isskeletonutility",
-      "label": "isSkeletonUtility()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L341",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_markupviolation",
-      "label": "MarkupViolation",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L345",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_markupcontext",
-      "label": "MarkupContext",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L351",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_checkclassstring",
-      "label": "checkClassString()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L364",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_design_rule_ids",
-      "label": "DESIGN_RULE_IDS",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L446",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_design_messages",
-      "label": "DESIGN_MESSAGES",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L452",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_page_header_component",
-      "label": "PAGE_HEADER_COMPONENT",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L462",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_pageheaderactionoverride",
-      "label": "PageHeaderActionOverride",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L464",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_pageheaderactionoverrides",
-      "label": "pageHeaderActionOverrides()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L478",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_duplicatedskeletonprimitivename",
-      "label": "duplicatedSkeletonPrimitiveName()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L503",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_arbitrary_spacing_namespaces",
-      "label": "ARBITRARY_SPACING_NAMESPACES",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L538",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_checkarbitrarytokens",
-      "label": "checkArbitraryTokens()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L546",
-      "_callable": true,
+      "source_location": "L244",
       "_origin": "ast"
     },
     {
@@ -8816,17 +8701,33 @@
       "label": "DesignSystemCheckOptions",
       "file_type": "code",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L562",
+      "source_location": "L247",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
     },
     {
-      "id": "packages_svforge_src_design_system_normalizedimplementation",
-      "label": "normalizedImplementation()",
+      "id": "packages_svforge_src_design_system_design_rule_ids",
+      "label": "DESIGN_RULE_IDS",
       "file_type": "code",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L567",
+      "source_location": "L253",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_system_design_messages",
+      "label": "DESIGN_MESSAGES",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-system.ts",
+      "source_location": "L259",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_design_system_duplicatedskeletonprimitivename",
+      "label": "duplicatedSkeletonPrimitiveName()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/design-system.ts",
+      "source_location": "L267",
       "_callable": true,
       "_origin": "ast"
     },
@@ -8835,160 +8736,7 @@
       "label": "checkDesignSystem()",
       "file_type": "code",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L578",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_checksveltemarkup",
-      "label": "checkSvelteMarkup()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L628",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_extractstringliterals",
-      "label": "extractStringLiterals()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L736",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_scriptregions",
-      "label": "scriptRegions()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L743",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_balancedregion",
-      "label": "balancedRegion()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L747",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_avoidpattern",
-      "label": "AvoidPattern",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L780",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_deriveavoidpatterns",
-      "label": "deriveAvoidPatterns()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L791",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_avoid_patterns",
-      "label": "AVOID_PATTERNS",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L808",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_extractclassattr",
-      "label": "extractClassAttr()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L811",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_checkavoidpatterns",
-      "label": "checkAvoidPatterns()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L821",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_isapprovedaddoncomponent",
-      "label": "isApprovedAddonComponent()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L851",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_cssdriftfinding",
-      "label": "CssDriftFinding",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L860",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_parsecssvariables",
-      "label": "parseCssVariables()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L867",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_skeleton_css_namespaces",
-      "label": "SKELETON_CSS_NAMESPACES",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L877",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_isskeletonthemecss",
-      "label": "isSkeletonThemeCss()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L895",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_checklayoutcss",
-      "label": "checkLayoutCss()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L906",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_checkcssvariables",
-      "label": "checkCssVariables()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L955",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_design_system_checkstyleblockdrift",
-      "label": "checkStyleBlockDrift()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L997",
+      "source_location": "L273",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10174,6 +9922,49 @@
       "_origin": "ast"
     },
     {
+      "id": "packages_svforge_src_svforge_ui_component_roots_d",
+      "label": "svforge-ui-component-roots.d.mts",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.d.mts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_svforge_ui_component_roots",
+      "label": "src/svforge-ui-component-roots.mjs",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_svforge_ui_component_roots_validatecomponentroot",
+      "label": "validateComponentRoot()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L5",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_svforge_ui_component_roots_getregistereduicomponentroots",
+      "label": "getRegisteredUiComponentRoots()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L25",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
+      "label": "isRegisteredUiComponent()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L42",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
       "id": "packages_svforge_src_templates",
       "label": "svforge/src/templates.ts",
       "file_type": "code",
@@ -10250,7 +10041,7 @@
       "label": "UiLibrary",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L6",
+      "source_location": "L8",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -10260,7 +10051,7 @@
       "label": "UiProjectConfig",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L11",
+      "source_location": "L13",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -10270,7 +10061,7 @@
       "label": "UiManifest",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L16",
+      "source_location": "L18",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast"
@@ -10280,15 +10071,7 @@
       "label": "DEFAULT_UI",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L20",
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_ui_libraries_componentrootscache",
-      "label": "componentRootsCache",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L21",
+      "source_location": "L22",
       "_origin": "ast"
     },
     {
@@ -10296,7 +10079,7 @@
       "label": "parseManifest()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L23",
+      "source_location": "L24",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10305,7 +10088,7 @@
       "label": "normalizedUi()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L37",
+      "source_location": "L38",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10314,16 +10097,7 @@
       "label": "packageNameIsValid()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L45",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_ui_libraries_validatecomponentroot",
-      "label": "validateComponentRoot()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L49",
+      "source_location": "L46",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10332,7 +10106,7 @@
       "label": "renderUiAgentGuidance()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L66",
+      "source_location": "L50",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10341,7 +10115,7 @@
       "label": "writeUiContext()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L86",
+      "source_location": "L70",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10350,7 +10124,7 @@
       "label": "registerUiLibrary()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L103",
+      "source_location": "L86",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10359,25 +10133,7 @@
       "label": "setPreferredUi()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L136",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_ui_libraries_getregistereduicomponentroots",
-      "label": "getRegisteredUiComponentRoots()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L151",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "packages_svforge_src_ui_libraries_isregistereduicomponent",
-      "label": "isRegisteredUiComponent()",
-      "file_type": "code",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L173",
+      "source_location": "L119",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10386,7 +10142,7 @@
       "label": "hasUiPackageSignal()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L183",
+      "source_location": "L134",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10395,7 +10151,7 @@
       "label": "packageNameFromSpecifier()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L187",
+      "source_location": "L138",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10404,7 +10160,7 @@
       "label": "importedComponentPackages()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L194",
+      "source_location": "L145",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10413,7 +10169,7 @@
       "label": "findUnregisteredUiLibraries()",
       "file_type": "code",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L219",
+      "source_location": "L170",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10446,11 +10202,19 @@
       "_origin": "ast"
     },
     {
+      "id": "packages_svforge_src_upgrade_design_check_retirement",
+      "label": "DESIGN_CHECK_RETIREMENT",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/upgrade.ts",
+      "source_location": "L98",
+      "_origin": "ast"
+    },
+    {
       "id": "packages_svforge_src_upgrade_base_recipe",
       "label": "BASE_RECIPE",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L98",
+      "source_location": "L116",
       "_origin": "ast"
     },
     {
@@ -10458,7 +10222,7 @@
       "label": "DASHBOARD_RECIPE",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L117",
+      "source_location": "L133",
       "_origin": "ast"
     },
     {
@@ -10466,7 +10230,7 @@
       "label": "MODULE_RECIPES",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L140",
+      "source_location": "L154",
       "_origin": "ast"
     },
     {
@@ -10474,7 +10238,7 @@
       "label": "changelogPackageOf()",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L158",
+      "source_location": "L172",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10483,7 +10247,7 @@
       "label": "PLAYWRIGHT_MANIFEST_PATHS",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L163",
+      "source_location": "L177",
       "_origin": "ast"
     },
     {
@@ -10491,7 +10255,7 @@
       "label": "upgrade()",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L177",
+      "source_location": "L191",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10500,7 +10264,7 @@
       "label": "hasPlaywright()",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L227",
+      "source_location": "L241",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10509,7 +10273,7 @@
       "label": "toResult()",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L241",
+      "source_location": "L255",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10518,7 +10282,7 @@
       "label": "printUpgradeResult()",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L278",
+      "source_location": "L292",
       "_callable": true,
       "_origin": "ast"
     },
@@ -14623,29 +14387,47 @@
       "_origin": "ast"
     },
     {
-      "id": "packages_svforge_templates_base_root_svforge_check_walk",
-      "label": "walk()",
+      "id": "packages_svforge_templates_base_root_svforge_check_walksveltefiles",
+      "label": "walkSvelteFiles()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L12",
+      "source_location": "L6",
       "_callable": true,
       "_origin": "ast"
     },
     {
-      "id": "packages_svforge_templates_base_root_svforge_check_implementation",
-      "label": "implementation()",
+      "id": "packages_svforge_templates_base_root_svforge_check_readimplementation",
+      "label": "readImplementation()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L24",
+      "source_location": "L18",
       "_callable": true,
       "_origin": "ast"
     },
     {
-      "id": "packages_svforge_templates_base_root_svforge_check_registeredcomponentroots",
-      "label": "registeredComponentRoots()",
+      "id": "packages_svforge_templates_base_root_svforge_check_canonicalcomponents",
+      "label": "canonicalComponents()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L34",
+      "source_location": "L22",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_templates_base_root_svforge_check_referencesbyimplementation",
+      "label": "referencesByImplementation()",
+      "file_type": "code",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L49",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_templates_base_root_svforge_check_findcomponentduplicate",
+      "label": "findComponentDuplicate()",
+      "file_type": "code",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L62",
       "_callable": true,
       "_origin": "ast"
     },
@@ -14654,7 +14436,7 @@
       "label": "checkDesignSystem()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L47",
+      "source_location": "L74",
       "_callable": true,
       "_origin": "ast"
     },
@@ -14663,7 +14445,42 @@
       "label": "printDesignSystemResults()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L83",
+      "source_location": "L105",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_templates_base_root_svforge_ui_component_roots",
+      "label": "root/svforge-ui-component-roots.mjs",
+      "file_type": "code",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_templates_base_root_svforge_ui_component_roots_validatecomponentroot",
+      "label": "validateComponentRoot()",
+      "file_type": "code",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L5",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_templates_base_root_svforge_ui_component_roots_getregistereduicomponentroots",
+      "label": "getRegisteredUiComponentRoots()",
+      "file_type": "code",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L25",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_templates_base_root_svforge_ui_component_roots_isregistereduicomponent",
+      "label": "isRegisteredUiComponent()",
+      "file_type": "code",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L42",
       "_callable": true,
       "_origin": "ast"
     },
@@ -25055,7 +24872,7 @@
       "label": "project()",
       "file_type": "code",
       "source_file": "tests/design-check.test.ts",
-      "source_location": "L8",
+      "source_location": "L9",
       "_callable": true,
       "_origin": "ast"
     },
@@ -25064,7 +24881,7 @@
       "label": "check()",
       "file_type": "code",
       "source_file": "tests/design-check.test.ts",
-      "source_location": "L19",
+      "source_location": "L20",
       "_callable": true,
       "_origin": "ast"
     },
@@ -25455,6 +25272,55 @@
       "file_type": "code",
       "source_file": "tests/fixtures/ToggleHarness.svelte",
       "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "tests_fixtures_design_check_retirement_eslint_plugin_svforge",
+      "label": "eslint-plugin-svforge.mjs",
+      "file_type": "code",
+      "source_file": "tests/fixtures/design-check-retirement/eslint-plugin-svforge.mjs",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "tests_fixtures_design_check_retirement_eslint_plugin_svforge_rule",
+      "label": "rule",
+      "file_type": "code",
+      "source_file": "tests/fixtures/design-check-retirement/eslint-plugin-svforge.mjs",
+      "source_location": "L16",
+      "_origin": "ast"
+    },
+    {
+      "id": "tests_fixtures_design_check_retirement_eslint_plugin_svforge_plugin",
+      "label": "plugin",
+      "file_type": "code",
+      "source_file": "tests/fixtures/design-check-retirement/eslint-plugin-svforge.mjs",
+      "source_location": "L45",
+      "_origin": "ast"
+    },
+    {
+      "id": "eslint",
+      "label": "eslint",
+      "file_type": "code",
+      "source_file": "eslint",
+      "confidence": "EXTRACTED",
+      "_origin": "ast"
+    },
+    {
+      "id": "tests_fixtures_design_check_retirement_svforge_design_system_vite_plugin",
+      "label": "svforge-design-system-vite-plugin.mjs",
+      "file_type": "code",
+      "source_file": "tests/fixtures/design-check-retirement/svforge-design-system-vite-plugin.mjs",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "tests_fixtures_design_check_retirement_svforge_design_system_vite_plugin_svforgedesignsystemplugin",
+      "label": "svforgeDesignSystemPlugin()",
+      "file_type": "code",
+      "source_file": "tests/fixtures/design-check-retirement/svforge-design-system-vite-plugin.mjs",
+      "source_location": "L10",
+      "_callable": true,
       "_origin": "ast"
     },
     {
@@ -26256,7 +26122,7 @@
       "label": "ROOT",
       "file_type": "code",
       "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L6",
+      "source_location": "L7",
       "_origin": "ast"
     },
     {
@@ -26264,7 +26130,7 @@
       "label": "modulePackages",
       "file_type": "code",
       "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "_origin": "ast"
     },
     {
@@ -28771,11 +28637,29 @@
       "_origin": "ast"
     },
     {
+      "id": "tests_upgrade_behavioral_test_legacyretirementfixture",
+      "label": "legacyRetirementFixture()",
+      "file_type": "code",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L32",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "tests_upgrade_behavioral_test_seedlegacyscaffold",
+      "label": "seedLegacyScaffold()",
+      "file_type": "code",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L34",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
       "id": "tests_upgrade_behavioral_test_scaffolddir",
       "label": "scaffoldDir()",
       "file_type": "code",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L313",
+      "source_location": "L418",
       "_callable": true,
       "_origin": "ast"
     },
@@ -28784,7 +28668,7 @@
       "label": "readdirRecursive()",
       "file_type": "code",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L422",
+      "source_location": "L527",
       "_callable": true,
       "_origin": "ast"
     },
@@ -37206,6 +37090,15 @@
       "external": true,
       "source_file": "",
       "_origin": "semantic"
+    },
+    {
+      "id": "ref_svforge_check_mjs",
+      "label": "ref_svforge_check_mjs",
+      "file_type": "concept",
+      "type": "external",
+      "external": true,
+      "source_file": "",
+      "_origin": "semantic"
     }
   ],
   "links": [
@@ -41022,7 +40915,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L322",
+      "source_location": "L326",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41032,7 +40925,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L328",
+      "source_location": "L332",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41042,7 +40935,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L329",
+      "source_location": "L333",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41052,7 +40945,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L332",
+      "source_location": "L336",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41062,7 +40955,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L351",
+      "source_location": "L355",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41072,7 +40965,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L359",
+      "source_location": "L363",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41082,7 +40975,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L369",
+      "source_location": "L373",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41092,7 +40985,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L382",
+      "source_location": "L386",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41102,7 +40995,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L447",
+      "source_location": "L451",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41112,7 +41005,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L452",
+      "source_location": "L456",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41122,7 +41015,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L460",
+      "source_location": "L464",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41132,7 +41025,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L462",
+      "source_location": "L466",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41142,7 +41035,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L476",
+      "source_location": "L480",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41152,7 +41045,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L799",
+      "source_location": "L831",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41162,7 +41055,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L808",
+      "source_location": "L840",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41172,7 +41065,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L824",
+      "source_location": "L856",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41182,7 +41075,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L835",
+      "source_location": "L867",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41192,7 +41085,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L850",
+      "source_location": "L882",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41202,7 +41095,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L861",
+      "source_location": "L893",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41312,7 +41205,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L373",
+      "source_location": "L377",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41323,7 +41216,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L448",
+      "source_location": "L452",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41334,7 +41227,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L478",
+      "source_location": "L482",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41345,7 +41238,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L483",
+      "source_location": "L487",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41356,7 +41249,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L494",
+      "source_location": "L498",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41367,7 +41260,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L501",
+      "source_location": "L505",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41378,7 +41271,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L508",
+      "source_location": "L512",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41389,7 +41282,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L527",
+      "source_location": "L531",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41400,7 +41293,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L528",
+      "source_location": "L532",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41411,7 +41304,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L664",
+      "source_location": "L696",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41422,7 +41315,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L757",
+      "source_location": "L789",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41433,7 +41326,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L874",
+      "source_location": "L906",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41444,7 +41337,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L876",
+      "source_location": "L908",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41455,7 +41348,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L886",
+      "source_location": "L918",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41466,7 +41359,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L902",
+      "source_location": "L934",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41477,7 +41370,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L926",
+      "source_location": "L958",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41488,7 +41381,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L936",
+      "source_location": "L968",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41499,7 +41392,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L937",
+      "source_location": "L969",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41510,7 +41403,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L979",
+      "source_location": "L1011",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41521,7 +41414,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L1046",
+      "source_location": "L1078",
       "weight": 1,
       "_origin": "ast"
     },
@@ -41532,7 +41425,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/addon-kit/src/upgrade.ts",
-      "source_location": "L1089",
+      "source_location": "L1121",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49273,34 +49166,12 @@
     },
     {
       "source": "packages_svforge_scripts_generate_skeleton_inventory",
-      "target": "scripts_prebuild_utils",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L14",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_scripts_generate_skeleton_inventory",
-      "target": "scripts_prebuild_utils_readdirrecursively",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L14",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_scripts_generate_skeleton_inventory",
       "target": "ref_node_path",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L15",
+      "source_location": "L14",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49310,7 +49181,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L17",
+      "source_location": "L16",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49320,7 +49191,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L28",
+      "source_location": "L27",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49330,17 +49201,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L39",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_scripts_generate_skeleton_inventory",
-      "target": "packages_svforge_scripts_generate_skeleton_inventory_buildaddoncomponents",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L91",
+      "source_location": "L38",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49351,7 +49212,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L57",
+      "source_location": "L56",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49478,17 +49339,6 @@
     },
     {
       "source": "packages_svforge_scripts_prebuild",
-      "target": "packages_svforge_scripts_generate_skeleton_inventory_buildaddoncomponents",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L8",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_scripts_prebuild",
       "target": "packages_svforge_scripts_generate_skeleton_inventory_buildskeletoninventory",
       "relation": "imports",
       "context": "import",
@@ -49550,21 +49400,11 @@
     },
     {
       "source": "packages_svforge_scripts_prebuild",
-      "target": "packages_svforge_scripts_prebuild_addoncomponents",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L83",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_scripts_prebuild",
       "target": "packages_svforge_scripts_prebuild_baserootfilesraw",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L84",
+      "source_location": "L90",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49574,7 +49414,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L89",
+      "source_location": "L95",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49584,7 +49424,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L105",
+      "source_location": "L111",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49594,7 +49434,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L107",
+      "source_location": "L113",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49604,7 +49444,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L113",
+      "source_location": "L119",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49614,7 +49454,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L120",
+      "source_location": "L126",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49624,7 +49464,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L212",
+      "source_location": "L218",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49634,7 +49474,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L241",
+      "source_location": "L242",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49644,7 +49484,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L246",
+      "source_location": "L247",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49654,7 +49494,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L292",
+      "source_location": "L293",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49664,7 +49504,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L300",
+      "source_location": "L301",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49674,7 +49514,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L341",
+      "source_location": "L342",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49684,7 +49524,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L342",
+      "source_location": "L343",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49694,7 +49534,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L373",
+      "source_location": "L374",
       "weight": 1,
       "_origin": "ast"
     },
@@ -49706,17 +49546,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "packages/svforge/scripts/prebuild.ts",
-      "source_location": "L114",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_addon_components",
-      "target": "packages_svforge_src_addon_components_addon_components",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/addon-components.ts",
-      "source_location": "L6",
+      "source_location": "L120",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51480,13 +51310,246 @@
       "_origin": "ast"
     },
     {
-      "source": "packages_svforge_src_design_system",
+      "source": "packages_svforge_src_design_checker_d",
+      "target": "packages_svforge_src_design_checker_d_designcheckdiagnostic",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.d.mts",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_d",
+      "target": "packages_svforge_src_design_checker_d_componentduplicate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.d.mts",
+      "source_location": "L9",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
       "target": "ref_node_fs",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L16",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "ref_node_url",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L3",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "packages_svforge_src_svforge_ui_component_roots",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L4",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L4",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "packages_svforge_src_design_checker_walksveltefiles",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L6",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "packages_svforge_src_design_checker_readimplementation",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L18",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "packages_svforge_src_design_checker_canonicalcomponents",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L22",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "packages_svforge_src_design_checker_referencesbyimplementation",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L49",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "packages_svforge_src_design_checker_findcomponentduplicate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L62",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "packages_svforge_src_design_checker_checkdesignsystem",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L74",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker",
+      "target": "packages_svforge_src_design_checker_printdesignsystemresults",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L105",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_walksveltefiles",
+      "target": "packages_svforge_src_design_checker_walksveltefiles",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L10",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_canonicalcomponents",
+      "target": "packages_svforge_src_design_checker_walksveltefiles",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L25",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_referencesbyimplementation",
+      "target": "packages_svforge_src_design_checker_canonicalcomponents",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L52",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_referencesbyimplementation",
+      "target": "packages_svforge_src_design_checker_readimplementation",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L55",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_findcomponentduplicate",
+      "target": "packages_svforge_src_design_checker_readimplementation",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L66",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_findcomponentduplicate",
+      "target": "packages_svforge_src_design_checker_referencesbyimplementation",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L68",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_checkdesignsystem",
+      "target": "packages_svforge_src_design_checker_walksveltefiles",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L81",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_checkdesignsystem",
+      "target": "packages_svforge_src_design_checker_referencesbyimplementation",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L82",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_checkdesignsystem",
+      "target": "packages_svforge_src_design_checker_readimplementation",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L87",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51497,7 +51560,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L17",
+      "source_location": "L8",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51508,7 +51571,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L18",
+      "source_location": "L9",
       "weight": 1,
       "type_only": true,
       "_origin": "ast"
@@ -51520,7 +51583,40 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L18",
+      "source_location": "L9",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_system",
+      "target": "packages_svforge_src_design_checker",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-system.ts",
+      "source_location": "L10",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_system",
+      "target": "packages_svforge_src_design_checker_checkdesignsystem",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-system.ts",
+      "source_location": "L10",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_system",
+      "target": "packages_svforge_src_design_checker_findcomponentduplicate",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-system.ts",
+      "source_location": "L10",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51531,7 +51627,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L19",
+      "source_location": "L11",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51542,51 +51638,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L19",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_addon_components",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L20",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_addon_components_addon_components",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L20",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_ui_libraries",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L21",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_ui_libraries_isregistereduicomponent",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L21",
+      "source_location": "L11",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51596,7 +51648,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L23",
+      "source_location": "L13",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51606,7 +51658,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L30",
+      "source_location": "L20",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51616,7 +51668,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L45",
+      "source_location": "L35",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51626,7 +51678,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L66",
+      "source_location": "L56",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51636,217 +51688,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L254",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_removed_scaffold_aliases",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L261",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_skeleton_looking",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L273",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_skeleton_tailwind_exceptions",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L279",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_theme_radii",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L290",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_isrealradiussuffix",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L293",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_tailwind_namespaces",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L301",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_tailwind_exact",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L313",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_tailwind_variants",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L321",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_istailwind",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L323",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_isskeletonutility",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L341",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_markupviolation",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L345",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_markupcontext",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L351",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_checkclassstring",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L364",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_design_rule_ids",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L446",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_design_messages",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L452",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_page_header_component",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L462",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_pageheaderactionoverride",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L464",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_pageheaderactionoverrides",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L478",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_duplicatedskeletonprimitivename",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L503",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_arbitrary_spacing_namespaces",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L538",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_checkarbitrarytokens",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L546",
+      "source_location": "L244",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51856,17 +51698,37 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L562",
+      "source_location": "L247",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_normalizedimplementation",
+      "target": "packages_svforge_src_design_system_design_rule_ids",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L567",
+      "source_location": "L253",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_system",
+      "target": "packages_svforge_src_design_system_design_messages",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-system.ts",
+      "source_location": "L259",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_system",
+      "target": "packages_svforge_src_design_system_duplicatedskeletonprimitivename",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-system.ts",
+      "source_location": "L267",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51876,309 +51738,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L578",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_checksveltemarkup",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L628",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_extractstringliterals",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L736",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_scriptregions",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L743",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_balancedregion",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L747",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_avoidpattern",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L780",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_deriveavoidpatterns",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L791",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_avoid_patterns",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L808",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_extractclassattr",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L811",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_checkavoidpatterns",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L821",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_isapprovedaddoncomponent",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L851",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_cssdriftfinding",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L860",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_parsecssvariables",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L867",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_skeleton_css_namespaces",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L877",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_isskeletonthemecss",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L895",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_checklayoutcss",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L906",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_checkcssvariables",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L955",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system",
-      "target": "packages_svforge_src_design_system_checkstyleblockdrift",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L997",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checkclassstring",
-      "target": "packages_svforge_src_design_system_isskeletonutility",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L367",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checkclassstring",
-      "target": "packages_svforge_src_design_system_isrealradiussuffix",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L431",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checkclassstring",
-      "target": "packages_svforge_src_design_system_istailwind",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L439",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checkdesignsystem",
-      "target": "packages_svforge_src_design_system_normalizedimplementation",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L604",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checksveltemarkup",
-      "target": "packages_svforge_src_design_system_checkclassstring",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L644",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checksveltemarkup",
-      "target": "packages_svforge_src_design_system_isskeletonutility",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L650",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checksveltemarkup",
-      "target": "packages_svforge_src_design_system_isrealradiussuffix",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L664",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checksveltemarkup",
-      "target": "packages_svforge_src_design_system_balancedregion",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L682",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checksveltemarkup",
-      "target": "packages_svforge_src_design_system_extractstringliterals",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L688",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checksveltemarkup",
-      "target": "packages_svforge_src_design_system_scriptregions",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L720",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checkavoidpatterns",
-      "target": "packages_svforge_src_design_system_extractclassattr",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L829",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_checkcssvariables",
-      "target": "packages_svforge_src_design_system_parsecssvariables",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L958",
+      "source_location": "L273",
       "weight": 1,
       "_origin": "ast"
     },
@@ -53505,7 +53065,7 @@
     },
     {
       "source": "packages_svforge_src_index",
-      "target": "packages_svforge_src_ui_libraries_getregistereduicomponentroots",
+      "target": "packages_svforge_src_svforge_ui_component_roots_getregistereduicomponentroots",
       "relation": "re_exports",
       "context": "re-export",
       "confidence": "EXTRACTED",
@@ -53516,7 +53076,7 @@
     },
     {
       "source": "packages_svforge_src_index",
-      "target": "packages_svforge_src_ui_libraries_isregistereduicomponent",
+      "target": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
       "relation": "re_exports",
       "context": "re-export",
       "confidence": "EXTRACTED",
@@ -56037,7 +55597,7 @@
     },
     {
       "source": "packages_svforge_src_structural_duplication",
-      "target": "packages_svforge_src_ui_libraries_isregistereduicomponent",
+      "target": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -56392,6 +55952,80 @@
       "_origin": "ast"
     },
     {
+      "source": "packages_svforge_src_svforge_ui_component_roots",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_svforge_ui_component_roots",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_svforge_ui_component_roots",
+      "target": "packages_svforge_src_svforge_ui_component_roots_validatecomponentroot",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_svforge_ui_component_roots",
+      "target": "packages_svforge_src_svforge_ui_component_roots_getregistereduicomponentroots",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L25",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_svforge_ui_component_roots",
+      "target": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L42",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_svforge_ui_component_roots_getregistereduicomponentroots",
+      "target": "packages_svforge_src_svforge_ui_component_roots_validatecomponentroot",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L33",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
+      "target": "packages_svforge_src_svforge_ui_component_roots_getregistereduicomponentroots",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/svforge-ui-component-roots.mjs",
+      "source_location": "L45",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
       "source": "packages_svforge_src_templates",
       "target": "packages_svforge_src_templates_basefiles",
       "relation": "contains",
@@ -56523,11 +56157,55 @@
     },
     {
       "source": "packages_svforge_src_ui_libraries",
+      "target": "packages_svforge_src_svforge_ui_component_roots",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/ui-libraries.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_ui_libraries",
+      "target": "packages_svforge_src_svforge_ui_component_roots_validatecomponentroot",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/ui-libraries.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_ui_libraries",
+      "target": "packages_svforge_src_svforge_ui_component_roots_getregistereduicomponentroots",
+      "relation": "re_exports",
+      "context": "re-export",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/ui-libraries.ts",
+      "source_location": "L6",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_ui_libraries",
+      "target": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
+      "relation": "re_exports",
+      "context": "re-export",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/ui-libraries.ts",
+      "source_location": "L6",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_ui_libraries",
       "target": "packages_svforge_src_ui_libraries_uilibrary",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L6",
+      "source_location": "L8",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56537,7 +56215,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L11",
+      "source_location": "L13",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56547,7 +56225,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L16",
+      "source_location": "L18",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56557,17 +56235,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L20",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_ui_libraries",
-      "target": "packages_svforge_src_ui_libraries_componentrootscache",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L21",
+      "source_location": "L22",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56577,7 +56245,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L23",
+      "source_location": "L24",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56587,7 +56255,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L37",
+      "source_location": "L38",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56597,17 +56265,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L45",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_ui_libraries",
-      "target": "packages_svforge_src_ui_libraries_validatecomponentroot",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L49",
+      "source_location": "L46",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56617,7 +56275,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L66",
+      "source_location": "L50",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56627,7 +56285,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L86",
+      "source_location": "L70",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56637,7 +56295,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L103",
+      "source_location": "L86",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56647,27 +56305,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L136",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_ui_libraries",
-      "target": "packages_svforge_src_ui_libraries_getregistereduicomponentroots",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L151",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_ui_libraries",
-      "target": "packages_svforge_src_ui_libraries_isregistereduicomponent",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L173",
+      "source_location": "L119",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56677,7 +56315,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L183",
+      "source_location": "L134",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56687,7 +56325,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L187",
+      "source_location": "L138",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56697,7 +56335,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L194",
+      "source_location": "L145",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56707,7 +56345,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L219",
+      "source_location": "L170",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56718,7 +56356,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L96",
+      "source_location": "L79",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56729,7 +56367,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L96",
+      "source_location": "L79",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56740,7 +56378,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L104",
+      "source_location": "L87",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56751,7 +56389,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L115",
+      "source_location": "L98",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56762,18 +56400,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L116",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_ui_libraries_registeruilibrary",
-      "target": "packages_svforge_src_ui_libraries_validatecomponentroot",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L119",
+      "source_location": "L99",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56784,7 +56411,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L131",
+      "source_location": "L114",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56795,7 +56422,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L137",
+      "source_location": "L120",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56806,7 +56433,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L139",
+      "source_location": "L122",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56817,7 +56444,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L140",
+      "source_location": "L123",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56828,40 +56455,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L146",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_ui_libraries_getregistereduicomponentroots",
-      "target": "packages_svforge_src_ui_libraries_normalizedui",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L159",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_ui_libraries_getregistereduicomponentroots",
-      "target": "packages_svforge_src_ui_libraries_validatecomponentroot",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L162",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_ui_libraries_isregistereduicomponent",
-      "target": "packages_svforge_src_ui_libraries_getregistereduicomponentroots",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L175",
+      "source_location": "L129",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56872,7 +56466,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L205",
+      "source_location": "L156",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56883,7 +56477,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L233",
+      "source_location": "L184",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56894,7 +56488,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L238",
+      "source_location": "L189",
       "weight": 1,
       "_origin": "ast"
     },
@@ -56905,7 +56499,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L242",
+      "source_location": "L193",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57331,7 +56925,7 @@
     },
     {
       "source": "packages_svforge_src_upgrade",
-      "target": "packages_svforge_src_upgrade_base_recipe",
+      "target": "packages_svforge_src_upgrade_design_check_retirement",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
@@ -57341,11 +56935,21 @@
     },
     {
       "source": "packages_svforge_src_upgrade",
+      "target": "packages_svforge_src_upgrade_base_recipe",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/upgrade.ts",
+      "source_location": "L116",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_upgrade",
       "target": "packages_svforge_src_upgrade_dashboard_recipe",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L117",
+      "source_location": "L133",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57355,7 +56959,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L140",
+      "source_location": "L154",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57365,7 +56969,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L158",
+      "source_location": "L172",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57375,7 +56979,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L163",
+      "source_location": "L177",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57385,7 +56989,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L177",
+      "source_location": "L191",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57395,7 +56999,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L227",
+      "source_location": "L241",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57405,7 +57009,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L241",
+      "source_location": "L255",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57415,7 +57019,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L278",
+      "source_location": "L292",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57426,7 +57030,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L200",
+      "source_location": "L214",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57437,7 +57041,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L212",
+      "source_location": "L226",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57448,7 +57052,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L215",
+      "source_location": "L229",
       "weight": 1,
       "_origin": "ast"
     },
@@ -62775,7 +62379,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L8",
+      "source_location": "L1",
       "weight": 1,
       "_origin": "ast"
     },
@@ -62786,7 +62390,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L9",
+      "source_location": "L2",
       "weight": 1,
       "_origin": "ast"
     },
@@ -62797,37 +62401,79 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L10",
+      "source_location": "L3",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "packages_svforge_templates_base_root_svforge_check",
-      "target": "packages_svforge_templates_base_root_svforge_check_walk",
-      "relation": "contains",
+      "target": "packages_svforge_templates_base_root_svforge_ui_component_roots",
+      "relation": "imports_from",
+      "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L12",
+      "source_location": "L4",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "packages_svforge_templates_base_root_svforge_check",
-      "target": "packages_svforge_templates_base_root_svforge_check_implementation",
-      "relation": "contains",
+      "target": "packages_svforge_templates_base_root_svforge_ui_component_roots_isregistereduicomponent",
+      "relation": "imports",
+      "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L24",
+      "source_location": "L4",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "packages_svforge_templates_base_root_svforge_check",
-      "target": "packages_svforge_templates_base_root_svforge_check_registeredcomponentroots",
+      "target": "packages_svforge_templates_base_root_svforge_check_walksveltefiles",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L34",
+      "source_location": "L6",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check",
+      "target": "packages_svforge_templates_base_root_svforge_check_readimplementation",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L18",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check",
+      "target": "packages_svforge_templates_base_root_svforge_check_canonicalcomponents",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L22",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check",
+      "target": "packages_svforge_templates_base_root_svforge_check_referencesbyimplementation",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L49",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check",
+      "target": "packages_svforge_templates_base_root_svforge_check_findcomponentduplicate",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L62",
       "weight": 1,
       "_origin": "ast"
     },
@@ -62837,7 +62483,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L47",
+      "source_location": "L74",
       "weight": 1,
       "_origin": "ast"
     },
@@ -62847,24 +62493,35 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L83",
+      "source_location": "L105",
       "weight": 1,
       "_origin": "ast"
     },
     {
-      "source": "packages_svforge_templates_base_root_svforge_check_walk",
-      "target": "packages_svforge_templates_base_root_svforge_check_walk",
+      "source": "packages_svforge_templates_base_root_svforge_check_walksveltefiles",
+      "target": "packages_svforge_templates_base_root_svforge_check_walksveltefiles",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L16",
+      "source_location": "L10",
       "weight": 1,
       "_origin": "ast"
     },
     {
-      "source": "packages_svforge_templates_base_root_svforge_check_checkdesignsystem",
-      "target": "packages_svforge_templates_base_root_svforge_check_walk",
+      "source": "packages_svforge_templates_base_root_svforge_check_canonicalcomponents",
+      "target": "packages_svforge_templates_base_root_svforge_check_walksveltefiles",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L25",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check_referencesbyimplementation",
+      "target": "packages_svforge_templates_base_root_svforge_check_canonicalcomponents",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -62874,24 +62531,142 @@
       "_origin": "ast"
     },
     {
-      "source": "packages_svforge_templates_base_root_svforge_check_checkdesignsystem",
-      "target": "packages_svforge_templates_base_root_svforge_check_registeredcomponentroots",
+      "source": "packages_svforge_templates_base_root_svforge_check_referencesbyimplementation",
+      "target": "packages_svforge_templates_base_root_svforge_check_readimplementation",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L53",
+      "source_location": "L55",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check_findcomponentduplicate",
+      "target": "packages_svforge_templates_base_root_svforge_check_readimplementation",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L66",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check_findcomponentduplicate",
+      "target": "packages_svforge_templates_base_root_svforge_check_referencesbyimplementation",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L68",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "packages_svforge_templates_base_root_svforge_check_checkdesignsystem",
-      "target": "packages_svforge_templates_base_root_svforge_check_implementation",
+      "target": "packages_svforge_templates_base_root_svforge_check_walksveltefiles",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
-      "source_location": "L57",
+      "source_location": "L81",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check_checkdesignsystem",
+      "target": "packages_svforge_templates_base_root_svforge_check_referencesbyimplementation",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L82",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check_checkdesignsystem",
+      "target": "packages_svforge_templates_base_root_svforge_check_readimplementation",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L87",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_ui_component_roots",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_ui_component_roots",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_ui_component_roots",
+      "target": "packages_svforge_templates_base_root_svforge_ui_component_roots_validatecomponentroot",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_ui_component_roots",
+      "target": "packages_svforge_templates_base_root_svforge_ui_component_roots_getregistereduicomponentroots",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L25",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_ui_component_roots",
+      "target": "packages_svforge_templates_base_root_svforge_ui_component_roots_isregistereduicomponent",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L42",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_ui_component_roots_getregistereduicomponentroots",
+      "target": "packages_svforge_templates_base_root_svforge_ui_component_roots_validatecomponentroot",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L33",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_ui_component_roots_isregistereduicomponent",
+      "target": "packages_svforge_templates_base_root_svforge_ui_component_roots_getregistereduicomponentroots",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-ui-component-roots.mjs",
+      "source_location": "L45",
       "weight": 1,
       "_origin": "ast"
     },
@@ -87754,11 +87529,33 @@
     },
     {
       "source": "tests_design_check_test",
+      "target": "packages_svforge_src_design_system",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/design-check.test.ts",
+      "source_location": "L7",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_design_check_test",
+      "target": "packages_svforge_src_design_system_checkdesignsystem",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/design-check.test.ts",
+      "source_location": "L7",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_design_check_test",
       "target": "tests_design_check_test_project",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/design-check.test.ts",
-      "source_location": "L8",
+      "source_location": "L9",
       "weight": 1,
       "_origin": "ast"
     },
@@ -87768,7 +87565,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/design-check.test.ts",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1,
       "_origin": "ast"
     },
@@ -87779,7 +87576,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/design-check.test.ts",
-      "source_location": "L26",
+      "source_location": "L27",
       "weight": 1,
       "_origin": "ast"
     },
@@ -87790,7 +87587,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/design-check.test.ts",
-      "source_location": "L32",
+      "source_location": "L39",
       "weight": 1,
       "_origin": "ast"
     },
@@ -88985,6 +88782,77 @@
       "relation": "imports_from",
       "confidence": "EXTRACTED",
       "source_file": "tests/fixtures/ToggleHarness.svelte",
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_fixtures_design_check_retirement_eslint_plugin_svforge",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/fixtures/design-check-retirement/eslint-plugin-svforge.mjs",
+      "source_location": "L9",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_fixtures_design_check_retirement_eslint_plugin_svforge",
+      "target": "ref_svforge_check_mjs",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/fixtures/design-check-retirement/eslint-plugin-svforge.mjs",
+      "source_location": "L10",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_fixtures_design_check_retirement_eslint_plugin_svforge",
+      "target": "tests_fixtures_design_check_retirement_eslint_plugin_svforge_rule",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/fixtures/design-check-retirement/eslint-plugin-svforge.mjs",
+      "source_location": "L16",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_fixtures_design_check_retirement_eslint_plugin_svforge",
+      "target": "tests_fixtures_design_check_retirement_eslint_plugin_svforge_plugin",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/fixtures/design-check-retirement/eslint-plugin-svforge.mjs",
+      "source_location": "L45",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_fixtures_design_check_retirement_eslint_plugin_svforge",
+      "target": "eslint",
+      "relation": "dynamic_import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/fixtures/design-check-retirement/eslint-plugin-svforge.mjs",
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_fixtures_design_check_retirement_svforge_design_system_vite_plugin",
+      "target": "ref_svforge_check_mjs",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/fixtures/design-check-retirement/svforge-design-system-vite-plugin.mjs",
+      "source_location": "L8",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_fixtures_design_check_retirement_svforge_design_system_vite_plugin",
+      "target": "tests_fixtures_design_check_retirement_svforge_design_system_vite_plugin_svforgedesignsystemplugin",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/fixtures/design-check-retirement/svforge-design-system-vite-plugin.mjs",
+      "source_location": "L10",
+      "weight": 1,
       "_origin": "ast"
     },
     {
@@ -91034,12 +90902,23 @@
     },
     {
       "source": "tests_manifest_freshness_test",
-      "target": "scripts_prebuild_utils",
+      "target": "ref_node_fs",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/manifest-freshness.test.ts",
       "source_location": "L3",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_manifest_freshness_test",
+      "target": "scripts_prebuild_utils",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/manifest-freshness.test.ts",
+      "source_location": "L4",
       "weight": 1,
       "_origin": "ast"
     },
@@ -91050,7 +90929,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L3",
+      "source_location": "L4",
       "weight": 1,
       "_origin": "ast"
     },
@@ -91061,7 +90940,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L4",
+      "source_location": "L5",
       "weight": 1,
       "_origin": "ast"
     },
@@ -91072,7 +90951,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L4",
+      "source_location": "L5",
       "weight": 1,
       "_origin": "ast"
     },
@@ -91082,7 +90961,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L6",
+      "source_location": "L7",
       "weight": 1,
       "_origin": "ast"
     },
@@ -91092,7 +90971,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L22",
+      "source_location": "L23",
       "weight": 1,
       "_origin": "ast"
     },
@@ -91104,43 +90983,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L28",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_manifest_freshness_test",
-      "target": "packages_svforge_scripts_generate_skeleton_inventory",
-      "relation": "imports_from",
-      "context": "import",
-      "deferred": true,
-      "confidence": "EXTRACTED",
-      "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L47",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_manifest_freshness_test",
-      "target": "packages_svforge_src_addon_components",
-      "relation": "imports_from",
-      "context": "import",
-      "deferred": true,
-      "confidence": "EXTRACTED",
-      "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L48",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_manifest_freshness_test",
-      "target": "packages_svforge_src_design_system",
-      "relation": "imports_from",
-      "context": "import",
-      "deferred": true,
-      "confidence": "EXTRACTED",
-      "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L49",
+      "source_location": "L29",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98752,7 +98595,7 @@
     },
     {
       "source": "tests_upgrade_behavioral_test",
-      "target": "ref_node_os",
+      "target": "ref_node_url",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -98763,12 +98606,23 @@
     },
     {
       "source": "tests_upgrade_behavioral_test",
-      "target": "packages_svforge_src_index",
+      "target": "ref_node_os",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
       "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_behavioral_test",
+      "target": "packages_svforge_src_index",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98779,7 +98633,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98790,7 +98644,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98801,7 +98655,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98812,7 +98666,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98823,7 +98677,18 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L5",
+      "source_location": "L6",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_behavioral_test",
+      "target": "packages_svforge_src_upgrade_dashboard_recipe",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98834,7 +98699,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98845,7 +98710,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98856,7 +98721,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98867,7 +98732,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L5",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98878,7 +98743,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L16",
+      "source_location": "L18",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98889,7 +98754,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L16",
+      "source_location": "L18",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98900,7 +98765,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98911,7 +98776,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L17",
+      "source_location": "L19",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98922,7 +98787,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L18",
+      "source_location": "L20",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98933,7 +98798,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L18",
+      "source_location": "L20",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98944,7 +98809,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L19",
+      "source_location": "L21",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98955,7 +98820,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L19",
+      "source_location": "L21",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98966,7 +98831,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L19",
+      "source_location": "L21",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98977,7 +98842,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L20",
+      "source_location": "L22",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98988,7 +98853,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L20",
+      "source_location": "L22",
       "weight": 1,
       "_origin": "ast"
     },
@@ -98999,7 +98864,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1,
       "_origin": "ast"
     },
@@ -99010,7 +98875,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1,
       "_origin": "ast"
     },
@@ -99021,7 +98886,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1,
       "_origin": "ast"
     },
@@ -99032,7 +98897,27 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L22",
+      "source_location": "L24",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_behavioral_test",
+      "target": "tests_upgrade_behavioral_test_legacyretirementfixture",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L32",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_behavioral_test",
+      "target": "tests_upgrade_behavioral_test_seedlegacyscaffold",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L34",
       "weight": 1,
       "_origin": "ast"
     },
@@ -99042,7 +98927,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L313",
+      "source_location": "L418",
       "weight": 1,
       "_origin": "ast"
     },
@@ -99052,7 +98937,40 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L422",
+      "source_location": "L527",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_behavioral_test_seedlegacyscaffold",
+      "target": "tests_upgrade_behavioral_test_legacyretirementfixture",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L40",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_behavioral_test",
+      "target": "tests_upgrade_behavioral_test_seedlegacyscaffold",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L121",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_behavioral_test",
+      "target": "tests_upgrade_behavioral_test_legacyretirementfixture",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L122",
       "weight": 1,
       "_origin": "ast"
     },
@@ -99063,7 +98981,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L321",
+      "source_location": "L426",
       "weight": 1,
       "_origin": "ast"
     },
@@ -99074,7 +98992,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L413",
+      "source_location": "L518",
       "weight": 1,
       "_origin": "ast"
     },
@@ -99085,7 +99003,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/upgrade-behavioral.test.ts",
-      "source_location": "L426",
+      "source_location": "L531",
       "weight": 1,
       "_origin": "ast"
     },
@@ -107817,7 +107735,7 @@
       "context": "export",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L254",
+      "source_location": "L244",
       "weight": 1,
       "_origin": "ast"
     },
@@ -107983,6 +107901,17 @@
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/module-composition.ts",
       "source_location": "L23",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_ui_libraries",
+      "target": "packages_svforge_src_svforge_ui_component_roots",
+      "relation": "re_exports",
+      "context": "export",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/ui-libraries.ts",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -109913,17 +109842,6 @@
       "_origin": "ast"
     },
     {
-      "source": "packages_svforge_scripts_generate_skeleton_inventory_buildaddoncomponents",
-      "target": "scripts_prebuild_utils_readdirrecursively",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/scripts/generate-skeleton-inventory.ts",
-      "source_location": "L102",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
       "source": "packages_svforge_src_ai_context_enrichmanifest",
       "target": "packages_addon_kit_src_json_planmanifestenrichcontent",
       "relation": "calls",
@@ -110122,24 +110040,46 @@
       "_origin": "ast"
     },
     {
+      "source": "packages_svforge_src_design_checker_findcomponentduplicate",
+      "target": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L65",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_design_checker_checkdesignsystem",
+      "target": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/design-checker.mjs",
+      "source_location": "L86",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
       "source": "packages_svforge_src_design_system_duplicatedskeletonprimitivename",
-      "target": "packages_svforge_src_ui_libraries_isregistereduicomponent",
+      "target": "packages_svforge_src_design_checker_findcomponentduplicate",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L509",
+      "source_location": "L268",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "packages_svforge_src_design_system_checkdesignsystem",
-      "target": "packages_svforge_src_ui_libraries_isregistereduicomponent",
+      "target": "packages_svforge_src_design_checker_checkdesignsystem",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L620",
+      "source_location": "L274",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110310,7 +110250,7 @@
     },
     {
       "source": "packages_svforge_src_structural_duplication_checkstructuralduplicates",
-      "target": "packages_svforge_src_ui_libraries_isregistereduicomponent",
+      "target": "packages_svforge_src_svforge_ui_component_roots_isregistereduicomponent",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -110326,7 +110266,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L32",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110337,7 +110277,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/ui-libraries.ts",
-      "source_location": "L89",
+      "source_location": "L73",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_ui_libraries_registeruilibrary",
+      "target": "packages_svforge_src_svforge_ui_component_roots_validatecomponentroot",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/ui-libraries.ts",
+      "source_location": "L102",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110348,7 +110299,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L209",
+      "source_location": "L223",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110359,7 +110310,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L211",
+      "source_location": "L225",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110370,7 +110321,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L212",
+      "source_location": "L226",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110381,7 +110332,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L218",
+      "source_location": "L232",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110392,7 +110343,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L232",
+      "source_location": "L246",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110426,6 +110377,28 @@
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/verify.ts",
       "source_location": "L97",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check_findcomponentduplicate",
+      "target": "packages_svforge_templates_base_root_svforge_ui_component_roots_isregistereduicomponent",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L65",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_base_root_svforge_check_checkdesignsystem",
+      "target": "packages_svforge_templates_base_root_svforge_ui_component_roots_isregistereduicomponent",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/base/root/svforge-check.mjs",
+      "source_location": "L86",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110892,6 +110865,28 @@
       "_origin": "ast"
     },
     {
+      "source": "tests_upgrade_behavioral_test_seedlegacyscaffold",
+      "target": "packages_addon_kit_src_upgrade_resolvedestination",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L44",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_upgrade_behavioral_test_seedlegacyscaffold",
+      "target": "packages_addon_kit_src_upgrade_sha256",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/upgrade-behavioral.test.ts",
+      "source_location": "L48",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
       "source": "packages_addon_kit_src_resolve_resolveinput",
       "target": "packages_addon_kit_src_capabilities_capability",
       "relation": "references",
@@ -111108,17 +111103,6 @@
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/plan.ts",
       "source_location": "L65",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_design_system_avoidpattern",
-      "target": "packages_svforge_src_design_system_avoidpatternspec",
-      "relation": "inherits",
-      "context": "type",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/design-system.ts",
-      "source_location": "L780",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111543,18 +111527,6 @@
       "confidence_score": 1,
       "source_file": "tests/favicon-delivery.test.ts",
       "source_location": "L138",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_manifest_freshness_test",
-      "target": "packages_svforge_scripts_generate_skeleton_inventory_buildskeletoninventory",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "tests/manifest-freshness.test.ts",
-      "source_location": "L57",
       "weight": 1,
       "_origin": "ast"
     },
