@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { hasLegacyMdsvexPreprocessor, hasMdsvexVitePlugin, hasPatchApplied, svforgePatchMarker } from '../packages/addon-kit/src/patch';
+import { hasPatchApplied, svforgePatchMarker } from '../packages/addon-kit/src/patch';
 import { ROOT } from './helpers';
 
 /**
@@ -45,11 +45,6 @@ describe('named patch markers (#331)', () => {
 				"from '$lib/server/jobs/schema'"
 			])
 		).toBe(true);
-	});
-
-	it('MDsveX detectors accept absent config files from sparse consumer projects', () => {
-		expect(hasLegacyMdsvexPreprocessor(undefined)).toBe(false);
-		expect(hasMdsvexVitePlugin(undefined)).toBe(false);
 	});
 
 	it('a consumer comment mentioning the keyword no longer skips the patch', () => {

@@ -24,14 +24,23 @@ const { dir: fixtureDir, cleanup: cleanupFixture } = tempProject('sf-blog-transp
 createBaseProject(fixtureDir);
 afterAll(() => cleanupFixture());
 
-function runAddon(hooksTs?: string): {
+function runAddon(
+	hooksTs?: string,
+	options: { kitRange?: string; mdsvexRange?: string; viteConfig?: string; svelteConfig?: string } = {}
+): {
 	result: string | undefined;
 	reapply: () => string | undefined;
+	dependencies: [string, string][];
+	viteConfig: string | undefined;
+	svelteConfig: string | undefined;
 } {
 	const files = new Map<string, string>();
+	if (options.viteConfig !== undefined) files.set('vite.config.ts', options.viteConfig);
+	if (options.svelteConfig !== undefined) files.set('svelte.config.js', options.svelteConfig);
+	const dependencies: [string, string][] = [];
 	let hooksTransform: ((c: string | undefined) => string) | undefined;
 	const sv = {
-		dependency: () => {},
+		dependency: (name: string, range: string) => dependencies.push([name, range]),
 		file: (path: string, transform: string | ((c: string | undefined) => string)) => {
 			if (typeof transform === 'function') {
 				if (path === 'src/hooks.ts') hooksTransform = transform;
@@ -44,10 +53,22 @@ function runAddon(hooksTs?: string): {
 	if (hooksTs !== undefined) files.set('src/hooks.ts', hooksTs);
 	// #323/#324: run() checks capabilities and plans JSON merges against the
 	// REAL project (cwd) — a base-equivalent temp project provides them.
-	blogAddon.run({ sv, cancel: () => {}, cwd: fixtureDir, options: {} });
+	blogAddon.run({
+		sv,
+		cancel: () => {},
+		cwd: fixtureDir,
+		options: {},
+		dependencyVersion: (name: string) => name === '@sveltejs/kit' ? options.kitRange ?? '^3.5.0' : name === 'mdsvex' ? options.mdsvexRange : undefined
+	});
 	const result = files.get('src/hooks.ts');
 	const reapply = () => (hooksTransform ? hooksTransform(result) : undefined);
-	return { result, reapply };
+	return {
+		result,
+		reapply,
+		dependencies,
+		viteConfig: files.get('vite.config.ts'),
+		svelteConfig: files.get('svelte.config.js')
+	};
 }
 
 const BASE_HOOKS = `import { reroute } from '#lib/paraglide/runtime.js';
@@ -76,6 +97,34 @@ function hasBalancedDecl(src: string): boolean {
 }
 
 describe('blog transport composition (#306)', () => {
+	it('keeps an existing MDsveX 0.x install and custom array-preprocessor config unchanged', () => {
+		const viteConfig = [
+			"import { mdsvex } from 'mdsvex';",
+			"import { sveltekit } from '@sveltejs/kit/vite';",
+			"export default { plugins: [sveltekit({ preprocess: [mdsvex({ extensions: ['.md'] })], compilerOptions: { runes: true } })] };"
+		].join('\n');
+		const { dependencies, viteConfig: preservedConfig } = runAddon(BASE_HOOKS, {
+			mdsvexRange: '^0.12.8',
+			viteConfig
+		});
+		expect(dependencies).toContainEqual(['mdsvex', '^0.12.8']);
+		expect(preservedConfig).toBe(viteConfig);
+	});
+
+	it('keeps an existing Kit 2 config untouched when MDsveX 0.x is already installed', () => {
+		const viteConfig = "export default { plugins: [sveltekit({ preprocess: [mdsvex({ extensions: ['.md'] })] })] };";
+		const svelteConfig = "export default { preprocess: [mdsvex()] }; // consumer options";
+		const { dependencies, viteConfig: preservedVite, svelteConfig: preservedSvelte } = runAddon(BASE_HOOKS, {
+			kitRange: '^2.70.0',
+			mdsvexRange: '^0.12.8',
+			viteConfig,
+			svelteConfig
+		});
+		expect(dependencies).toContainEqual(['mdsvex', '^0.12.8']);
+		expect(preservedVite).toBe(viteConfig);
+		expect(preservedSvelte).toBe(svelteConfig);
+	});
+
 	it('adds a fresh transport when none exists (standard scaffold)', () => {
 		const { result } = runAddon(BASE_HOOKS);
 		expect(result).toBeDefined();

@@ -22,7 +22,6 @@
  * share the exact same protocol (extraction at prebuild → module-recipes.ts).
  */
 
-import { existsSync, readFileSync } from 'node:fs';
 import { baseFiles, dashboardFiles, baseRootFiles, dashboardRootFiles } from './templates';
 import { BASE_ROOT_PATHS, DASHBOARD_ROOT_PATHS } from './destinations';
 import { MODULE_RECIPE_DATA } from './module-recipes';
@@ -33,10 +32,7 @@ import {
 	applyPlan,
 	loadTrackingFile,
 	planUpgrade,
-	readPackageJson,
-	safeProjectPath,
-	hasLegacyMdsvexPreprocessor,
-	hasMdsvexVitePlugin
+	readPackageJson
 } from '@svforge/addon-kit';
 import type {
 	ApplyResult,
@@ -183,28 +179,17 @@ const PLAYWRIGHT_MANIFEST_PATHS = Object.keys(dashboardFiles).filter(
 );
 
 /**
- * Preserve a consumer's MDsveX 0.x install while its Vite config still uses
- * the old Svelte preprocessor. The recipe may target MDsveX 1 for fresh
- * installs, but must not silently break an existing blog during upgrade.
+ * Preserve any installed MDsveX 0.x range during a blog upgrade. Existing
+ * project configuration is user-owned and is never inspected or rewritten to
+ * infer whether a major-version migration is safe.
  */
 function legacyMdsvexRangeToPreserve(projectRoot: string): string | undefined {
 	const pkg = readPackageJson(projectRoot).json;
 	const dependencies = pkg.dependencies as Record<string, string> | undefined;
 	const devDependencies = pkg.devDependencies as Record<string, string> | undefined;
 	const currentRange = dependencies?.mdsvex ?? devDependencies?.mdsvex;
-	let viteConfig = '';
-	try {
-		const configPath = safeProjectPath(projectRoot, 'vite.config.ts', 'legacy MDsveX detection');
-		if (existsSync(configPath)) viteConfig = readFileSync(configPath, 'utf8');
-	} catch {
-		// An inaccessible config is not grounds to infer a safe migration.
-		return currentRange && Number(/^[~^]?([0-9]+)/.exec(currentRange)?.[1]) < 1 ? currentRange : undefined;
-	}
-	const legacyPreprocessor = hasLegacyMdsvexPreprocessor(viteConfig);
 	const currentMajor = Number(/^[~^]?([0-9]+)/.exec(currentRange ?? '')?.[1]);
-	if (legacyPreprocessor) return currentRange ?? '^0.12.8';
-	if (currentRange && currentMajor < 1 && !hasMdsvexVitePlugin(viteConfig)) return currentRange;
-	return undefined;
+	return currentRange && currentMajor === 0 ? currentRange : undefined;
 }
 
 /**
@@ -264,7 +249,7 @@ export async function upgrade(
 	if (legacyBlogMdsvexRange) {
 		const preserved = plan.operations.find((operation) => operation.action === 'dependency' && operation.dependency?.name === 'mdsvex');
 		if (preserved) {
-			preserved.reason = `Preserved mdsvex ${legacyBlogMdsvexRange}: vite.config.ts still uses the MDsveX Svelte preprocessor. Migrate the consumer-owned configuration to the MDsveX 1 Vite plugin before upgrading.`;
+			preserved.reason = `Preserved mdsvex ${legacyBlogMdsvexRange}: this project already uses MDsveX 0.x. Migrate the consumer-owned configuration explicitly before upgrading to MDsveX 1.`;
 		}
 	}
 	const changes = entriesBetween(RELEASE_NOTES, changelogPackageOf(moduleName), fromVersion, targetVersion);

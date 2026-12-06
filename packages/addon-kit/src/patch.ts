@@ -15,29 +15,6 @@
  * (their files contain the old, precise pattern but no marker).
  */
 
-/**
- * Detect an MDsveX Svelte preprocessor embedded in SvelteKit's Vite plugin.
- * MDsveX 0.x uses this shape; MDsveX 1.x must instead be a top-level Vite plugin.
- */
-export function hasLegacyMdsvexPreprocessor(content: string | undefined): boolean {
-	return typeof content === 'string' && /sveltekit\s*\(\s*\{[\s\S]*?\bpreprocess\s*:\s*mdsvex\s*\(/.test(content);
-}
-
-/** Detect MDsveX called as a top-level entry in Vite's `plugins` array. */
-export function hasMdsvexVitePlugin(content: string | undefined): boolean {
-	if (typeof content !== 'string') return false;
-	const pluginsIndex = content.search(/\bplugins\s*:\s*\[/);
-	if (pluginsIndex < 0) return false;
-	const call = /\bmdsvex\s*\(/g;
-	call.lastIndex = pluginsIndex;
-	const match = call.exec(content);
-	if (!match) return false;
-	const pluginIndex = match.index;
-	const sveltekitIndex = content.indexOf('sveltekit(', pluginsIndex);
-	// The addon inserts the MDsveX plugin before SvelteKit. A call after
-	// SvelteKit may be nested in its options and is not a Vite plugin.
-	return sveltekitIndex < 0 || pluginIndex < sveltekitIndex;
-}
 
 /** The exact marker string injected alongside an SVForge patch. */
 export function svforgePatchMarker(patchId: string): string {

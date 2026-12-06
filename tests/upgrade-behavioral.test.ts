@@ -397,12 +397,12 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		expect(pkg.dependencies.mdsvex).toBe('^1.2.0');
 	});
 
-	it('preserves legacy MDsveX preprocessing during module upgrade and reports the manual migration', async () => {
+	it('preserves MDsveX 0.x during module upgrade without interpreting custom config', async () => {
 		const viteConfig = [
 			"import { mdsvex } from 'mdsvex';",
 			"import { sveltekit } from '@sveltejs/kit/vite';",
 			"// svforge:patch:vite-mdsvex",
-			"export default { plugins: [sveltekit({ extensions: ['.svelte', '.md'], preprocess: mdsvex({ extensions: ['.md'] }) })] };"
+			"export default { plugins: [sveltekit({ preprocess: [mdsvex({ extensions: ['.md'] })], compilerOptions: { runes: true } })] };"
 		].join('\n');
 		writeFileSync(join(project, 'vite.config.ts'), viteConfig);
 		const kit3Package = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
@@ -412,7 +412,7 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		const first = await upgrade('blog', project);
 		const operation = first.operations.find((op) => op.action === 'dependency' && op.dependency?.name === 'mdsvex');
 		expect(operation?.resolution).toBe('unchanged');
-		expect(operation?.reason).toMatch(/Preserved mdsvex \^0\.12\.8.*Migrate.*MDsveX 1 Vite plugin/);
+		expect(operation?.reason).toMatch(/Preserved mdsvex \^0\.12\.8.*already uses MDsveX 0\.x.*explicitly/);
 		expect(JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8')).dependencies.mdsvex).toBe('^0.12.8');
 		expect(readFileSync(join(project, 'vite.config.ts'), 'utf-8')).toBe(viteConfig);
 

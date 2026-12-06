@@ -1,13 +1,9 @@
 import { defineAddon, defineAddonOptions } from 'sv';
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import {
 	checkModuleCapabilities,
 	planCatalogMerges,
 	planAddonContext,
-	hasPatchApplied,
-	hasLegacyMdsvexPreprocessor,
-	hasMdsvexVitePlugin
+	hasPatchApplied
 } from '@svforge/addon-kit';
 import { svforgePatchMarker } from '@svforge/addon-kit';
 import { files } from './templates';
@@ -148,9 +144,7 @@ export function patchSvelteConfigMdsvex(content: string): string {
 }
 
 export function patchViteConfigMdsvex(content: string): string {
-	// The old marker was also used for MDsveX 0.x inside sveltekit({
-	// preprocess }). Do not mistake that legacy config for the 1.x Vite plugin.
-	if (hasMdsvexVitePlugin(content) || hasLegacyMdsvexPreprocessor(content)) return content;
+	if (hasPatchApplied(content, 'vite-mdsvex', ["mdsvex({ extensions: ['.md'] })"])) return content;
 	let updated = content.includes(svforgePatchMarker('vite-mdsvex'))
 		? content
 		: `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
@@ -190,8 +184,8 @@ export default defineAddon({
 		}
 
 		// ── mdsvex integration ──
-		// MDsveX 1 is a Vite plugin, as installed by the official sv addon. Kit 2
-		// projects still use the 0.x Svelte preprocessor and svelte.config.js.
+		// New Kit 3 projects use the MDsveX 1 Vite plugin. Existing 0.x projects
+		// keep their version and consumer-owned configuration until explicit migration.
 		const catalogs = planCatalogMerges(cwd, [
 			{
 				path: 'messages/fr.json',
@@ -225,23 +219,17 @@ export default defineAddon({
 			return;
 		}
 		const legacyKit = kitMajor < 3;
-		const viteConfigPath = join(cwd, 'vite.config.ts');
-		const existingViteConfig = existsSync(viteConfigPath) ? readFileSync(viteConfigPath, 'utf8') : '';
-		const legacyPreprocessor = hasLegacyMdsvexPreprocessor(existingViteConfig);
 		const installedMdsvex = dependencyVersion?.('mdsvex');
 		const installedMdsvexMajor = Number(/^[~^]?([0-9]+)/.exec(installedMdsvex ?? '')?.[1]);
-		const preserveLegacyMdsvex = !legacyKit && legacyPreprocessor;
+		const preserveLegacyMdsvex = installedMdsvexMajor === 0;
 		const mdsvexRange = legacyKit || preserveLegacyMdsvex
-			? (installedMdsvex && installedMdsvexMajor < 1 ? installedMdsvex : '^0.12.8')
+			? (preserveLegacyMdsvex ? installedMdsvex! : '^0.12.8')
 			: '^1.2.0';
-		if (legacyPreprocessor && !legacyKit) {
-			console.warn(
-				'SVForge Blog: preserving the existing MDsveX preprocessor configuration. Migrate vite.config.ts to the MDsveX 1 Vite plugin before upgrading mdsvex to 1.x.'
-			);
-		}
 		sv.dependency('mdsvex', mdsvexRange);
 		sv.file('vite.config.ts', (content) => {
 			if (!content) return content;
+			// Do not infer or rewrite configuration for an existing 0.x install.
+			if (preserveLegacyMdsvex) return content;
 			if (legacyKit) {
 				// MDsveX 0.x runs as a Svelte preprocessor for Kit 2 projects.
 				if (hasPatchApplied(content, 'vite-mdsvex', ['mdsvex({ extensions'])) return content;
@@ -265,7 +253,9 @@ export default defineAddon({
 			return patchViteConfigMdsvex(content);
 		});
 
-		if (legacyKit) sv.file('svelte.config.js', (content) => patchSvelteConfigMdsvex(content));
+		if (legacyKit && !preserveLegacyMdsvex) {
+			sv.file('svelte.config.js', (content) => patchSvelteConfigMdsvex(content));
+		}
 
 		for (const [path, content] of Object.entries(files)) {
 			sv.file(`src${path}`, () => content);
