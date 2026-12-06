@@ -15,4 +15,4 @@
 "svforge": patch
 ---
 
-Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline.
+Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1, while existing `mdsvex` declarations and consumer-owned configuration remain unchanged; major-version migration is explicit.
