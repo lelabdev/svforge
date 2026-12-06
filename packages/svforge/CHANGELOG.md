@@ -1,5 +1,19 @@
 # svforge
 
+## 5.0.2
+
+### Patch Changes
+
+- [#728](https://github.com/lelabdev/svforge/pull/728) [`9b1b420`](https://github.com/lelabdev/svforge/commit/9b1b420f4ba24cbe709e72222488f4c8d161665b) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Share one exact-copy component checker between the CLI and scaffolded `check:design` command, remove heuristic diagnostics and redundant build/lint integrations, and safely retire legacy integrations during Base and Dashboard upgrades while preserving customized configurations.
+
+- [#694](https://github.com/lelabdev/svforge/pull/694) [`1f5c46d`](https://github.com/lelabdev/svforge/commit/1f5c46d8e3a58178a092c816fc28da5301592d56) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Make the npm package README a short, CLI-first quick start for Base, Dashboard and optional modules, with detailed installation, compatibility and module documentation linked separately.
+
+- [#726](https://github.com/lelabdev/svforge/pull/726) [`c3f7689`](https://github.com/lelabdev/svforge/commit/c3f7689ef18ea43c318b241c5da23d7f8e43fa62) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Preserve upgrade recovery backups when rollback is incomplete, report paths requiring restoration, and fail the CLI command when an upgrade cannot be applied.
+
+- [#727](https://github.com/lelabdev/svforge/pull/727) [`de32a77`](https://github.com/lelabdev/svforge/commit/de32a77c812b992e747d619d84bc9371bf7a7d4d) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Raise the minimum SvelteKit version in Base and Dashboard templates to a patched release and refresh vulnerable transitive dependency resolutions.
+
+- [#730](https://github.com/lelabdev/svforge/pull/730) [`b84fb68`](https://github.com/lelabdev/svforge/commit/b84fb68eb81626e2e8fd92921b72f5ed9108be1f) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Fix generated Vite config formatting and run generated scaffold lint in fast PR validation.
+
 ## 5.0.1
 
 ### Patch Changes
