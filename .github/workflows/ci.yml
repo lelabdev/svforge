@@ -54,8 +54,8 @@ jobs:
 
       # #570 — affected scope. Documentation/artifact-only PRs skip build+tests
       # (mandatory guards below still run); tests-only PRs build all and run the
-      # changed tests; workspace changes stay on FULL validation unless the PR
-      # carries the `ci:targeted` label. `ci:full` forces full scope. A detector
+      # changed tests; workspace changes use the affected plan by default.
+      # `ci:full` forces full scope. A detector
       # failure exits 2 (fail closed) instead of narrowing the run, and on
       # non-PR events (push/dispatch) every step defaults to the full pipeline.
       - name: Report affected scope
@@ -66,7 +66,7 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base }}
           FORCE_FULL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') && '1' || '0' }}
-          TARGETED: ${{ contains(github.event.pull_request.labels.*.name, 'ci:targeted') && '1' || (github.event_name == 'workflow_dispatch' && inputs.scope == 'targeted' && '1' || '0') }}
+          TARGETED: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') && '0' || (contains(github.event.pull_request.labels.*.name, 'ci:targeted') && '1' || (github.event_name == 'pull_request' && '1' || (github.event_name == 'workflow_dispatch' && inputs.scope == 'targeted' && '1' || '0'))) }}
         run: |
           node scripts/affected-scope.mjs \
             --base "$BASE_SHA" \
@@ -112,8 +112,8 @@ jobs:
       - name: Check generated manifests freshness
         run: node scripts/check-generated.mjs
 
-      # Full build by default. Scoped builds run the affected workspaces in
-      # dependency order (dependencies first) and are opt-in via `ci:targeted`.
+      # Main runs full validation; PRs use affected selection by default.
+      # Scoped builds run affected workspaces in dependency order.
       - name: Build packages
         env:
           SCOPE_BUILD: ${{ steps.scope.outputs.build || 'all' }}
@@ -162,6 +162,25 @@ jobs:
             exit $?
           fi
           bun x vitest run --no-file-parallelism
+
+      # Scaffold changes get a real consumer install and the generated app's
+      # own lint/Prettier check on PRs. Reuse affected-scope so package, global,
+      # dependency, and lockfile changes activate the same path. Compilation,
+      # runtime smoke, and the full scaffold matrix stay on main/release.
+      - name: Fast generated scaffold lint
+        if: github.event_name == 'pull_request'
+        run: |
+          run_scaffold="$(SCOPE_FILE="$RUNNER_TEMP/affected-scope.json" node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const scope = JSON.parse(readFileSync(process.env.SCOPE_FILE, "utf8"));
+            console.log(scope.global || scope.packages.some((packageInfo) => packageInfo.dir === "svforge") ? "true" : "false");
+          ')"
+          if [ "$run_scaffold" = "true" ]; then
+            SF_LINT_ONLY=true bash scripts/test-scaffold.sh base
+            SF_LINT_ONLY=true bash scripts/test-scaffold.sh dashboard
+          else
+            echo "Affected-scope reports no SVForge scaffold inputs; generated consumer lint is not applicable."
+          fi
 
   # Optional reusable Docker builder (#606). Its only inputs are the pinned
   # lockfile, the dashboard manifest it is generated from, and the Dockerfile,

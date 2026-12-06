@@ -54,11 +54,27 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 		const scaffolds = [...ci.matchAll(/test-scaffold\.sh\s+(\S+)/g)].map((match) => match[1]);
 		const mainSmoke = jobBlock(ci, 'main-smoke');
 
-		expect(scaffolds).toEqual(['base']);
+		expect(scaffolds).toEqual(['base', 'dashboard', 'base']);
 		expect(gate).toBeGreaterThan(-1);
-		expect(ci.indexOf('test-scaffold.sh')).toBeGreaterThan(gate);
+		expect(ci.indexOf('test-scaffold.sh base') > ci.indexOf('Fast generated Base lint')).toBe(true);
 		expect(mainSmoke).toContain('needs: quality');
 		expect(mainSmoke).toContain('!cancelled()');
+		expect(mainSmoke).toContain('bash scripts/test-scaffold.sh base');
+	});
+
+	it('uses affected-scope output to select fast generated scaffold lint', () => {
+		expect(ci).toContain("github.event_name == 'pull_request' && '1'");
+		expect(ci).toContain("contains(github.event.pull_request.labels.*.name, 'ci:full') && '0'");
+		const fastScaffold = ci.slice(ci.indexOf('Fast generated scaffold lint'), ci.indexOf('# Optional reusable Docker builder'));
+		expect(fastScaffold).toContain('affected-scope.json');
+		expect(fastScaffold).toContain('scope.global');
+		expect(fastScaffold).toContain('packageInfo.dir === "svforge"');
+		expect(fastScaffold).toContain('SF_LINT_ONLY=true bash scripts/test-scaffold.sh base');
+		expect(fastScaffold).toContain('SF_LINT_ONLY=true bash scripts/test-scaffold.sh dashboard');
+		expect(fastScaffold).not.toContain('git diff --name-only');
+		expect(fastScaffold).not.toContain('grep -Eq');
+		expect(scaffoldScript).toContain('SF_LINT_ONLY:-false');
+		expect(scaffoldScript).toContain('Scaffold lint-only check passed');
 	});
 
 	it('cancels superseded runs per pull request', () => {

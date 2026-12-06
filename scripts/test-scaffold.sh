@@ -286,7 +286,7 @@ fi
 # 3. Dashboard: env vars required at build time (auth.ts / db/index.ts)
 #    Now that drizzle.config.ts + .env.example + setup.sh are scaffolded (#187),
 #    run the REAL setup script instead of hand-writing .env.
-if [ "$TEMPLATE" = "dashboard" ] || [ "$TEMPLATE" = "dashboard-playwright" ] || [ "$TEMPLATE" = "dashboard-foundations" ] || [ "$TEMPLATE" = "dashboard-integrations" ]; then
+if [ "${SF_LINT_ONLY:-false}" != "true" ] && { [ "$TEMPLATE" = "dashboard" ] || [ "$TEMPLATE" = "dashboard-playwright" ] || [ "$TEMPLATE" = "dashboard-foundations" ] || [ "$TEMPLATE" = "dashboard-integrations" ]; }; then
 	# Verify the previously-missing root files were delivered (#187)
 	test -f drizzle.config.ts || { echo "❌ drizzle.config.ts missing at project root (#187)"; exit 1; }
 	test -f .env.example || { echo "❌ .env.example missing at project root (#187)"; exit 1; }
@@ -368,6 +368,16 @@ if [ "$TEMPLATE" = "dashboard" ] || [ "$TEMPLATE" = "dashboard-playwright" ] || 
 		bunx drizzle-kit push --force >/tmp/drizzle-push.log 2>&1 \
 			|| { cat /tmp/drizzle-push.log; echo "❌ drizzle-kit push failed against PostgreSQL (#255)"; exit 1; }
 	fi
+fi
+
+# Generated consumer lint is the fast PR validation path; do it before the
+# build so formatting failures avoid compilation and runtime work.
+if [ "$TEMPLATE" = "base" ] || [ "$TEMPLATE" = "dashboard" ] || [ "$TEMPLATE" = "base-ui-modules" ]; then
+	bun run lint || { echo "❌ lint failed on clean $TEMPLATE scaffold"; exit 1; }
+fi
+if [ "${SF_LINT_ONLY:-false}" = "true" ]; then
+	echo "✅ Scaffold lint-only check passed for template=$TEMPLATE"
+	exit 0
 fi
 
 # 4. Build the scaffolded project — the actual assertion
@@ -509,11 +519,6 @@ echo "✓ compiled CSS canonical-class gate (#320)"
 # fixed the UUID number/string drift in the DB modules.
 if [ "$TEMPLATE" = "base" ] || [ "$TEMPLATE" = "dashboard" ] || [ "$TEMPLATE" = "dashboard-playwright" ] || [ "$TEMPLATE" = "dashboard-foundations" ] || [ "$TEMPLATE" = "base-ui-modules" ] || [ "$TEMPLATE" = "dashboard-integrations" ] || [ "$TEMPLATE" = "base-blog" ]; then
 	bun run check || { echo "❌ svelte-check failed on $TEMPLATE scaffold (#266)"; exit 1; }
-fi
-
-# 4c. Ordinary lint stays available as the ecosystem's class-syntax validation.
-if [ "$TEMPLATE" = "base" ] || [ "$TEMPLATE" = "dashboard" ] || [ "$TEMPLATE" = "base-ui-modules" ]; then
-	bun run lint || { echo "❌ lint failed on clean $TEMPLATE scaffold"; exit 1; }
 fi
 
 # Favicon + static assets (#325, #613): every app.html-referenced brand icon is

@@ -193,10 +193,12 @@ export default defineAddon({
 			if (content.includes('@tailwindcss/vite')) return content;
 			let updated = content;
 			updated = `import tailwindcss from '@tailwindcss/vite';\n${updated}`;
-			updated = updated.replace(
-				/plugins:\s*\[/,
-				'plugins: [tailwindcss(), '
-			);
+			updated = updated.replace(/plugins:\s*\[\s*/, (match, offset: number) => {
+				const lineStart = updated.lastIndexOf('\n', offset - 1) + 1;
+				const propertyIndent = updated.slice(lineStart, offset);
+				const itemIndent = match.match(/\n([ \t]*)$/)?.[1] ?? `${propertyIndent}\t`;
+				return `plugins: [\n${itemIndent}tailwindcss(),\n${itemIndent}`;
+			});
 			return updated;
 		});
 
