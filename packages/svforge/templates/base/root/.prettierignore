@@ -22,7 +22,6 @@ pnpm-lock.yaml
 yarn.lock
 .svforge.json
 .svforge-versions.json
-auth-schema.review.ts
 tsconfig.json
 project.inlang/settings.json
 src/hooks.server.ts

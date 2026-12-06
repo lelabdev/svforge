@@ -142,7 +142,6 @@ const PRETTIER_STATIC_IGNORES = [
 	'yarn.lock',
 	'.svforge.json',
 	'.svforge-versions.json',
-	'auth-schema.review.ts',
 	// #547: official integrations own these generated artifacts and rewrite
 	// them without Prettier (tsconfig arrays, the auth schema, migrations).
 	'tsconfig.json',

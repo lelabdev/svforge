@@ -82,7 +82,7 @@ describe('monorepo structure', () => {
 		for (const owned of ['auth-policy.ts', 'auth-guard.ts', 'db/schema.ts', 'db/client.ts']) {
 			expect(existsSync(join(authDir, owned)), owned).toBe(true);
 		}
-		for (const official of ['auth.ts', 'db/index.ts', 'db/auth.schema.ts', 'auth.schema.config.ts']) {
+		for (const official of ['auth.ts', 'db/index.ts', 'db/auth.schema.ts']) {
 			expect(existsSync(join(authDir, official)), official).toBe(false);
 		}
 	});

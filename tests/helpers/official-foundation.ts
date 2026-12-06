@@ -9,9 +9,11 @@ import { dirname, join } from 'node:path';
  * dashboard in memory must therefore seed those files first — exactly like a
  * real `svforge create` run, where the official add-ons run before SVForge.
  *
- * The contents mirror the published `sv@1.1.1` output (drizzle with
- * postgres.js + better-auth without demo pages); the scaffold test profile is
- * the authority for real drift.
+ * The foundation files mirror the published `sv@1.7.1` output (drizzle with
+ * postgres.js + Better Auth without demo pages). The real CLI emits
+ * `auth:schema: auth generate --config src/lib/server/auth.ts --output
+ * src/lib/server/db/auth.schema.ts --yes` and resolves the CLI through the
+ * `auth` package; the scaffold profile remains the authority for file drift.
  */
 export const OFFICIAL_FOUNDATION_FILES: Record<string, string> = {
 	'src/app.d.ts': `import type { User, Session } from 'better-auth';

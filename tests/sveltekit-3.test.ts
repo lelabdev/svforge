@@ -14,6 +14,7 @@ const TEMPLATES = ['base', 'dashboard'] as const;
 const manifest = (template: (typeof TEMPLATES)[number]) =>
 	JSON.parse(readFileSync(join(ROOT, 'packages/svforge/templates', template, 'package.json'), 'utf8')) as {
 		engines?: { node?: string };
+		dependencies?: Record<string, string>;
 		devDependencies: Record<string, string>;
 	};
 
@@ -30,7 +31,8 @@ const atLeast = (range: string, major: number, minor: number, patch: number) => 
 
 describe('SvelteKit 3 scaffold target (#608)', () => {
 	it.each(TEMPLATES)('%s declares the Kit 3 minimum stack', (template) => {
-		const dev = manifest(template).devDependencies;
+		const scaffold = manifest(template);
+		const dev = { ...scaffold.dependencies, ...scaffold.devDependencies };
 		expect(dev['@sveltejs/kit'], '@sveltejs/kit').toMatch(/^\^3\./);
 		expect(atLeast(dev['@sveltejs/adapter-auto'], 8, 0, 0), 'adapter-auto').toBe(true);
 		expect(atLeast(dev['@sveltejs/vite-plugin-svelte'], 7, 2, 0), 'vite-plugin-svelte').toBe(true);

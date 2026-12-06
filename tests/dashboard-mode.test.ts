@@ -115,7 +115,6 @@ describe('official foundation ownership (#547)', () => {
 			'/lib/server/auth.ts',
 			'/lib/server/db/index.ts',
 			'/lib/server/db/auth.schema.ts',
-			'/lib/server/auth.schema.config.ts',
 			'/hooks.server.ts',
 			'/app.d.ts',
 			'/drizzle.config.ts'

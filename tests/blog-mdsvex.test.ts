@@ -131,6 +131,17 @@ describe('blog MDsveX scaffold (#173/#185)', () => {
 			expect(patchViteConfigMdsvex(patched)).toBe(patched);
 		});
 
+		it('preserves the former Kit 3 preprocessor wiring and old marker instead of treating it as MDsveX 1', async () => {
+			const { patchViteConfigMdsvex } = await import('../packages/blog/src/index');
+			const legacyConfig = [
+				"import { mdsvex } from 'mdsvex';",
+				"import { sveltekit } from '@sveltejs/kit/vite';",
+				"// svforge:patch:vite-mdsvex",
+				"export default { plugins: [sveltekit({ extensions: ['.svelte', '.md'], preprocess: mdsvex({ extensions: ['.md'] }) })] };"
+			].join('\n');
+			expect(patchViteConfigMdsvex(legacyConfig)).toBe(legacyConfig);
+		});
+
 		it('still patches legacy svelte.config.js projects', () => {
 			expect(source).toMatch(/svelte\.config\.js/);
 		});

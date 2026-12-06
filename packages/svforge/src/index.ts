@@ -2,7 +2,11 @@ import { defineAddon, defineAddonOptions } from 'sv';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { baseFiles, dashboardFiles, dashboardRootFiles, baseRootFiles } from './templates';
-import { applyBaseMode, libImportMappingConflict } from './modes/base';
+import {
+	applyBaseMode,
+	libImportMappingConflict,
+	reconcileScaffoldFrameworkDependencies
+} from './modes/base';
 import { applyDashboardMode } from './modes/dashboard';
 import { missingOfficialIntegrations, officialIntegrationsRequiredMessage } from './official-integrations';
 
@@ -173,7 +177,9 @@ export default defineAddon({
 		sv.devDependency('@eslint/compat', '^2.1.1');
 		sv.devDependency('@eslint/js', '^10.0.1');
 		sv.devDependency('@skeletonlabs/skeleton', '^5.0.7');
-		sv.devDependency('@skeletonlabs/skeleton-svelte', '^5.0.7');
+		// Runtime components; replacing the official add-on's older compatible
+		// range avoids parallel dependency/devDependency declarations.
+		sv.dependency('@skeletonlabs/skeleton-svelte', '^5.0.7');
 		sv.devDependency('eslint', '^10.16.0');
 		sv.devDependency('eslint-config-prettier', '^10.1.9');
 		sv.devDependency('eslint-plugin-svelte', '^3.24.1');
@@ -214,6 +220,9 @@ export default defineAddon({
 		} else {
 			applyBaseMode(sv, baseFiles, baseRootFiles, hooks, pm);
 		}
+		// Run last so the exact version ranges declared through the sv API (and
+		// the official add-ons' duplicates) are reconciled on the final manifest.
+		sv.file('package.json', reconcileScaffoldFrameworkDependencies);
 	},
 
 	nextSteps: ({ options, packageManager }) => {
