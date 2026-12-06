@@ -175,7 +175,7 @@ if [ "$TEMPLATE" = "base-blog" ]; then
 	$SV_CMD add "file:$REPO_ROOT/packages/blog" --install "$SF_PM" --no-download-check
 	# mdsvex wired in vite.config.ts?
 	grep -q "mdsvex" vite.config.ts || { echo "❌ mdsvex missing in vite.config.ts (#185)"; exit 1; }
-	grep -q "mdsvex({ extensions: \['.md'\] })" vite.config.ts || { echo "❌ MDsveX Vite plugin missing (#185)"; exit 1; }
+	grep -q "mdsvex({ extensions: \['.svx', '.md'\] })" vite.config.ts || { echo "❌ MDsveX Vite plugin missing (#185)"; exit 1; }
 	# welcome.md post delivered and compiled by mdsvex
 	test -f src/posts/welcome.md || { echo "❌ src/posts/welcome.md missing"; exit 1; }
 	# transport hook delivered (#293): the MDsveX component crosses the data

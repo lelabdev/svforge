@@ -126,7 +126,7 @@ describe('blog MDsveX scaffold (#173/#185)', () => {
 			].join('\n');
 			const patched = patchViteConfigMdsvex(config);
 			expect(patched).toContain("import { mdsvex } from 'mdsvex';");
-			expect(patched).toMatch(/plugins: \[mdsvex\(\{ extensions: \['\.md'\] \}\),\s*sveltekit\(\)\]/);
+			expect(patched).toMatch(/plugins: \[mdsvex\(\{ extensions: \['\.svx', '\.md'\] \}\),\s*sveltekit\(\)\]/);
 			expect(patched).not.toContain('preprocess:');
 			expect(patchViteConfigMdsvex(patched)).toBe(patched);
 		});

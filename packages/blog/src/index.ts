@@ -143,8 +143,165 @@ export function patchSvelteConfigMdsvex(content: string): string {
 		.replace(/kit:\s*\{/, "preprocess: [mdsvex({ extensions: ['.md'] })],\n\tkit: {");
 }
 
+function findClosingDelimiter(source: string, openIndex: number): number {
+	const closingFor: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
+	const stack = [closingFor[source[openIndex]]];
+	let quote: string | null = null;
+	for (let i = openIndex + 1; i < source.length; i++) {
+		const ch = source[i];
+		const next = source[i + 1];
+		if (quote) {
+			if (ch === '\\') i++;
+			else if (ch === quote) quote = null;
+			continue;
+		}
+		if (ch === '"' || ch === "'" || ch === '`') {
+			quote = ch;
+			continue;
+		}
+		if (ch === '/' && next === '/') {
+			i += 2;
+			while (i < source.length && source[i] !== '\n') i++;
+			continue;
+		}
+		if (ch === '/' && next === '*') {
+			const end = source.indexOf('*/', i + 2);
+			if (end < 0) return -1;
+			i = end + 1;
+			continue;
+		}
+		if (closingFor[ch]) stack.push(closingFor[ch]);
+		else if (ch === stack[stack.length - 1]) {
+			stack.pop();
+			if (stack.length === 0) return i;
+		}
+	}
+	return -1;
+}
+
+function findDirectMdsvexPluginCall(content: string, start: number, end: number): number {
+	const closingFor: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
+	const stack: string[] = [];
+	let quote: string | null = null;
+	for (let i = start; i < end; i++) {
+		const ch = content[i];
+		const next = content[i + 1];
+		if (quote) {
+			if (ch === '\\') i++;
+			else if (ch === quote) quote = null;
+			continue;
+		}
+		if (ch === '"' || ch === "'" || ch === '`') {
+			quote = ch;
+			continue;
+		}
+		if (ch === '/' && next === '/') {
+			i += 2;
+			while (i < end && content.charCodeAt(i) !== 10) i++;
+			continue;
+		}
+		if (ch === '/' && next === '*') {
+			const commentEnd = content.indexOf('*/', i + 2);
+			if (commentEnd < 0 || commentEnd >= end) return -1;
+			i = commentEnd + 1;
+			continue;
+		}
+		if (stack.length === 0) {
+			const call = /^mdsvex\s*\(/.exec(content.slice(i, end));
+			if (call) return i + call[0].lastIndexOf('(');
+		}
+		if (closingFor[ch]) stack.push(closingFor[ch]);
+		else if (ch === stack[stack.length - 1]) stack.pop();
+	}
+	return -1;
+}
+
+function ensureMdsvexPluginHandlesMarkdown(content: string): string {
+	const pluginsMatch = /\bplugins\s*:\s*\[/.exec(content);
+	if (!pluginsMatch) return content;
+	const pluginsOpen = content.indexOf('[', pluginsMatch.index);
+	const pluginsClose = findClosingDelimiter(content, pluginsOpen);
+	if (pluginsClose < 0) return content;
+	const callOpen = findDirectMdsvexPluginCall(content, pluginsOpen + 1, pluginsClose);
+	if (callOpen < 0) return content;
+	const callClose = findClosingDelimiter(content, callOpen);
+	if (callClose < 0 || callClose > pluginsClose) return content;
+	const argsStart = callOpen + 1;
+	const args = content.slice(argsStart, callClose);
+	const firstArg = args.search(/\S/);
+	if (firstArg < 0) {
+		return content.slice(0, argsStart) + "{ extensions: ['.svx', '.md'] }" + content.slice(callClose);
+	}
+	const objectOpen = argsStart + firstArg;
+	if (content[objectOpen] !== '{') return content;
+	const objectClose = findClosingDelimiter(content, objectOpen);
+	if (objectClose < 0 || objectClose > callClose) return content;
+
+	let propertyStart = objectOpen + 1;
+	let propertyValueStart = -1;
+	const stack: string[] = [];
+	const closingFor: Record<string, string> = { '(': ')', '[': ']', '{': '}' };
+	let quote: string | null = null;
+	for (let i = objectOpen + 1; i < objectClose; i++) {
+		const ch = content[i];
+		const next = content[i + 1];
+		if (quote) {
+			if (ch === '\\') i++;
+			else if (ch === quote) quote = null;
+			continue;
+		}
+		if (ch === '"' || ch === "'" || ch === '`') {
+			quote = ch;
+			continue;
+		}
+		if (ch === '/' && next === '/') {
+			i += 2;
+			while (i < objectClose && content.charCodeAt(i) !== 10) i++;
+			continue;
+		}
+		if (ch === '/' && next === '*') {
+			const end = content.indexOf('*/', i + 2);
+			if (end < 0 || end >= objectClose) break;
+			i = end + 1;
+			continue;
+		}
+		if (closingFor[ch]) stack.push(closingFor[ch]);
+		else if (stack.length && ch === stack[stack.length - 1]) stack.pop();
+		else if (ch === ',' && stack.length === 0) propertyStart = i + 1;
+		if (stack.length === 0 && /\bextensions\s*:/.test(content.slice(propertyStart, i + 1))) {
+			const match = /\bextensions\s*:\s*/.exec(content.slice(propertyStart, i + 1));
+			if (match) {
+				propertyValueStart = propertyStart + match.index + match[0].length;
+				break;
+			}
+		}
+	}
+
+	if (propertyValueStart >= 0) {
+		const arrayMatch = /^\s*\[/.exec(content.slice(propertyValueStart, objectClose));
+		if (!arrayMatch) return content;
+		const arrayOpen = propertyValueStart + arrayMatch[0].lastIndexOf('[');
+		const arrayClose = findClosingDelimiter(content, arrayOpen);
+		if (arrayClose < 0 || arrayClose > objectClose) return content;
+		const extensions = content.slice(arrayOpen + 1, arrayClose);
+		if (/['"]\.md['"]/.test(extensions)) return content;
+		const trimmed = extensions.trimEnd();
+		const insertion = trimmed.length === 0 ? "'.md'" : trimmed.endsWith(',') ? " '.md'" : ", '.md'";
+		return content.slice(0, arrayClose) + insertion + content.slice(arrayClose);
+	}
+
+	const beforeClose = content.slice(objectOpen + 1, objectClose);
+	const trimmed = beforeClose.trimEnd();
+	const insertion = trimmed.length === 0
+		? "extensions: ['.svx', '.md']"
+		: trimmed.endsWith(',')
+			? " extensions: ['.svx', '.md']"
+			: ", extensions: ['.svx', '.md']";
+	return content.slice(0, objectClose) + insertion + content.slice(objectClose);
+}
+
 export function patchViteConfigMdsvex(content: string): string {
-	if (hasPatchApplied(content, 'vite-mdsvex', ["mdsvex({ extensions: ['.md'] })"])) return content;
+	if (hasPatchApplied(content, 'vite-mdsvex', ["mdsvex({ extensions: ['.svx', '.md'] })", "mdsvex({ extensions: ['.md'] })"])) return content;
 	let updated = content.includes(svforgePatchMarker('vite-mdsvex'))
 		? content
 		: `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
@@ -154,10 +311,10 @@ export function patchViteConfigMdsvex(content: string): string {
 			"import { mdsvex } from 'mdsvex';\n$&"
 		);
 	}
-	if (!updated.includes("mdsvex({ extensions: ['.md'] })")) {
+	if (!updated.includes("mdsvex({ extensions: ['.svx', '.md'] })")) {
 		updated = updated.replace(
 			/plugins\s*:\s*\[/,
-			(plugins) => `${plugins}mdsvex({ extensions: ['.md'] }), `
+			(plugins) => `${plugins}mdsvex({ extensions: ['.svx', '.md'] }), `
 		);
 	}
 	return updated;
@@ -225,7 +382,10 @@ export default defineAddon({
 		// declaration. Treat it only as a presence check: never re-add or
 		// reinterpret a dependency owned by the consumer or another add-on.
 		const mdsvexAlreadyDeclared = Boolean(dependencyVersion?.('mdsvex'));
-		if (!mdsvexAlreadyDeclared) {
+		if (mdsvexAlreadyDeclared) {
+			// Keep the existing MDsveX plugin and its options, but make sure it also compiles Blog's .md posts.
+			sv.file('vite.config.ts', (content) => content ? ensureMdsvexPluginHandlesMarkdown(content) : content);
+		} else {
 			sv.dependency('mdsvex', legacyKit ? '^0.12.8' : '^1.2.0');
 			sv.file('vite.config.ts', (content) => {
 				if (!content) return content;
