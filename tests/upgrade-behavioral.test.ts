@@ -47,7 +47,7 @@ function seedLegacyScaffold(project: string, recipe: typeof BASE_RECIPE | typeof
 		writeFileSync(full, content);
 		fileChecksums[destination] = sha256(content);
 	}
-	const viteConfig = "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\nexport default { plugins: [svforgeDesignSystemPlugin(), tailwindcss()] };\n";
+	const viteConfig = "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\nexport default {\n\tplugins: [\n\t\tsvforgeDesignSystemPlugin(),\n\t\ttailwindcss()\n\t]\n};\n";
 	writeFileSync(join(project, 'vite.config.ts'), viteConfig);
 	const oldPlugin = legacyRetirementFixture('eslint-plugin-svforge.mjs');
 	const oldVitePlugin = legacyRetirementFixture('svforge-design-system-vite-plugin.mjs');
@@ -127,6 +127,7 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 				expect(vite).not.toContain('svforge-design-system-vite-plugin');
 				expect(eslint).not.toContain('eslint-plugin-svforge');
 				expect(readFileSync(join(root, 'package.json'), 'utf8')).toContain('check:design');
+				expect(vite).not.toContain('\n\t\t\n');
 				expect(readFileSync(join(root, 'svforge-check.mjs'), 'utf8')).not.toBe(oldChecker);
 				for (const retired of ['eslint-plugin-svforge.mjs', 'svforge-design-system-vite-plugin.mjs']) {
 					expect(existsSync(join(root, retired)), retired).toBe(false);

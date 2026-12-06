@@ -98,6 +98,21 @@ describe('focused generated design check', () => {
 		}
 	});
 
+	it('does not compare identical route-local compositions across relative-import contexts', () => {
+		const root = project();
+		try {
+			for (const route of ['one', 'two']) {
+				const folder = join(root, `src/routes/${route}`);
+				mkdirSync(folder, { recursive: true });
+				writeFileSync(join(folder, 'View.svelte'), `<p>${route}</p>`);
+				writeFileSync(join(folder, '+page.svelte'), '<script>import View from \'./View.svelte\';</script><View />');
+			}
+			expect(check(root).status).toBe(0);
+		} finally {
+			rmSync(root, { recursive: true, force: true });
+		}
+	});
+
 	it('does not equate different script or style behavior with identical markup', () => {
 		const root = project();
 		try {

@@ -95,8 +95,6 @@ export async function checkDesignSystem(projectRoot = process.cwd()) {
 				reference: path.relative(root, reference.filename),
 				source: reference.kind
 			});
-		} else {
-			references.set(source, { filename: absolute, kind: 'project' });
 		}
 	}
 	return diagnostics;

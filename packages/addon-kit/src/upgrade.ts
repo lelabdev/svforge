@@ -315,7 +315,7 @@ export interface UpgradeRecipe {
 	/** package.json script migrations; null removes the script. */
 	scripts?: Readonly<Record<string, string | null>>;
 	/** Conditional script migrations only apply when the current value matches a known scaffolded version. */
-	scriptMigrations?: readonly { name: string; from: readonly string[]; to: string | null }[];
+	scriptMigrations?: readonly { name: string; from: readonly string[]; to: string | null; guardPaths?: readonly string[] }[];
 	/** Exact known-generated fragment replacements; partial or repeated matches conflict conservatively. */
 	fileMigrations?: readonly { path: string; markers?: readonly string[]; replacements: readonly { from: string; to: string }[] }[];
 	/** JSON transformations: deep-set keys inside an existing JSON file. */
@@ -589,7 +589,7 @@ export function planUpgrade(recipe: UpgradeRecipe, projectRoot: string, options:
 		const dest = resolveDestination(manifestPath, recipe.rootPaths);
 		const operation = operations.find((candidate) => candidate.path === dest && candidate.action === 'modify');
 		if (!operation || operation.resolution !== 'apply') continue;
-		if (guards.some((guardPath) => operations.some((candidate) => candidate.path === guardPath && candidate.resolution === 'conflict'))) {
+		if (guards.some((guardPath) => operations.some((candidate) => candidate.path === guardPath && ['conflict', 'skipped'].includes(candidate.resolution)))) {
 			operation.resolution = 'skipped';
 			operation.reason = 'A customized dependent integration was preserved; keeping its compatible checker version.';
 			delete operation.diff;
@@ -743,6 +743,11 @@ export function planUpgrade(recipe: UpgradeRecipe, projectRoot: string, options:
 
 	// ── conditional script migration ──
 	for (const migration of recipe.scriptMigrations ?? []) {
+		if (migration.guardPaths?.some((guardPath) => operations.some((operation) => operation.path === guardPath && ['conflict', 'skipped'].includes(operation.resolution)))) {
+			const previous = (readPackageJson(projectRoot).json.scripts as Record<string, string | undefined> | undefined)?.[migration.name];
+			operations.push({ action: 'script', path: 'package.json', resolution: previous === migration.to ? 'apply' : 'skipped', reason: `Script "${migration.name}" was removed because a customized integration was preserved.`, script: { name: migration.name, command: previous === migration.to ? null : (previous ?? null), previous } });
+			continue;
+		}
 		const pkg = readPackageJson(projectRoot).json;
 		const previous = (pkg.scripts as Record<string, string | undefined> | undefined)?.[migration.name];
 		if (previous === migration.to) {
