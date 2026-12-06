@@ -20,13 +20,13 @@
 	],
 	"license": "MIT",
 	"peerDependencies": {
-		"sv": "^1.1.0"
+		"sv": "^1.7.0"
 	},
 	"devDependencies": {
 		"@svforge/addon-kit": "workspace:*",
-		"sv": "^1.1.0",
-		"tsdown": "^0.22.14",
-		"typescript": "^6.0.3"
+		"sv": "^1.7.0",
+		"tsdown": "0.23.8",
+		"typescript": "6.0.3"
 	},
 	"scripts": {
 		"prebuild": "bun scripts/prebuild.ts",

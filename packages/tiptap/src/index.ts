@@ -26,10 +26,10 @@ export default defineAddon({
 			return;
 		}
 
-		sv.dependency('@tiptap/core', '^3.30.1');
-		sv.dependency('@tiptap/starter-kit', '^3.30.1');
-		sv.dependency('@tiptap/extension-underline', '^3.30.1');
-		sv.dependency('@tiptap/extension-link', '^3.30.1');
+		sv.dependency('@tiptap/core', '^3.35.1');
+		sv.dependency('@tiptap/starter-kit', '^3.35.1');
+		sv.dependency('@tiptap/extension-underline', '^3.35.1');
+		sv.dependency('@tiptap/extension-link', '^3.35.1');
 
 		const catalogs = planCatalogMerges(cwd, [
 			{

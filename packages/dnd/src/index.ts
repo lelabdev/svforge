@@ -18,7 +18,7 @@ export default defineAddon({
 	},
 
 	run: ({ sv, cancel, cwd }) => {
-		sv.dependency('@thisux/sveltednd', '^0.7.0');
+		sv.dependency('@thisux/sveltednd', '^0.8.0');
 
 		const context = planAddonContext(cwd, { moduleId: 'dnd', capability: 'drag & drop', pattern: 'src/lib/components/svforge/dnd/SortableList.svelte' });
 		if (!context.ok) {

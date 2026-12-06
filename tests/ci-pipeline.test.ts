@@ -123,7 +123,7 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 		expect(publishJob).toContain('contents: write');
 		expect(publishJob).toContain('pull-requests: write');
 		expect(publishJob).toContain('id-token: write');
-		expect(publishJob).toContain('node-version: 24');
+		expect(publishJob).toContain('node-version: 26.14.0');
 		// The post-publish dashboard exercises real PostgreSQL schema operations.
 		expect(publishJob).toContain('image: postgres:17');
 		expect(publishJob).toContain('POSTGRES_DB: sf_dashboard_test');

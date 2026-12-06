@@ -163,30 +163,30 @@ export default defineAddon({
 		// ── Shared dependencies ──
 		// Pinned major ranges (#197): `latest` would silently resolve the next
 		// major (v4→v5 broke the theme, #194). Bumps are explicit PRs, tested in CI.
-		sv.dependency('@fontsource-variable/fira-code', '^5.3.0');
-		sv.dependency('@fontsource-variable/inter', '^5.3.0');
-		sv.dependency('@fontsource-variable/space-grotesk', '^5.3.0');
+		sv.dependency('@fontsource-variable/fira-code', '^5.3.1');
+		sv.dependency('@fontsource-variable/inter', '^5.3.1');
+		sv.dependency('@fontsource-variable/space-grotesk', '^5.3.1');
 		sv.dependency('clsx', '^2.1.1');
-		sv.dependency('phosphor-svelte', '^3.1.0');
-		sv.dependency('tailwind-merge', '^3.6.0');
+		sv.dependency('phosphor-svelte', '^3.1.1');
+		sv.dependency('tailwind-merge', '^3.7.3');
 
-		sv.devDependency('@eslint/compat', '^2.0.4');
+		sv.devDependency('@eslint/compat', '^2.1.1');
 		sv.devDependency('@eslint/js', '^10.0.1');
-		sv.devDependency('@skeletonlabs/skeleton', '^5.0.0');
-		sv.devDependency('@skeletonlabs/skeleton-svelte', '^5.0.0');
-		sv.devDependency('eslint', '^10.0.0');
-		sv.devDependency('eslint-config-prettier', '^10.0.0');
-		sv.devDependency('eslint-plugin-svelte', '^3.0.0');
+		sv.devDependency('@skeletonlabs/skeleton', '^5.0.7');
+		sv.devDependency('@skeletonlabs/skeleton-svelte', '^5.0.7');
+		sv.devDependency('eslint', '^10.16.0');
+		sv.devDependency('eslint-config-prettier', '^10.1.9');
+		sv.devDependency('eslint-plugin-svelte', '^3.24.1');
 		sv.devDependency('eslint-plugin-tailwindcss', '^4.4.0');
-		sv.devDependency('globals', '^17.0.0');
-		sv.devDependency('prettier', '^3.0.0');
-		sv.devDependency('prettier-plugin-svelte', '^3.0.0');
-		sv.devDependency('prettier-plugin-tailwindcss', '^0.7.0');
-		sv.devDependency('typescript-eslint', '^8.0.0');
-		sv.devDependency('@tailwindcss/forms', '^0.5.0');
-		sv.devDependency('@tailwindcss/typography', '^0.5.0');
-		sv.devDependency('@tailwindcss/vite', '^4.0.0');
-		sv.devDependency('tailwindcss', '^4.0.0');
+		sv.devDependency('globals', '^17.15.0');
+		sv.devDependency('prettier', '^3.10.2');
+		sv.devDependency('prettier-plugin-svelte', '^4.2.0');
+		sv.devDependency('prettier-plugin-tailwindcss', '^0.8.1');
+		sv.devDependency('typescript-eslint', '^8.74.0');
+		sv.devDependency('@tailwindcss/forms', '^0.5.11');
+		sv.devDependency('@tailwindcss/typography', '^0.5.20');
+		sv.devDependency('@tailwindcss/vite', '^4.3.5');
+		sv.devDependency('tailwindcss', '^4.3.5');
 
 		// ── Vite config: ensure @tailwindcss/vite plugin ──
 		sv.file('vite.config.ts', (content) => {

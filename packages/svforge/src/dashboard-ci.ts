@@ -23,7 +23,7 @@ function resolveDashboardCiCommands(packageManager: string): DashboardCiCommands
 	const { name, version } = parsePackageManager(packageManager);
 	if (name === 'bun') {
 		return {
-			setup: `      - name: Setup Bun\n        uses: oven-sh/setup-bun@v2\n        with:\n          bun-version: ${version ?? '1.3.14'}`,
+			setup: `      - name: Setup Bun\n        uses: oven-sh/setup-bun@v2\n        with:\n          bun-version: ${version ?? '1.4.5'}`,
 			install: 'bun install --frozen-lockfile',
 			drizzle: 'bunx drizzle-kit push --force',
 			run: 'bun run'

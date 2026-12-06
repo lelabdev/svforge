@@ -55,12 +55,14 @@ describe('named patch markers (#331)', () => {
 
 	it('blog legacy patterns are structural fragments, not bare keywords (#331 review)', () => {
 		// a TODO mentioning mdsvex / mdx-post must NOT count as "already patched"…
-		expect(hasPatchApplied('// TODO: evaluate mdsvex for markdown', 'vite-mdsvex', ['mdsvex({ extensions'])).toBe(false);
+		expect(
+			hasPatchApplied('// TODO: evaluate mdsvex for markdown', 'vite-mdsvex', ["mdsvex({ extensions: ['.md'] })"])
+		).toBe(false);
 		expect(hasPatchApplied('// TODO: evaluate mdsvex for markdown', 'svelte-config-mdsvex', ['mdsvex({ extensions'])).toBe(false);
 		expect(hasPatchApplied('// TODO: migrate the mdx-post transport', 'posts-hooks', ["'mdx-post': {"])).toBe(false);
 		// …while a pre-marker install still matches the exact injected fragment.
-		const injectedVite = "sveltekit({ extensions: ['.svelte', '.md'], preprocess: mdsvex({ extensions: ['.md'] }) })";
-		expect(hasPatchApplied(injectedVite, 'vite-mdsvex', ['mdsvex({ extensions'])).toBe(true);
+		const injectedVite = "plugins: [mdsvex({ extensions: ['.md'] }), sveltekit()]";
+		expect(hasPatchApplied(injectedVite, 'vite-mdsvex', ["mdsvex({ extensions: ['.md'] })"])).toBe(true);
 		const injectedConfig = "preprocess: [mdsvex({ extensions: ['.md'] })]";
 		expect(hasPatchApplied(injectedConfig, 'svelte-config-mdsvex', ['mdsvex({ extensions'])).toBe(true);
 		const injectedHook = "const transport: Transport = { 'mdx-post': { encode: (v) => [v.slug] } };";

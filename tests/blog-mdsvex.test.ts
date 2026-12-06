@@ -11,11 +11,9 @@ const ADDON_INDEX = join(ROOT, 'packages/blog/src/index.ts');
  * Regression tests for #173 + #185 — the blog addon must generate a working
  * MDsveX blog on modern `sv create` projects.
  *
- * #185: modern sv create (Kit 2.63 / vite-plugin-svelte 7) no longer generates
- * svelte.config.js — mdsvex must be wired in vite.config.ts via sveltekit({...}).
- * Also: sv >= 0.15 crashes on addons without an options object, so the blog
- * must define one (verified behaviorally in the CI scaffold, this file is the
- * source-level guard).
+ * #185: the latest official mdsvex addon installs MDsveX 1 as a Vite plugin;
+ * Kit 2 projects retain the MDsveX 0.x preprocessor path. Also: sv >= 0.15
+ * crashes on addons without an options object, so the blog must define one.
  */
 describe('blog MDsveX scaffold (#173/#185)', () => {
 	describe('posts.ts', () => {
@@ -119,8 +117,18 @@ describe('blog MDsveX scaffold (#173/#185)', () => {
 			expect(source).toMatch(/mdsvex/);
 		});
 
-		it('adds .md to the extensions list', () => {
-			expect(source).toMatch(/extensions: \['\.svelte', '\.md'\]/);
+		it('uses MDsveX 1 as a Vite plugin before SvelteKit', async () => {
+			const { patchViteConfigMdsvex } = await import('../packages/blog/src/index');
+			const config = [
+				"import { sveltekit } from '@sveltejs/kit/vite';",
+				"import { defineConfig } from 'vite';",
+				'export default defineConfig({ plugins: [sveltekit()] });'
+			].join('\n');
+			const patched = patchViteConfigMdsvex(config);
+			expect(patched).toContain("import { mdsvex } from 'mdsvex';");
+			expect(patched).toMatch(/plugins: \[mdsvex\(\{ extensions: \['\.md'\] \}\),\s*sveltekit\(\)\]/);
+			expect(patched).not.toContain('preprocess:');
+			expect(patchViteConfigMdsvex(patched)).toBe(patched);
 		});
 
 		it('still patches legacy svelte.config.js projects', () => {

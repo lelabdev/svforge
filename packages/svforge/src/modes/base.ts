@@ -258,17 +258,17 @@ export function deliverBaseScaffold(sv: SvApi, options: BaseDeliveryOptions): Ba
 	const deliveredRootFiles = Object.fromEntries(Object.entries(rootFiles).filter(([path]) => !exclude?.has(path)));
 	// Baseline Vitest (#235): deliver the runnable test baseline. The
 	// devDependency + script mirror the template package.json (vitest ^5.0.0).
-	sv.devDependency('vitest', '^5.0.0');
+	sv.devDependency('vitest', '^5.1.2');
 
 	// Node types (#271): the Paraglide server runtime (generated
 	// src/lib/paraglide/server.js) imports async_hooks — svelte-check fails
 	// without @types/node in the generated project (the template package.json
 	// reference is not enough, the dependency must be declared at scaffold).
-	sv.devDependency('@types/node', '^22');
+	sv.devDependency('@types/node', '^26.6.11');
 
 	// Paraglide i18n (#239): compiler-first FR/EN messages, official Svelte
 	// integration. The vite plugin generates src/lib/paraglide at build time.
-	sv.dependency('@inlang/paraglide-js', '^2.24.0');
+	sv.dependency('@inlang/paraglide-js', '^3.5.0');
 
 	// Add runnable test, type-check and lint/format scripts to the generated
 	// project. The eslint + prettier devDependencies are injected by index.ts
@@ -306,7 +306,7 @@ export function deliverBaseScaffold(sv: SvApi, options: BaseDeliveryOptions): Ba
 // Keep the existing optional Git-hook integration, but invoke the focused
 	// design checker without making cosmetic warnings an enforcement policy.
 	if (hooks === 'lefthook') {
-		sv.devDependency('lefthook', '^2.0.13');
+		sv.devDependency('lefthook', '^2.3.1');
 		sv.file('.lefthook.yml', () => `pre-commit:\n  commands:\n    svforge-design:\n      glob: '*.{svelte,html}'\n      run: node svforge-check.mjs\n`);
 		sv.file('package.json', (content: string) => {
 			const pkg = JSON.parse(content);

@@ -394,7 +394,7 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		expect(depOps.map((op) => op.dependency?.name)).toContain('mdsvex');
 		expect(depOps.every((op) => op.resolution === 'apply')).toBe(true);
 		const pkg = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
-		expect(pkg.dependencies.mdsvex).toBe('^0.12.8');
+		expect(pkg.dependencies.mdsvex).toBe('^1.2.0');
 	});
 
 	it('module release notes reuse the structured changelog (@svforge/blog, #348)', async () => {

@@ -1,22 +1,22 @@
 {
   "schema": 1,
-  "svCliVersion": "1.1.1",
+  "svCliVersion": "1.7.1",
   "sources": [
     {
       "file": "llms-skeleton.txt",
       "url": "https://skeleton.dev/llms-full.txt",
       "dependency": "@skeletonlabs/skeleton",
-      "versionRange": "^5.0.1",
+      "versionRange": "^5.0.7",
       "major": 5,
-      "sha256": "4a10e207fd3823f63f27bd644e1f1817bedcc7c2aece64ad4a4348ca49f92ff1"
+      "sha256": "015e6ce6375f71500ccd37084e9c005a67e1d82ff609783a00607e12f69e52a3"
     },
     {
       "file": "llms-svelte.txt",
       "url": "https://svelte.dev/llms-full.txt",
       "dependency": "svelte",
-      "versionRange": "^5.57.1",
+      "versionRange": "^5.60.2",
       "major": 5,
-      "sha256": "74cc18a1a272feab26f985a81541e90a65162a2fee3628b0beb1129eb76a00e5"
+      "sha256": "4624c766fe8099fbf22d22f85e37c60767620f8b47071163d05ac1569423ef9d"
     }
   ]
 }

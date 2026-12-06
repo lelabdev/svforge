@@ -17,12 +17,12 @@ const PACKAGES = readdirSync(join(ROOT, 'packages'), { withFileTypes: true })
  * back to the warning-emitting configuration.
  */
 describe('build config (#272)', () => {
-	it('every package pins tsdown ^0.22 (define injection fixed upstream)', () => {
+	it('every package pins the current tsdown 0.23 release', () => {
 		for (const pkg of PACKAGES) {
 			const p = JSON.parse(
 				readFileSync(join(ROOT, 'packages', pkg, 'package.json'), 'utf-8')
 			);
-			expect(p.devDependencies?.['tsdown'], pkg).toMatch(/^\^0\.22\./);
+			expect(p.devDependencies?.['tsdown'], pkg).toBe('0.23.8');
 		}
 	});
 

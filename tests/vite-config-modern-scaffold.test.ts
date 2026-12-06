@@ -20,15 +20,15 @@ import { PARAGLIDE_ADD_SPEC } from '../packages/svforge/src/i18n';
  * without resolving dependencies, and the generated config is validated by PARSING it.
  */
 const ROOT = process.cwd();
-const SV_VERSION = '1.1.1';
+const SV_VERSION = '1.7.1';
 const SVFORGE = `file:${join(ROOT, 'packages', 'svforge')}`;
 const DND = `file:${join(ROOT, 'packages', 'dnd')}`;
 
 /**
  * Run the PINNED Svelte CLI.
  *
- * The workspace already pins `sv@1.1.1` as a devDependency, so use that exact
- * binary when present: `npm exec --yes --package sv@1.1.1` re-downloads the CLI
+ * The workspace already pins `sv@1.7.1` as a devDependency, so use that exact
+ * binary when present: `npm exec --yes --package sv@1.7.1` re-downloads the CLI
  * on every call, and a slow registry stalled this suite past its 120s budget on
  * CI (three consecutive runs) while the identical code passed a minute earlier.
  * The fallback keeps the test usable outside an installed workspace.

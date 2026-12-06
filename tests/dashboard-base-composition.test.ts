@@ -268,7 +268,7 @@ describe('Dashboard is the Base scaffold plus additive capabilities (#674)', () 
 			const on = renderMode(mode, 'lefthook');
 			expect(on.hasLefthookConfig, `${mode}: .lefthook.yml`).toBe(true);
 			expect(on.prepare, `${mode}: prepare script`).toContain('lefthook install');
-			expect(on.devDeps.lefthook, `${mode}: lefthook dependency`).toBe('^2.0.13');
+			expect(on.devDeps.lefthook, `${mode}: lefthook dependency`).toBe('^2.3.1');
 
 			const off = renderMode(mode, 'none');
 			expect(off.hasLefthookConfig, `${mode}: no .lefthook.yml by default`).toBe(false);

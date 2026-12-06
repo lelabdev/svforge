@@ -252,12 +252,12 @@ function makeExtractionFixture(): string {
 		name: 'recipe-extraction-fixture',
 		private: true,
 		dependencies: {
-			'@skeletonlabs/skeleton': '^5.0.0',
-			'@inlang/paraglide-js': '^2.24.0',
-			'better-auth': '~1.7.3',
-			'drizzle-orm': '^0.45.2',
-			'postgres': '^3.4.5',
-			'@aws-sdk/client-s3': '^3.1111.0'
+			'@skeletonlabs/skeleton': '^5.0.7',
+			'@inlang/paraglide-js': '^3.5.0',
+			'better-auth': '~1.7.29',
+			'drizzle-orm': '^0.45.4',
+			'postgres': '^4.2.0',
+			'@aws-sdk/client-s3': '^3.1185.0'
 		},
 		devDependencies: {}
 	}));

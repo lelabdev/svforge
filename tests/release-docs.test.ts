@@ -6,7 +6,7 @@ import { MAX_RELEASE_DOC_AGE_DAYS, SOURCES, verifyReleaseDocs, verifySnapshot } 
 
 const root = process.cwd();
 const read = (path: string) => readFileSync(join(root, path), 'utf8');
-const now = Date.parse('2026-10-22T12:00:00Z');
+const now = Date.parse('2026-12-07T12:00:00Z');
 const spec = SOURCES[0];
 const example = (date = '2026-10-01') => '---\nsource: https://skeleton.dev/llms-full.txt\nfetched: ' +
 	date + '\n---\n\n' + 'preset-tonal --typo-base--font-family '.repeat(400);
@@ -35,7 +35,7 @@ describe('reviewed documentation release gate (#634)', () => {
 	it('rejects stale and future-dated documentation', () => {
 		const outdated = example('2026-07-01');
 		expect(() => check(outdated, lock(outdated))).toThrow(/outside the 90-day release window/);
-		const future = example('2026-11-20');
+		const future = example('2027-01-20');
 		expect(() => check(future, lock(future))).toThrow(/outside the 90-day release window/);
 		expect(MAX_RELEASE_DOC_AGE_DAYS).toBe(90);
 	});

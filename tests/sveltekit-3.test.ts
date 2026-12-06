@@ -5,7 +5,7 @@ import { join } from 'node:path';
 /**
  * #608 — SvelteKit 3 is the scaffold target.
  *
- * `sv create` (pinned `sv@1.1.1`) emits Kit 3 with the framework configuration
+ * `sv create` (pinned `sv@1.7.1`) emits Kit 3 with the framework configuration
  * in `vite.config.ts`; the SVForge reference manifests/fixtures must not drift
  * back to a Kit 2 shape or a `svelte.config.js`-based layout.
  */

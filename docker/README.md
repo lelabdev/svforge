@@ -97,12 +97,12 @@ RUN bun install --frozen-lockfile --ignore-scripts
 COPY . .
 RUN bun run build
 
-FROM oven/bun:1.3.14 AS prod-deps
+FROM oven/bun:1.4.5 AS prod-deps
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production --ignore-scripts
 
-FROM oven/bun:1.3.14 AS runtime
+FROM oven/bun:1.4.5 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=prod-deps /app/package.json /app/bun.lock ./
@@ -146,14 +146,14 @@ The **source of truth** is
 not edit or maintain another package list.
 
 When the Dashboard template dependencies change, regenerate this lockfile
-using **Bun 1.3.14**, in a disposable directory:
+using **Bun 1.4.5**, in a disposable directory:
 
 ```sh
 tmp="$(mktemp -d)"
 cp packages/svforge/templates/dashboard/package.json "$tmp/package.json"
 docker run --rm --user "$(id -u):$(id -g)" \
   -e BUN_INSTALL_CACHE_DIR=/tmp/bun-cache \
-  -v "$tmp:/work" -w /work oven/bun:1.3.14 \
+  -v "$tmp:/work" -w /work oven/bun:1.4.5 \
   bun install --lockfile-only --ignore-scripts
 cp "$tmp/bun.lock" docker/builder.bun.lock
 rm -rf "$tmp"

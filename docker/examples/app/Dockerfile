@@ -46,14 +46,14 @@ RUN bun run build
 
 # Production dependencies, installed from the application manifest/lockfile in
 # a clean stage so dev-only packages never leak into the runtime image.
-FROM oven/bun:1.3.14 AS prod-deps
+FROM oven/bun:1.4.5 AS prod-deps
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production --ignore-scripts
 
 # Minimal runtime: it does NOT inherit the builder image and receives only the
 # compiled server output plus production dependencies.
-FROM oven/bun:1.3.14 AS runtime
+FROM oven/bun:1.4.5 AS runtime
 WORKDIR /app
 ENV NODE_ENV=production
 COPY --from=prod-deps /app/package.json /app/bun.lock ./
