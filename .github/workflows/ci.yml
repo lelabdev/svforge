@@ -164,21 +164,22 @@ jobs:
           bun x vitest run --no-file-parallelism
 
       # Scaffold changes get a real consumer install and the generated app's
-      # own lint/Prettier check on PRs. Compilation, runtime smoke, and the full
-      # scaffold matrix remain on main/release validation.
-      - name: Fast generated Base lint
+      # own lint/Prettier check on PRs. Reuse affected-scope so package, global,
+      # dependency, and lockfile changes activate the same path. Compilation,
+      # runtime smoke, and the full scaffold matrix stay on main/release.
+      - name: Fast generated scaffold lint
         if: github.event_name == 'pull_request'
-        env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          changed="$(git diff --name-only "$BASE_SHA"...HEAD)"
-          if printf '%s\n' "$changed" | grep -Eq '^(packages/svforge/src/(index\.ts|modes/base\.ts)|packages/svforge/templates/|scripts/test-scaffold\.sh$)'; then
+          run_scaffold="$(SCOPE_FILE="$RUNNER_TEMP/affected-scope.json" node --input-type=module -e '
+            import { readFileSync } from "node:fs";
+            const scope = JSON.parse(readFileSync(process.env.SCOPE_FILE, "utf8"));
+            console.log(scope.global || scope.packages.some((packageInfo) => packageInfo.dir === "svforge") ? "true" : "false");
+          ')"
+          if [ "$run_scaffold" = "true" ]; then
             SF_LINT_ONLY=true bash scripts/test-scaffold.sh base
-          else
-            echo "No Base scaffold inputs changed; generated consumer lint is not applicable."
-          fi
-          if printf '%s\n' "$changed" | grep -Eq '^(packages/svforge/src/modes/dashboard\.ts|packages/svforge/templates/dashboard/|scripts/test-scaffold\.sh$)'; then
             SF_LINT_ONLY=true bash scripts/test-scaffold.sh dashboard
+          else
+            echo "Affected-scope reports no SVForge scaffold inputs; generated consumer lint is not applicable."
           fi
 
   # Optional reusable Docker builder (#606). Its only inputs are the pinned
