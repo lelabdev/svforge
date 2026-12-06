@@ -397,7 +397,10 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		expect(pkg.dependencies.mdsvex).toBe('^1.2.0');
 	});
 
-	it('preserves MDsveX 0.x during module upgrade without interpreting custom config', async () => {
+	it.each(['^0.12.8', '>=0.12.8 <1.0.0', '^1.7.0'])('keeps an existing mdsvex declaration unchanged during blog upgrade (%s)', async (range) => {
+		const packageJson = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
+		packageJson.dependencies.mdsvex = range;
+		writeFileSync(join(project, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n');
 		const viteConfig = [
 			"import { mdsvex } from 'mdsvex';",
 			"import { sveltekit } from '@sveltejs/kit/vite';",
@@ -409,15 +412,9 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		kit3Package.devDependencies['@sveltejs/kit'] = '^3.5.0';
 		writeFileSync(join(project, 'package.json'), JSON.stringify(kit3Package, null, 2) + '\n');
 
-		const first = await upgrade('blog', project);
-		const operation = first.operations.find((op) => op.action === 'dependency' && op.dependency?.name === 'mdsvex');
-		expect(operation?.resolution).toBe('unchanged');
-		expect(operation?.reason).toMatch(/Preserved mdsvex \^0\.12\.8.*already uses MDsveX 0\.x.*explicitly/);
-		expect(JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8')).dependencies.mdsvex).toBe('^0.12.8');
-		expect(readFileSync(join(project, 'vite.config.ts'), 'utf-8')).toBe(viteConfig);
-
-		const second = await upgrade('blog', project);
-		expect(second.operations.find((op) => op.action === 'dependency' && op.dependency?.name === 'mdsvex')?.resolution).toBe('unchanged');
+		const result = await upgrade('blog', project);
+		expect(result.operations.some((op) => op.action === 'dependency' && op.dependency?.name === 'mdsvex')).toBe(false);
+		expect(JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8')).dependencies.mdsvex).toBe(range);
 		expect(readFileSync(join(project, 'vite.config.ts'), 'utf-8')).toBe(viteConfig);
 	});
 
@@ -434,8 +431,7 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 
 		const result = await upgrade('blog', project);
 		const operation = result.operations.find((op) => op.action === 'dependency' && op.dependency?.name === 'mdsvex');
-		expect(operation?.resolution).toBe('unchanged');
-		expect(operation?.reason).toMatch(/Preserved mdsvex \^0\.12\.8/);
+		expect(operation).toBeUndefined();
 		expect(JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8')).dependencies.mdsvex).toBe('^0.12.8');
 		expect(readFileSync(join(project, 'vite.config.ts'), 'utf-8')).toBe(viteConfig);
 	});

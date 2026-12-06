@@ -178,18 +178,12 @@ const PLAYWRIGHT_MANIFEST_PATHS = Object.keys(dashboardFiles).filter(
 	(path) => path === '/playwright.config.ts' || path.startsWith('/e2e/')
 );
 
-/**
- * Preserve any installed MDsveX 0.x range during a blog upgrade. Existing
- * project configuration is user-owned and is never inspected or rewritten to
- * infer whether a major-version migration is safe.
- */
-function legacyMdsvexRangeToPreserve(projectRoot: string): string | undefined {
+/** Existing dependencies belong to the consumer; upgrades never reinterpret or replace them. */
+function hasMdsvexDeclaration(projectRoot: string): boolean {
 	const pkg = readPackageJson(projectRoot).json;
 	const dependencies = pkg.dependencies as Record<string, string> | undefined;
 	const devDependencies = pkg.devDependencies as Record<string, string> | undefined;
-	const currentRange = dependencies?.mdsvex ?? devDependencies?.mdsvex;
-	const currentMajor = Number(/^[~^]?([0-9]+)/.exec(currentRange ?? '')?.[1]);
-	return currentRange && currentMajor === 0 ? currentRange : undefined;
+	return Boolean(dependencies?.mdsvex ?? devDependencies?.mdsvex);
 }
 
 /**
@@ -236,22 +230,11 @@ export async function upgrade(
 
 	const tracking = loadTrackingFile(projectRoot);
 	const fromVersion = tracking[moduleName]?.version ?? null;
-	const legacyBlogMdsvexRange = moduleName === 'blog' ? legacyMdsvexRangeToPreserve(projectRoot) : undefined;
-	const effectiveRecipe = legacyBlogMdsvexRange
-		? {
-			...recipe,
-			dependencies: recipe.dependencies?.map((dependency) =>
-				dependency.name === 'mdsvex' ? { ...dependency, range: legacyBlogMdsvexRange } : dependency
-			)
-		}
+	const existingBlogMdsvex = moduleName === 'blog' && hasMdsvexDeclaration(projectRoot);
+	const effectiveRecipe = existingBlogMdsvex
+		? { ...recipe, dependencies: recipe.dependencies?.filter((dependency) => dependency.name !== 'mdsvex') }
 		: recipe;
 	const plan = planUpgrade(effectiveRecipe, projectRoot, { force: options.force, tracking, exclusions });
-	if (legacyBlogMdsvexRange) {
-		const preserved = plan.operations.find((operation) => operation.action === 'dependency' && operation.dependency?.name === 'mdsvex');
-		if (preserved) {
-			preserved.reason = `Preserved mdsvex ${legacyBlogMdsvexRange}: this project already uses MDsveX 0.x. Migrate the consumer-owned configuration explicitly before upgrading to MDsveX 1.`;
-		}
-	}
 	const changes = entriesBetween(RELEASE_NOTES, changelogPackageOf(moduleName), fromVersion, targetVersion);
 
 	if (options.dryRun) {

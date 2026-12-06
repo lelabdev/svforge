@@ -26,7 +26,7 @@ afterAll(() => cleanupFixture());
 
 function runAddon(
 	hooksTs?: string,
-	options: { kitRange?: string; mdsvexRange?: string; viteConfig?: string; svelteConfig?: string } = {}
+	options: { kitRange?: string; mdsvexDeclaration?: string; viteConfig?: string; svelteConfig?: string } = {}
 ): {
 	result: string | undefined;
 	reapply: () => string | undefined;
@@ -58,7 +58,14 @@ function runAddon(
 		cancel: () => {},
 		cwd: fixtureDir,
 		options: {},
-		dependencyVersion: (name: string) => name === '@sveltejs/kit' ? options.kitRange ?? '^3.5.0' : name === 'mdsvex' ? options.mdsvexRange : undefined
+		// sv@1.7.1 createWorkspace() exposes minVersion(range), not the raw
+		// package.json declaration. Keep the fixture faithful to that contract.
+		dependencyVersion: (name: string) => {
+			const declaration = name === '@sveltejs/kit' ? options.kitRange ?? '^3.5.0'
+				: name === 'mdsvex' ? options.mdsvexDeclaration
+				: undefined;
+			return declaration?.match(/\d+\.\d+\.\d+/)?.[0];
+		}
 	});
 	const result = files.get('src/hooks.ts');
 	const reapply = () => (hooksTransform ? hooksTransform(result) : undefined);
@@ -97,18 +104,48 @@ function hasBalancedDecl(src: string): boolean {
 }
 
 describe('blog transport composition (#306)', () => {
-	it('keeps an existing MDsveX 0.x install and custom array-preprocessor config unchanged', () => {
+	it('runs after sv’s official MDsveX add-on when both are selected', () => {
+		const runsAfter: string[] = [];
+		blogAddon.setup({ isKit: true, unsupported: () => {}, runsAfter: (id: string) => runsAfter.push(id) });
+		expect(runsAfter).toContain('mdsvex');
+	});
+
+	it.each(['^0.12.8', '>=0.12.8 <1.0.0'])('keeps existing MDsveX declaration %s and custom array-preprocessor config unchanged', (range) => {
 		const viteConfig = [
 			"import { mdsvex } from 'mdsvex';",
 			"import { sveltekit } from '@sveltejs/kit/vite';",
 			"export default { plugins: [sveltekit({ preprocess: [mdsvex({ extensions: ['.md'] })], compilerOptions: { runes: true } })] };"
 		].join('\n');
 		const { dependencies, viteConfig: preservedConfig } = runAddon(BASE_HOOKS, {
-			mdsvexRange: '^0.12.8',
+			mdsvexDeclaration: range,
 			viteConfig
 		});
-		expect(dependencies).toContainEqual(['mdsvex', '^0.12.8']);
+		expect(dependencies).toEqual([]);
 		expect(preservedConfig).toBe(viteConfig);
+	});
+
+	it('leaves an official MDsveX 1 plugin and dependency untouched', () => {
+		const viteConfig = [
+			"import { mdsvex } from 'mdsvex';",
+			"import { sveltekit } from '@sveltejs/kit/vite';",
+			"export default { plugins: [mdsvex({ extensions: ['.md'] }), sveltekit()] };"
+		].join('\n');
+		const { dependencies, viteConfig: preservedConfig } = runAddon(BASE_HOOKS, {
+			mdsvexDeclaration: '^1.7.0',
+			viteConfig
+		});
+		expect(dependencies).toEqual([]);
+		expect(preservedConfig).toBe(viteConfig);
+	});
+
+	it('installs MDsveX 1 and configures a new Kit 3 project only when absent', () => {
+		const viteConfig = [
+			"import { sveltekit } from '@sveltejs/kit/vite';",
+			"export default { plugins: [sveltekit()] };"
+		].join('\n');
+		const { dependencies, viteConfig: configured } = runAddon(BASE_HOOKS, { viteConfig });
+		expect(dependencies).toEqual([['mdsvex', '^1.2.0']]);
+		expect(configured).toContain("mdsvex({ extensions: ['.md'] })");
 	});
 
 	it('keeps an existing Kit 2 config untouched when MDsveX 0.x is already installed', () => {
@@ -116,11 +153,11 @@ describe('blog transport composition (#306)', () => {
 		const svelteConfig = "export default { preprocess: [mdsvex()] }; // consumer options";
 		const { dependencies, viteConfig: preservedVite, svelteConfig: preservedSvelte } = runAddon(BASE_HOOKS, {
 			kitRange: '^2.70.0',
-			mdsvexRange: '^0.12.8',
+			mdsvexDeclaration: '>=0.12.8 <1.0.0',
 			viteConfig,
 			svelteConfig
 		});
-		expect(dependencies).toContainEqual(['mdsvex', '^0.12.8']);
+		expect(dependencies).toEqual([]);
 		expect(preservedVite).toBe(viteConfig);
 		expect(preservedSvelte).toBe(svelteConfig);
 	});
