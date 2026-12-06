@@ -73,6 +73,24 @@ describe('vite/Vitest config patches keep imports and runes valid (#415, #584)',
 		expect(patchViteConfig(patched)).toBe(patched);
 	});
 
+	it('preserves space indentation when expanding the plugins array', () => {
+		const config = `import { defineConfig } from 'vite';
+export default defineConfig({
+  plugins: [
+    sveltekit({
+      compilerOptions: {}
+    })
+  ]
+});
+`;
+		const patched = patchViteConfig(config);
+		expect(patched).toContain('  plugins: [\n    paraglideVitePlugin({');
+		expect(patched).toContain('\n    sveltekit({');
+		expect(patched).toContain('\n  ]');
+		expect(patched).not.toMatch(/\n\t/);
+		expect(patchViteConfig(patched)).toBe(patched);
+	});
+
 	it('re-applying the patch is idempotent', () => {
 		const once = patchViteConfig(SV_0_17_VITE_CONFIG);
 		expect(patchViteConfig(once)).toBe(once);

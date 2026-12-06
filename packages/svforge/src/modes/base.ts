@@ -103,7 +103,16 @@ export function patchViteConfig(content: string): string {
 		updated = `import { paraglideVitePlugin } from '@inlang/paraglide-js';\n${updated}`;
 	}
 	if (!updated.includes('paraglideVitePlugin({')) {
-		updated = updated.replace(/plugins:\s*\[/, `plugins: [${PARAGLIDE_PLUGIN_CALL}, `);
+		updated = updated.replace(/plugins:\s*\[/, (match, offset: number) => {
+			const lineStart = updated.lastIndexOf('\n', offset - 1) + 1;
+			const prefix = updated.slice(lineStart, offset);
+			const propertyIndent = /^[ \t]*$/.test(prefix) ? prefix : '';
+			const existingItem = updated.slice(offset + match.length).match(/^\n([ \t]*)\S/);
+			const itemIndent = existingItem?.[1] ?? `${propertyIndent}\t`;
+			const nestedIndent = `${itemIndent}${itemIndent.includes('\t') ? '\t' : '  '}`;
+			const pluginCall = `paraglideVitePlugin({\n${nestedIndent}project: './project.inlang',\n${nestedIndent}outdir: './src/lib/paraglide',\n${nestedIndent}${PARAGLIDE_STRATEGY}\n${itemIndent}})`;
+			return `plugins: [\n${itemIndent}${pluginCall}, `;
+		});
 	}
 	// #588: Paraglide's default strategy is `['cookie', 'globalVariable',
 	// 'baseLocale']` — it never reads the URL, so `/fr/...` would silently render
@@ -137,14 +146,18 @@ export function patchViteConfig(content: string): string {
 				.map((item) => item.trim())
 				.filter(Boolean);
 			if (items.length > 0) {
-				// The statement keeps ITS original indentation — only the array
-				// body is re-rendered (items one level deeper, closing bracket
-				// one level shallower) — exactly prettier's canonical output.
+				// Preserve the generated config's indentation style when expanding
+				// the array; `sv create` may emit spaces rather than tabs.
+				const lineStart = updated.lastIndexOf('\n', pluginsStart - 1) + 1;
+				const rawPropertyIndent = updated.slice(lineStart, pluginsStart);
+				const propertyIndent = /^[ \t]*$/.test(rawPropertyIndent) ? rawPropertyIndent : '';
+				const firstItem = updated.slice(bracket + 1, close).match(/\n([ \t]*)\S/);
+				const itemIndent = firstItem?.[1] ?? `${propertyIndent}\t`;
 				const single = `plugins: [${items.join(', ')}]`;
 				const rendered =
 					single.length + 1 <= 100
 						? single
-						: `plugins: [\n${items.map((item) => `\t\t${item}`).join(',\n')}\n\t]`;
+						: `plugins: [\n${items.map((item) => `${itemIndent}${item}`).join(',\n')}\n${propertyIndent}]`;
 				updated = `${updated.slice(0, pluginsStart)}${rendered}${updated.slice(close + 1)}`;
 			}
 		}
