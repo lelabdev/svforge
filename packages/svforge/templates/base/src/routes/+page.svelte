@@ -18,7 +18,9 @@
 			{m.home_subtitle()}
 		</p>
 		<div class="flex justify-center gap-4">
-			<Button href={localizeHref('/showcase')} size="lg">{m.home_view_components()}</Button>
+			{#if import.meta.env.VITE_SVFORGE_EXCLUDE_SHOWCASE !== 'true'}
+				<Button href={localizeHref('/showcase')} size="lg">{m.home_view_components()}</Button>
+			{/if}
 			<Button variant="outlined" size="lg" href="https://github.com/lelabdev/svforge">{m.home_github()}</Button>
 		</div>
 	</section>

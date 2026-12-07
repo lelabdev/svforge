@@ -7,8 +7,8 @@
 	let { children } = $props();
 </script>
 
-<Navbar links={[{ href: '/showcase', label: m.nav_components() }]} />
+<Navbar links={import.meta.env.VITE_SVFORGE_EXCLUDE_SHOWCASE === 'true' ? [] : [{ href: '/showcase', label: m.nav_components() }]} />
 
 {@render children()}
 
-<Footer links={[{ href: '/showcase', label: m.nav_components() }]} />
+<Footer links={import.meta.env.VITE_SVFORGE_EXCLUDE_SHOWCASE === 'true' ? [] : [{ href: '/showcase', label: m.nav_components() }]} />

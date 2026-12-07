@@ -136,5 +136,6 @@ static/theme-init.js
 svforge-catalog.json
 svforge-check.mjs
 svforge-modules.json
+svforge-showcase-routes.ts
 svforge-ui-component-roots.mjs
 vitest.config.ts
