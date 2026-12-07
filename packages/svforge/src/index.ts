@@ -140,8 +140,23 @@ export default defineAddon({
 		})
 		.build(),
 
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, draftOptions, dependsOn, dependencyVersion }) => {
 		if (!isKit) unsupported('SvelteForge requires SvelteKit');
+
+		// Official foundations must run before SVForge's additive transforms.
+		// Existing integrations are recognized by their installed dependencies,
+		// so selecting them explicitly never causes a second installation.
+		if (!dependencyVersion('@inlang/paraglide-js')) {
+			dependsOn('paraglide', { languageTags: 'en,fr', demo: false });
+		}
+		if (draftOptions.template === 'dashboard') {
+			if (!dependencyVersion('drizzle-orm')) {
+				dependsOn('drizzle', { database: 'postgresql', postgresql: 'postgres.js', docker: false });
+			}
+			if (!dependencyVersion('better-auth')) {
+				dependsOn('better-auth', { demo: [] });
+			}
+		}
 	},
 
 	run: ({ sv, options, packageManager, cwd, cancel }) => {
@@ -151,8 +166,8 @@ export default defineAddon({
 			return;
 		}
 		const template = options.template as 'base' | 'dashboard';
-		// #547 phase C: fail closed BEFORE writing anything when the official
-		// integrations are absent (direct `sv add` without the official add-ons).
+		// Keep the fail-closed check as defense against failed or incompatible
+		// dependency orchestration; setup() requests the official addons first.
 		const missing = missingOfficialIntegrations(cwd, template);
 		if (missing.length > 0) {
 			cancel(officialIntegrationsRequiredMessage(template, packageManager));
