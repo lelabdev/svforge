@@ -1,21 +1,13 @@
 /**
  * Official-integration preflight (#547 phase C).
  *
- * SVForge no longer ships the generic Paraglide / Drizzle / Better Auth
- * foundation: it EXTENDS the output of the official `sv add` add-ons. A direct
- * `sv add svforge=template:<base|dashboard>` therefore only works after those
- * add-ons ran in the same project.
- *
- * The pinned `sv` (1.7.1) supports conditional add-on dependencies via
- * `dependsOn()` in setup (shipped in sv 1.6.0; sveltejs/cli#1419). SVForge has
- * not adopted that composition contract here yet; integration is tracked in
- * #645. SVForge still detects missing official output BEFORE writing anything
- * and cancels with the exact supported manual sequence. `svforge create`
- * remains the one-command path: it runs the official add-ons first.
+ * SVForge extends the official Paraglide / Drizzle / Better Auth foundations.
+ * The add-on declares them through sv's native conditional dependency graph;
+ * this module validates the resulting artifacts before writing SVForge files.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { PARAGLIDE_ADD_SPEC } from './i18n';
+import { PARAGLIDE_ADD_SPEC, SCAFFOLD_LOCALES } from './i18n';
 
 export type ScaffoldTemplate = 'base' | 'dashboard';
 
@@ -73,6 +65,52 @@ export function missingOfficialIntegrations(
 	return missing;
 }
 
+/** Reject a Dashboard foundation incompatible with its PostgreSQL domain schema. */
+export function officialIntegrationsCompatibilityIssues(
+	cwd: string,
+	template: ScaffoldTemplate,
+	inspection: Inspection = defaultInspection
+): string[] {
+	const issues: string[] = [];
+	const settingsPath = join(cwd, 'project.inlang/settings.json');
+	if (inspection.exists(settingsPath)) {
+		try {
+			const settings = JSON.parse(inspection.read(settingsPath)) as { locales?: unknown };
+			const locales = settings.locales;
+			if (!Array.isArray(locales) || !SCAFFOLD_LOCALES.every((locale) => locales.includes(locale))) {
+				issues.push('project.inlang/settings.json must include both en and fr locales');
+			}
+		} catch {
+			issues.push('project.inlang/settings.json is not valid JSON');
+		}
+	}
+	if (template !== 'dashboard') return issues;
+	const configPath = join(cwd, 'drizzle.config.ts');
+	const dbPath = join(cwd, 'src/lib/server/db/index.ts');
+	if (!inspection.exists(configPath) || !/dialect\s*:\s*['"]postgresql['"]/.test(inspection.read(configPath))) {
+		issues.push('drizzle.config.ts must configure the PostgreSQL dialect');
+	}
+	if (!inspection.exists(dbPath) || !/from\s+['"]drizzle-orm\/postgres-js['"]/.test(inspection.read(dbPath))) {
+		issues.push('src/lib/server/db/index.ts must use the postgres.js Drizzle client');
+	}
+	if (!inspection.exists(join(cwd, 'package.json'))) {
+		issues.push('package.json must declare the official PostgreSQL client');
+	} else {
+		try {
+			const pkg = JSON.parse(inspection.read(join(cwd, 'package.json'))) as {
+				dependencies?: Record<string, string>;
+				devDependencies?: Record<string, string>;
+			};
+			if (!(pkg.dependencies?.postgres || pkg.devDependencies?.postgres)) {
+				issues.push('package.json must declare the postgres client');
+			}
+		} catch {
+			issues.push('package.json is not valid JSON');
+		}
+	}
+	return issues;
+}
+
 /** `npx --yes` / `bunx` / `pnpm dlx` runner for the selected package manager. */
 function runner(packageManager: string): string {
 	switch (packageManager.split('@')[0]) {
@@ -86,12 +124,14 @@ function runner(packageManager: string): string {
 }
 
 /**
- * Actionable cancellation text: the exact official commands, the supported
- * one-command alternative, and an explicit "nothing was written" guarantee.
+ * Explain missing or incompatible official artifacts. Native `sv` dependencies
+ * may already have run, so do not claim they were rolled back.
  */
 export function officialIntegrationsRequiredMessage(
 	template: ScaffoldTemplate,
-	packageManager = 'npm'
+	packageManager = 'npm',
+	missing: string[] = [],
+	incompatible: string[] = []
 ): string {
 	const dlx = runner(packageManager);
 	const commands = [`${dlx} sv add "${PARAGLIDE_ADD_SPEC}"`];
@@ -99,15 +139,16 @@ export function officialIntegrationsRequiredMessage(
 		commands.push(`${dlx} sv add "${DRIZZLE_ADD_SPEC}"`, `${dlx} sv add "${BETTER_AUTH_ADD_SPEC}"`);
 	}
 	return [
-		`SVForge ${template} extends the OFFICIAL Svelte integrations and requires them to run first.`,
-		'A direct `sv add svforge=…` cannot install them automatically with the published `sv` CLI.',
+		`SVForge ${template} could not safely extend the official Svelte integrations.`,
+		...(missing.length ? ['', 'Missing artifacts:', ...missing.map((item) => `  - ${item}`)] : []),
+		...(incompatible.length ? ['', 'Incompatible foundation:', ...incompatible.map((item) => `  - ${item}`)] : []),
 		'',
-		'Run these commands in the project, then re-run the SVForge add:',
+		'No SVForge overlay files were written. Official addons already applied by sv are not rolled back.',
+		'Inspect or repair the official foundation, then run the SVForge add again.',
+		'',
+		'For manual recovery, apply the expected official integrations:',
 		...commands.map((command, index) => `  ${index + 1}. ${command}`),
 		'',
-		`Supported one-command alternative (runs the official add-ons first):`,
-		`  npx svforge create <dir> --template ${template} --pm ${packageManager.split('@')[0]}`,
-		'',
-		'Nothing was written to this project.'
+		`Alternative: npx svforge create <dir> --template ${template} --pm ${packageManager.split('@')[0]}`
 	].join('\n');
 }

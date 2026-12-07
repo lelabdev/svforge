@@ -37,7 +37,7 @@ This historical inventory is based on the **published [`sv@1.1.0`](https://www.n
 
 ### Reproducing the composition checks
 
-The non-installing audit recorded historical behavior in published `sv@1.1.0`. The pinned CLI is now `sv@1.7.1`; current real-project certification is in [`sveltekit-compatibility.md`](sveltekit-compatibility.md). `sv` now supports conditional add-on dependencies via `dependsOn()` (sveltejs/cli#1419, shipped in 1.6.0), but SVForge has not adopted that contract yet; see #645. A direct SVForge add therefore still fails closed **before writing anything** when the official Paraglide/Drizzle/Better Auth output is missing, and prints the exact supported manual sequence. `svforge create` remains the one-command path: it runs the official add-ons first, then SVForge.
+The non-installing audit recorded historical behavior in published `sv@1.1.0`. The pinned CLI is now `sv@1.7.1`; current real-project certification is in [`sveltekit-compatibility.md`](sveltekit-compatibility.md). SVForge uses the native conditional dependency API (`dependsOn()` / `runsAfter()`, shipped in `sv@1.6.0`, sveltejs/cli#1419) to install Paraglide for Base and Paraglide + PostgreSQL Drizzle + Better Auth for Dashboard. The artifact and Dashboard-database preflights reject incompatible outputs before SVForge writes its overlay; preflight failures do not roll back official addons that have already run. `svforge create` retains its existing one-install path.
 
 The Prettier and Playwright findings above are deliberately recorded as **known composition gaps**, not as supported combinations. The Paraglide gap is resolved by #547 phase B (official add-on first, SVForge catalogs/shell only).
 

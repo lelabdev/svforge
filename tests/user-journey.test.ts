@@ -350,25 +350,20 @@ describe('external user journey smoke test (#462, #465)', () => {
 		expect(journey).toContain('auth:schema did not generate the SVForge role column');
 	});
 
-	it('documents the supported official-first manual install in the detailed guide (#669)', () => {
-		// Manual sv add must install the official foundations in order.
-		// The GitHub/npm landing READMEs instead lead with svforge create.
+	it('documents direct automatic official-addon composition in the detailed guide (#645, #669)', () => {
+		// Direct sv add is now the supported path; svforge create remains the
+		// simplest one-command route for users who prefer project scaffolding.
 		const root = readFileSync(join(process.cwd(), 'README.md'), 'utf8');
 		const pkg = readFileSync(join(process.cwd(), 'packages', 'svforge', 'README.md'), 'utf8');
 		const guide = readFileSync(join(process.cwd(), 'packages', 'svforge', 'docs', 'usage-guide.md'), 'utf8');
 		expect(root).toContain('npx svforge create my-app --template base');
 		expect(pkg).toContain('npx svforge create my-app --template base');
 		expect(root).toContain('packages/svforge/docs/usage-guide.md');
-		const paraglide = guide.indexOf('paraglide=languageTags');
-		const drizzle = guide.indexOf('drizzle=database:postgresql');
-		const auth = guide.indexOf('better-auth=demo:');
-		const baseAdd = guide.indexOf('sv add svforge=template:base');
-		const dashboardAdd = guide.indexOf('sv add svforge=template:dashboard');
-		expect(paraglide).toBeGreaterThanOrEqual(0);
-		expect(baseAdd).toBeGreaterThan(paraglide);
-		expect(drizzle).toBeGreaterThan(paraglide);
-		expect(auth).toBeGreaterThan(drizzle);
-		expect(dashboardAdd).toBeGreaterThan(auth);
+		expect(guide).toContain('Direct `sv add` automatically resolves the official integrations');
+		expect(guide).toContain('npx sv add svforge=template:base+testing:vitest');
+		expect(guide).toContain('npx sv add svforge=template:dashboard+testing:vitest');
+		expect(guide).toContain('already-applied official changes are not rolled back');
+		expect(guide).toContain('npm run auth:schema');
 	});
 
 	it('keeps the heavy journey out of PR CI and exercises Lefthook in the release journey (#413)', () => {

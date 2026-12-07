@@ -235,7 +235,7 @@ Before an agent creates a project or adds modules, inspect the side-effect-free 
 
 Review the exact package versions, capabilities, runtime constraints, warnings, and commands with the user. Do not write or install until the user approves; then run the same command without \`--plan --json\` and finish with \`npx svforge verify\`.
 
-**Direct \`sv add\` is only supported after the official foundation.** SVForge no longer generates the Paraglide, Drizzle or Better Auth foundations; it extends the official \`sv add\` output. If you run \`sv add <svforge-addon>=template:<base|dashboard>\` on a fresh project, SVForge stops before writing anything and prints the required official commands — or use \`npx svforge create\`, which runs them first.
+**Direct \`sv add\` resolves official foundations automatically** on the supported \`sv@1.7.x\` CLI: Paraglide for Base; Paraglide, PostgreSQL Drizzle and Better Auth for Dashboard. SVForge runs afterward and extends their output. If pre-existing or explicitly selected official integrations are incomplete or incompatible, SVForge writes no overlay files and reports repair steps; sv does not roll back official addons that already ran. \`npx svforge create\` retains its existing single-install orchestration.
 
 ## Project commands
 
