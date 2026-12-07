@@ -82,18 +82,16 @@ describe('showcase route convention (#586)', () => {
 
 		expect(readme).toMatch(/Demos are optional/i);
 		expect(readme).toMatch(/Removing showcase pages from production/i);
-		// The procedure must remove the routes AND the links, then verify the build.
-		expect(readme).toMatch(/rm -rf src\/routes\/showcase/);
-		expect(readme).toMatch(/grep -rn "\/showcase" src --exclude-dir=paraglide/);
-		expect(readme).toMatch(/prerendered\/pages/);
-		// No runtime-only claim: a prerendered page is part of the build.
-		expect(readme).toMatch(/no runtime flag can hide a page that is already in the output/i);
+		expect(readme).toMatch(/SVFORGE_EXCLUDE_SHOWCASE=true npm run build/);
+		expect(readme).toMatch(/kit\.files\.routes/);
+		expect(readme).toMatch(/localized routes/i);
+		expect(readme).toMatch(/upgrading recipes/i);
 		// The scaffolded guidance points at that procedure instead of demanding demos.
 		expect(guidance).toMatch(/Showcase is optional/);
 		// The exclusion is verified on a real scaffold (base-ui-modules profile).
 		const harness = readFileSync(join(ROOT, 'scripts/test-scaffold.sh'), 'utf-8');
+		expect(harness).toMatch(/SVFORGE_EXCLUDE_SHOWCASE=true bun run build/);
 		expect(harness).toMatch(/showcase routes can be excluded from a production build/);
-		expect(harness).toMatch(/still prerendered after the documented exclusion/);
 	});
 
 	it('a plain Base project ships no module demo and imports no module code', () => {

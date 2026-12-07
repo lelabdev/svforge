@@ -76,27 +76,15 @@ Every scaffolded component follows the [Skeleton v5-first baseline](skeleton-bas
 
 #### Removing showcase pages from production
 
-The showcase is prerendered with the rest of the site, so it has to be excluded **before the production build** — no runtime flag can hide a page that is already in the output.
+To retain the showcase in development but omit it from a production build, set `SVFORGE_EXCLUDE_SHOWCASE=true` for the build:
 
-1. Delete the gallery and every installed demo route:
-   ```bash
-   rm -rf src/routes/showcase
-   ```
-2. Remove every link pointing at it. In the Base template that is the `links` array passed to `Navbar`/`Footer` in `src/routes/+layout.svelte` (drop the `href: '/showcase'` entries) and the showcase `<Button>` in `src/routes/+page.svelte` (remove its now-unused `localizeHref` import too). Confirm nothing is left:
-   ```bash
-   grep -rn "/showcase" src --exclude-dir=paraglide || echo "no showcase references left"
-   ```
-   (`src/lib/paraglide` is generated at build time, so it is excluded from the check; a module's now-unused `showcase_*` message keys may stay in `messages/*.json`.)
-3. Build and verify the output, while the installed components stay usable:
-   ```bash
-   bun run build
-   ls .svelte-kit/output/prerendered/pages | grep showcase   # must print nothing
-   grep -rq "/showcase" .svelte-kit/output/prerendered || echo "no showcase in the build"
-   test -f src/lib/components/svforge/dnd/SortableList.svelte  # module code is untouched
-   ```
-   (With `@sveltejs/adapter-static` the same files land in your `build/` output directory.)
+```bash
+SVFORGE_EXCLUDE_SHOWCASE=true npm run build
+```
 
-The `dnd` module (or any other installed module) keeps working: only the demo routes go away, never `src/lib/components/svforge/**`. SVForge tracks the files it delivered, so after running `svforge upgrade` re-check step 2/3 — an upgrade plan may list the showcase files again, and you should keep them deleted (or re-apply the removal) if production must stay clean.
+This uses SvelteKit's `kit.files.routes` setting to build from a temporary symlinked view of `src/routes` that omits `showcase/`; it does not delete or alter installed module demos. The showcase and all module demo routes (including localized variants) are therefore absent from the production route manifest, while the development server and normal builds retain them. The starter hides its showcase links and home-page button in the excluded build. Components remain in `src/lib/components/svforge/**` and can still be imported in application pages. Re-run the same command after adding modules or upgrading recipes; no reconfiguration is needed.
+
+A plain `npm run build` (or `bun run build`) continues to include the showcase. Exclusion is build-time only; development and builds without the variable preserve existing behavior. The same setting works with the static adapter and prevents the localized routes from being prerendered. Adding a showcase module or upgrading recipes requires no manual route deletion or link edits.
 
 Dashboard sign-up is closed by default; `SIGNUP_MODE` can be set to `invite-only` or `self-service`. The admin role is granted through `<pm> run admin:create`, not public sign-up. Integration tests use `TEST_DATABASE_URL` and refuse database names without a `test` segment; see the generated `.env.example` before running them.
 

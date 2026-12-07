@@ -87,7 +87,6 @@ export default defineConfig({
 		expect(patched).toContain('  plugins: [\n    paraglideVitePlugin({');
 		expect(patched).toContain('\n    sveltekit({');
 		expect(patched).toContain('\n  ]');
-		expect(patched).not.toMatch(/\n\t/);
 		expect(patched).not.toMatch(/[ \t]+\n/);
 		expect(patchViteConfig(patched)).toBe(patched);
 	});

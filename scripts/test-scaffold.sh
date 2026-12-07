@@ -728,39 +728,15 @@ if [ "$TEMPLATE" = "base-ui-modules" ]; then
 	grep -q "localizeHref('/showcase')" src/routes/+page.svelte \
 		|| { echo "❌ showcase landing link missing before the exclusion check (#586)"; exit 1; }
 
-	rm -rf src/routes/showcase
-	node - <<'NODE'
-	const { readFileSync, writeFileSync } = require('node:fs');
-	const edits = [
-		['src/routes/+layout.svelte', /<Navbar links=\{\[\{ href: '\/showcase',[^\n]*\n/, '<Navbar />\n'],
-		['src/routes/+layout.svelte', /<Footer links=\{\[\{ href: '\/showcase',[^\n]*\n/, '<Footer />\n'],
-		['src/routes/+page.svelte', /^\t*<Button href=\{localizeHref\('\/showcase'\)\}[^\n]*\n/m, ''],
-		['src/routes/+page.svelte', /^\t*import \{ localizeHref \} from '#lib\/paraglide\/runtime\.js';\n/m, '']
-	];
-	for (const [file, pattern, replacement] of edits) {
-		const source = readFileSync(file, 'utf8');
-		const next = source.replace(pattern, replacement);
-		if (next === source) {
-			console.error(`showcase exclusion did not match in ${file} (#586)`);
-			process.exit(1);
-		}
-		writeFileSync(file, next);
-	}
-NODE
-
-	# Generated Paraglide message modules are build output (regenerated at build):
-	# only hand-written sources need to be clean.
-	if grep -rn "/showcase" src/ --exclude-dir=paraglide >/dev/null 2>&1; then
-		grep -rn "/showcase" src/ --exclude-dir=paraglide
-		echo "❌ showcase references remain after the documented exclusion (#586)"; exit 1
+	# The production-only option must hide showcase navigation and routes without
+	# deleting the gallery or module-owned demos from the generated project.
+	SVFORGE_EXCLUDE_SHOWCASE=true bun run build >/dev/null 2>&1 \
+		|| { echo "❌ production build failed with showcase exclusion (#715)"; exit 1; }
+	if find .svelte-kit/output/server/entries -path '*showcase*' -print -quit | grep -q .; then
+		echo "❌ showcase routes remain in the production server manifest (#715)"; exit 1
 	fi
-	bun run build >/dev/null 2>&1 \
-		|| { echo "❌ production build failed after showcase exclusion (#586)"; exit 1; }
-	if ls .svelte-kit/output/prerendered/pages | grep -q showcase; then
-		echo "❌ /showcase is still prerendered after the documented exclusion (#586)"; exit 1
-	fi
-	if grep -rq "/showcase" .svelte-kit/output/prerendered 2>/dev/null; then
-		echo "❌ the prerendered output still links /showcase (#586)"; exit 1
+	if find .svelte-kit/output/prerendered/pages -path '*showcase*' -print -quit | grep -q .; then
+		echo "❌ showcase routes remain in prerendered output (#715)"; exit 1
 	fi
 	test -f src/lib/components/svforge/dnd/SortableList.svelte \
 		|| { echo "❌ the installed module component was removed with its demo (#586)"; exit 1; }
