@@ -1,4 +1,5 @@
 import type { SvApi } from 'sv';
+import { createRequire } from 'node:module';
 import { resolveDestination, initTrackingJson } from '@svforge/addon-kit';
 import { scaffoldedAgents } from '../scaffolded-agents';
 import { buildManifest, renderLlmstxt } from '../ai-context';
@@ -84,6 +85,46 @@ function matchBracket(input: string, open: number): number {
  */
 const PARAGLIDE_STRATEGY = "strategy: ['url', 'cookie', 'baseLocale']";
 
+// sv-utils ships with `sv`; use its ESTree transform rather than text injection.
+const requireFromSv = createRequire(import.meta.resolve('sv'));
+const { transforms: svTransforms } = requireFromSv('@sveltejs/sv-utils') as {
+	// sv-utils' generated API is dynamically resolved from the CLI package.
+	// eslint-disable-next-line @typescript-eslint/no-explicit-any
+	transforms: { script: (callback: (file: { ast: any; js: any }) => void | false, options?: { onError?: (error: unknown) => void }) => (content: string) => string | false };
+};
+
+function patchShowcaseRoutes(content: string): string {
+	const transform = svTransforms.script(({ ast, js }) => {
+		const kitImport = js.imports.find(ast, { name: 'sveltekit', from: '@sveltejs/kit/vite' });
+		const kitBinding = kitImport?.alias ?? 'sveltekit';
+		const config = js.vite.getConfig(ast);
+		const plugins = js.vite.configProperty(ast, config, { name: 'plugins', fallback: js.array.create() });
+		if (plugins.type !== 'ArrayExpression') return false;
+		// AST node shapes come from the dynamically loaded sv-utils ESTree API.
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const plugin = plugins.elements.find((entry: any) => entry?.type === 'CallExpression' && entry.callee?.type === 'Identifier' && entry.callee.name === kitBinding);
+		if (!plugin || plugin.arguments.length > 1) return false;
+		if (!plugin.arguments.length) plugin.arguments.push(js.object.create({}));
+		const options = plugin.arguments[0];
+		if (options.type !== 'ObjectExpression') return false;
+		let helper = js.imports.find(ast, { name: 'showcaseRouteFiles', from: './svforge-showcase-routes.js' });
+		if (!helper?.alias) {
+			js.imports.addNamed(ast, { imports: ['showcaseRouteFiles'], from: './svforge-showcase-routes.js' });
+			helper = js.imports.find(ast, { name: 'showcaseRouteFiles', from: './svforge-showcase-routes.js' });
+		}
+		if (!helper?.alias) return false;
+		const files = js.object.property(options, { name: 'files', fallback: js.object.create({}) });
+		const filesProperty = js.object.findProperty(options, { name: 'files' });
+		if (!filesProperty) return false;
+		if (filesProperty.value.type === 'CallExpression' && filesProperty.value.callee?.type === 'Identifier' && filesProperty.value.callee.name === helper.alias) return;
+		filesProperty.value = js.functions.createCall({ name: helper.alias, args: [files] });
+		filesProperty.shorthand = false;
+	}, { onError: (error) => console.warn('[svforge] Could not safely configure showcase routes:', error) });
+	const result = transform(content);
+	if (!result) throw new Error('SVForge could not update vite.config.ts safely: sveltekit(...) must be an inline plugin call with an object argument.');
+	return result;
+}
+
 /**
  * Wire Paraglide into the generated `vite.config.ts`, keeping the `plugins:` array
  * prettier-stable (#325). Bracket matching is BALANCED (#415) so a plugin
@@ -92,26 +133,7 @@ const PARAGLIDE_STRATEGY = "strategy: ['url', 'cookie', 'baseLocale']";
  */
 export function patchViteConfig(content: string): string {
 	let updated = content;
-	if (!updated.includes("from 'node:fs'")) {
-		updated = `import { mkdtempSync, readdirSync, rmSync, symlinkSync } from 'node:fs';\nimport { tmpdir } from 'node:os';\nimport path from 'node:path';\n${updated}`;
-	}
-	if (!updated.includes('SVFORGE_EXCLUDE_SHOWCASE')) {
-		const indent = content.includes('\n  plugins:') ? '  ' : '\t';
-		const nestedIndent = indent.repeat(2);
-		updated = updated.replace(
-			/(?=export default)/,
-			`const svforgeExcludeShowcase =\n${indent}process.env.NODE_ENV === 'production' && process.env.SVFORGE_EXCLUDE_SHOWCASE === 'true';\nprocess.env.VITE_SVFORGE_EXCLUDE_SHOWCASE = String(svforgeExcludeShowcase);\nconst svforgeProductionRoutes = svforgeExcludeShowcase\n${indent}? mkdtempSync(path.join(tmpdir(), 'svforge-routes-'))\n${indent}: undefined;\nif (svforgeProductionRoutes) {\n${indent}const routes = path.resolve('src/routes');\n${indent}process.on('exit', () => rmSync(svforgeProductionRoutes, { recursive: true, force: true }));\n${indent}for (const entry of readdirSync(routes, { withFileTypes: true })) {\n${nestedIndent}if (entry.name === 'showcase') continue;\n${nestedIndent}symlinkSync(\n${nestedIndent}${indent}path.join(routes, entry.name),\n${nestedIndent}${indent}path.join(svforgeProductionRoutes, entry.name),\n${nestedIndent}${indent}entry.isDirectory() ? 'dir' : 'file'\n${nestedIndent});\n${indent}}\n}\n\n`
-		);
-		updated = updated.replace(
-			/(\n([ \t]*))sveltekit\(\{[ \t]*/,
-			(_match, indentation: string, whitespace: string) =>
-				`${indentation}sveltekit({\n${whitespace}${indent}...(svforgeProductionRoutes ? { files: { routes: svforgeProductionRoutes } } : {}),`
-		);
-		updated = updated.replace(
-			/sveltekit\(\)/,
-			`sveltekit({ ...(svforgeProductionRoutes ? { files: { routes: svforgeProductionRoutes } } : {}) })`
-		);
-	}
+	if (!updated.includes('showcaseRouteFiles')) updated = patchShowcaseRoutes(updated);
 	if (!updated.includes("from '@inlang/paraglide-js'")) {
 		updated = `import { paraglideVitePlugin } from '@inlang/paraglide-js';\n${updated}`;
 	}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
@@ -70,17 +70,20 @@ describe('vite/Vitest config patches keep imports and runes valid (#415, #584)',
 		const config = "import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit()] };\n";
 		const patched = patchViteConfig(config);
 		expect(patched).not.toContain('alias:');
-		expect(patched).toContain('svforgeProductionRoutes ? { files: { routes: svforgeProductionRoutes } }');
-		expect(patched).toContain("process.env.NODE_ENV === 'production'");
+		expect(patched).toContain('files: showcaseRouteFiles({})');
+		expect(patched).toContain("from './svforge-showcase-routes.js'");
 		expect(patchViteConfig(patched)).toBe(patched);
 	});
 
 	it('preserves space indentation when expanding the plugins array', () => {
 		const config = `import { defineConfig } from 'vite';
+import { readFileSync } from 'node:fs';
+import { sveltekit } from '@sveltejs/kit/vite';
 export default defineConfig({
   plugins: [
     sveltekit({
-      compilerOptions: {}
+      compilerOptions: {},
+      files: { assets: 'static', routes: 'app/routes' }
     })
   ]
 });
@@ -88,9 +91,46 @@ export default defineConfig({
 		const patched = patchViteConfig(config);
 		expect(patched).toContain('  plugins: [\n    paraglideVitePlugin({');
 		expect(patched).toContain('\n    sveltekit({');
+		expect(patched).toContain("files: showcaseRouteFiles({ assets: 'static', routes: 'app/routes' })");
+		expect(patched).toContain("import { readFileSync } from 'node:fs';");
 		expect(patched).toContain('\n  ]');
 		expect(patched).not.toMatch(/[ \t]+\n/);
 		expect(patchViteConfig(patched)).toBe(patched);
+	});
+
+	it('merges route filtering with existing files settings only in opted-in production builds', async () => {
+		const directory = mkdtempSync(join(process.cwd(), 'tests', '.showcase-routes-'));
+		const routes = join(directory, 'app/routes');
+		mkdirSync(join(routes, 'showcase'), { recursive: true });
+		mkdirSync(join(routes, 'about'), { recursive: true });
+		writeFileSync(join(routes, 'about/+page.svelte'), '<h1>About</h1>');
+		const previous = { nodeEnv: process.env.NODE_ENV, flag: process.env.SVFORGE_EXCLUDE_SHOWCASE, viteFlag: process.env.VITE_SVFORGE_EXCLUDE_SHOWCASE };
+		try {
+			process.env.NODE_ENV = 'production';
+			process.env.SVFORGE_EXCLUDE_SHOWCASE = 'true';
+			const ts = await import('typescript');
+			const helperSource = readFileSync('packages/svforge/templates/base/root/svforge-showcase-routes.ts', 'utf8');
+			const helperPath = join(directory, 'helper.mjs');
+			writeFileSync(helperPath, ts.transpileModule(helperSource, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText);
+			const { showcaseRouteFiles } = await import(`${pathToFileURL(helperPath).href}?test=${Date.now()}`);
+			const files = showcaseRouteFiles({ src: join(directory, 'app'), routes, assets: 'public' });
+			expect(files.assets).toBe('public');
+			expect(readdirSync(files.routes!)).toEqual(['about']);
+			expect(process.env.VITE_SVFORGE_EXCLUDE_SHOWCASE).toBe('true');
+
+			process.env.NODE_ENV = 'development';
+			const developmentFiles = showcaseRouteFiles({ routes });
+			expect(developmentFiles.routes).toBe(routes);
+			expect(process.env.VITE_SVFORGE_EXCLUDE_SHOWCASE).toBe('false');
+		} finally {
+			if (previous.nodeEnv === undefined) delete process.env.NODE_ENV;
+			else process.env.NODE_ENV = previous.nodeEnv;
+			if (previous.flag === undefined) delete process.env.SVFORGE_EXCLUDE_SHOWCASE;
+			else process.env.SVFORGE_EXCLUDE_SHOWCASE = previous.flag;
+			if (previous.viteFlag === undefined) delete process.env.VITE_SVFORGE_EXCLUDE_SHOWCASE;
+			else process.env.VITE_SVFORGE_EXCLUDE_SHOWCASE = previous.viteFlag;
+			rmSync(directory, { recursive: true, force: true });
+		}
 	});
 
 	it('re-applying the patch is idempotent', () => {
