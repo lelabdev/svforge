@@ -94,6 +94,7 @@ const { transforms: svTransforms } = requireFromSv('@sveltejs/sv-utils') as {
 };
 
 function patchShowcaseRoutes(content: string): string {
+	let alreadyPatched = false;
 	const transform = svTransforms.script(({ ast, js }) => {
 		const kitImport = js.imports.find(ast, { name: 'sveltekit', from: '@sveltejs/kit/vite' });
 		const kitBinding = kitImport?.alias ?? 'sveltekit';
@@ -107,20 +108,33 @@ function patchShowcaseRoutes(content: string): string {
 		if (!plugin.arguments.length) plugin.arguments.push(js.object.create({}));
 		const options = plugin.arguments[0];
 		if (options.type !== 'ObjectExpression') return false;
-		let helper = js.imports.find(ast, { name: 'showcaseRouteFiles', from: './svforge-showcase-routes.js' });
+		let helper = js.imports.find(ast, { name: 'showcaseRouteRoot', from: './svforge-showcase-routes.js' });
 		if (!helper?.alias) {
-			js.imports.addNamed(ast, { imports: ['showcaseRouteFiles'], from: './svforge-showcase-routes.js' });
-			helper = js.imports.find(ast, { name: 'showcaseRouteFiles', from: './svforge-showcase-routes.js' });
+			js.imports.addNamed(ast, { imports: ['showcaseRouteRoot'], from: './svforge-showcase-routes.js' });
+			helper = js.imports.find(ast, { name: 'showcaseRouteRoot', from: './svforge-showcase-routes.js' });
 		}
 		if (!helper?.alias) return false;
 		const files = js.object.property(options, { name: 'files', fallback: js.object.create({}) });
 		const filesProperty = js.object.findProperty(options, { name: 'files' });
 		if (!filesProperty) return false;
-		if (filesProperty.value.type === 'CallExpression' && filesProperty.value.callee?.type === 'Identifier' && filesProperty.value.callee.name === helper.alias) return;
-		filesProperty.value = js.functions.createCall({ name: helper.alias, args: [files] });
+		if (filesProperty.value.type === 'ObjectExpression') {
+			const routeProperty = js.object.findProperty(filesProperty.value, { name: 'routes' });
+			if (routeProperty?.value.type === 'CallExpression' && routeProperty.value.callee?.type === 'Identifier' && routeProperty.value.callee.name === helper.alias) {
+				alreadyPatched = true;
+				return false;
+			}
+		}
+		const mergedFiles = js.object.create({});
+		mergedFiles.properties.push({ type: 'SpreadElement', argument: files });
+		js.object.property(mergedFiles, {
+			name: 'routes',
+			fallback: js.functions.createCall({ name: helper.alias, args: [files] })
+		});
+		filesProperty.value = mergedFiles;
 		filesProperty.shorthand = false;
 	}, { onError: (error) => console.warn('[svforge] Could not safely configure showcase routes:', error) });
 	const result = transform(content);
+	if (alreadyPatched) return content;
 	if (!result) throw new Error('SVForge could not update vite.config.ts safely: sveltekit(...) must be an inline plugin call with an object argument.');
 	return result;
 }
@@ -133,7 +147,7 @@ function patchShowcaseRoutes(content: string): string {
  */
 export function patchViteConfig(content: string): string {
 	let updated = content;
-	if (!updated.includes('showcaseRouteFiles')) updated = patchShowcaseRoutes(updated);
+	updated = patchShowcaseRoutes(updated);
 	if (!updated.includes("from '@inlang/paraglide-js'")) {
 		updated = `import { paraglideVitePlugin } from '@inlang/paraglide-js';\n${updated}`;
 	}

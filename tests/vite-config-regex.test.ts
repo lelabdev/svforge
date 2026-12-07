@@ -70,7 +70,7 @@ describe('vite/Vitest config patches keep imports and runes valid (#415, #584)',
 		const config = "import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit()] };\n";
 		const patched = patchViteConfig(config);
 		expect(patched).not.toContain('alias:');
-		expect(patched).toContain('files: showcaseRouteFiles({})');
+		expect(patched).toContain('files: { ...{}, routes: showcaseRouteRoot({}) }');
 		expect(patched).toContain("from './svforge-showcase-routes.js'");
 		expect(patchViteConfig(patched)).toBe(patched);
 	});
@@ -91,7 +91,7 @@ export default defineConfig({
 		const patched = patchViteConfig(config);
 		expect(patched).toContain('  plugins: [\n    paraglideVitePlugin({');
 		expect(patched).toContain('\n    sveltekit({');
-		expect(patched).toContain("files: showcaseRouteFiles({ assets: 'static', routes: 'app/routes' })");
+		expect(patched).toContain("routes: showcaseRouteRoot({ assets: 'static', routes: 'app/routes' })");
 		expect(patched).toContain("import { readFileSync } from 'node:fs';");
 		expect(patched).toContain('\n  ]');
 		expect(patched).not.toMatch(/[ \t]+\n/);
@@ -112,15 +112,14 @@ export default defineConfig({
 			const helperSource = readFileSync('packages/svforge/templates/base/root/svforge-showcase-routes.ts', 'utf8');
 			const helperPath = join(directory, 'helper.mjs');
 			writeFileSync(helperPath, ts.transpileModule(helperSource, { compilerOptions: { module: ts.ModuleKind.ESNext } }).outputText);
-			const { showcaseRouteFiles } = await import(`${pathToFileURL(helperPath).href}?test=${Date.now()}`);
-			const files = showcaseRouteFiles({ src: join(directory, 'app'), routes, assets: 'public' });
-			expect(files.assets).toBe('public');
-			expect(readdirSync(files.routes!)).toEqual(['about']);
+			const { showcaseRouteRoot } = await import(`${pathToFileURL(helperPath).href}?test=${Date.now()}`);
+			const routeView = showcaseRouteRoot({ src: join(directory, 'app'), routes, assets: 'public' });
+			expect(readdirSync(routeView)).toEqual(['about']);
 			expect(process.env.VITE_SVFORGE_EXCLUDE_SHOWCASE).toBe('true');
 
 			process.env.NODE_ENV = 'development';
-			const developmentFiles = showcaseRouteFiles({ routes });
-			expect(developmentFiles.routes).toBe(routes);
+			const developmentRoute = showcaseRouteRoot({ routes });
+			expect(developmentRoute).toBe(routes);
 			expect(process.env.VITE_SVFORGE_EXCLUDE_SHOWCASE).toBe('false');
 		} finally {
 			if (previous.nodeEnv === undefined) delete process.env.NODE_ENV;

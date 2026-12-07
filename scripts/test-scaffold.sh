@@ -768,12 +768,16 @@ SVFORGE_COMPONENT_PROOF
 		|| { echo "❌ a real application page importing the module component did not build (#715)"; exit 1; }
 	test -f .svelte-kit/output/prerendered/pages/index.html \
 		|| { echo "❌ production landing page was not prerendered (#715)"; exit 1; }
-	test -f .svelte-kit/output/prerendered/pages/fr/index.html \
+	LOCALIZED_LANDING=.svelte-kit/output/prerendered/pages/fr/index.html
+	if [ ! -f "$LOCALIZED_LANDING" ]; then
+		LOCALIZED_LANDING=.svelte-kit/output/prerendered/pages/fr.html
+	fi
+	test -f "$LOCALIZED_LANDING" \
 		|| { echo "❌ localized production landing page was not prerendered (#715)"; exit 1; }
 	if grep -q 'href="/showcase' .svelte-kit/output/prerendered/pages/index.html 2>/dev/null; then
 		echo "❌ the production landing page still links to the excluded showcase (#715)"; exit 1
 	fi
-	if grep -q 'href="/fr/showcase' .svelte-kit/output/prerendered/pages/fr/index.html 2>/dev/null; then
+	if grep -q 'href="/fr/showcase' "$LOCALIZED_LANDING" 2>/dev/null; then
 		echo "❌ the localized production landing page still links to the excluded showcase (#715)"; exit 1
 	fi
 	echo "✓ showcase routes can be excluded from a production build (#715)"

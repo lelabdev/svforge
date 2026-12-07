@@ -82,22 +82,24 @@ To retain the showcase in development but omit it from a production build, set `
 SVFORGE_EXCLUDE_SHOWCASE=true npm run build
 ```
 
-This uses SvelteKit's `kit.files.routes` setting to build from a temporary symlinked view of `src/routes` that omits `showcase/`; it does not delete or alter installed module demos. The showcase and all module demo routes (including localized variants) are therefore absent from the production route manifest, while the development server and normal builds retain them. The starter hides its showcase links and home-page button in the excluded build. Components remain in `src/lib/components/svforge/**` and can still be imported in application pages. Re-run the same command after adding modules or upgrading recipes; no reconfiguration is needed.
+This uses SvelteKit's `kit.files.routes` setting to build from a temporary symlinked view of the configured routes directory that omits `showcase/`; it does not delete or alter installed module demos. The showcase and all module demo routes (including localized variants) are therefore absent from the production route manifest, while the development server and normal builds retain them. The starter hides its showcase links and home-page button in the excluded build. Components remain in `src/lib/components/svforge/**` and can still be imported in application pages. Projects with this integration already in their Vite config need no reconfiguration after adding modules or upgrading recipes.
 
 A plain `npm run build` (or `bun run build`) continues to include the showcase. Exclusion is build-time only; development and builds without the variable preserve existing behavior. The same setting works with the static adapter and prevents the localized routes from being prerendered. Adding a showcase module or upgrading recipes requires no manual route deletion or link edits.
 
 For an existing project whose `vite.config.ts` predates this integration, add the delivered `svforge-showcase-routes.ts` helper at the project root (or reapply the Base recipe), import it, and wrap the existing SvelteKit `files` options. Keep all your other `sveltekit(...)` options unchanged; pass your existing `files` object so custom `src`, `routes`, and `assets` paths are retained:
 
 ```ts
-import { showcaseRouteFiles } from './svforge-showcase-routes.js';
+import { showcaseRouteRoot } from './svforge-showcase-routes.js';
+
+const files = { routes: 'src/routes', assets: 'static' }; // your existing files settings
 
 sveltekit({
-  // retain your existing SvelteKit options
-  files: showcaseRouteFiles({ routes: 'src/routes', assets: 'static' })
+  // retain your other SvelteKit options
+  files: { ...files, routes: showcaseRouteRoot(files) }
 });
 ```
 
-If you have no custom `files` settings, use `files: showcaseRouteFiles()`. Recipe upgrades deliver the helper but intentionally do not rewrite a consumer-owned Vite config; keep this one-line wrapper and the `SVFORGE_EXCLUDE_SHOWCASE=true` build environment setting when upgrading.
+If you have no custom `files` settings, use `files: { routes: showcaseRouteRoot() }`. Recipe upgrades deliver the helper but intentionally do not rewrite a consumer-owned Vite config; keep this wrapper and the `SVFORGE_EXCLUDE_SHOWCASE=true` build environment setting when upgrading.
 
 Dashboard sign-up is closed by default; `SIGNUP_MODE` can be set to `invite-only` or `self-service`. The admin role is granted through `<pm> run admin:create`, not public sign-up. Integration tests use `TEST_DATABASE_URL` and refuse database names without a `test` segment; see the generated `.env.example` before running them.
 
