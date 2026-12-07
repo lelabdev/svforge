@@ -99,17 +99,17 @@ export function patchViteConfig(content: string): string {
 		const indent = content.includes('\n  plugins:') ? '  ' : '\t';
 		const nestedIndent = indent.repeat(2);
 		updated = updated.replace(
-			/export default defineConfig\(/,
-			`const svforgeExcludeShowcase = process.env.SVFORGE_EXCLUDE_SHOWCASE === 'true';\nconst svforgeProductionRoutes = svforgeExcludeShowcase\n${indent}? mkdtempSync(path.join(tmpdir(), 'svforge-routes-'))\n${indent}: undefined;\nif (svforgeProductionRoutes) {\n${indent}const routes = path.resolve('src/routes');\n${indent}process.on('exit', () => rmSync(svforgeProductionRoutes, { recursive: true, force: true }));\n${indent}for (const entry of readdirSync(routes, { withFileTypes: true })) {\n${nestedIndent}if (entry.name === 'showcase') continue;\n${nestedIndent}symlinkSync(\n${nestedIndent}${indent}path.join(routes, entry.name),\n${nestedIndent}${indent}path.join(svforgeProductionRoutes, entry.name),\n${nestedIndent}${indent}entry.isDirectory() ? 'dir' : 'file'\n${nestedIndent});\n${indent}}\n}\n\nexport default defineConfig(`
-		);
-		updated = updated.replace(
-			/export default defineConfig\(\{/,
-			`export default defineConfig({\n${indent}define: { __SVFORGE_EXCLUDE_SHOWCASE__: svforgeExcludeShowcase },`
+			/(?=export default)/,
+			`const svforgeExcludeShowcase =\n${indent}process.env.NODE_ENV === 'production' && process.env.SVFORGE_EXCLUDE_SHOWCASE === 'true';\nprocess.env.VITE_SVFORGE_EXCLUDE_SHOWCASE = String(svforgeExcludeShowcase);\nconst svforgeProductionRoutes = svforgeExcludeShowcase\n${indent}? mkdtempSync(path.join(tmpdir(), 'svforge-routes-'))\n${indent}: undefined;\nif (svforgeProductionRoutes) {\n${indent}const routes = path.resolve('src/routes');\n${indent}process.on('exit', () => rmSync(svforgeProductionRoutes, { recursive: true, force: true }));\n${indent}for (const entry of readdirSync(routes, { withFileTypes: true })) {\n${nestedIndent}if (entry.name === 'showcase') continue;\n${nestedIndent}symlinkSync(\n${nestedIndent}${indent}path.join(routes, entry.name),\n${nestedIndent}${indent}path.join(svforgeProductionRoutes, entry.name),\n${nestedIndent}${indent}entry.isDirectory() ? 'dir' : 'file'\n${nestedIndent});\n${indent}}\n}\n\n`
 		);
 		updated = updated.replace(
 			/(\n([ \t]*))sveltekit\(\{[ \t]*/,
 			(_match, indentation: string, whitespace: string) =>
 				`${indentation}sveltekit({\n${whitespace}${indent}...(svforgeProductionRoutes ? { files: { routes: svforgeProductionRoutes } } : {}),`
+		);
+		updated = updated.replace(
+			/sveltekit\(\)/,
+			`sveltekit({ ...(svforgeProductionRoutes ? { files: { routes: svforgeProductionRoutes } } : {}) })`
 		);
 	}
 	if (!updated.includes("from '@inlang/paraglide-js'")) {

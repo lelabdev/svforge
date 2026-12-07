@@ -1,5 +1,4 @@
 <script lang="ts">
-	/* global __SVFORGE_EXCLUDE_SHOWCASE__ */
 	import './layout.css';
 	import * as m from '#lib/paraglide/messages.js';
 	import { Navbar } from '#lib/components/svforge/layout/index.js';
@@ -8,8 +7,8 @@
 	let { children } = $props();
 </script>
 
-<Navbar links={__SVFORGE_EXCLUDE_SHOWCASE__ ? [] : [{ href: '/showcase', label: m.nav_components() }]} />
+<Navbar links={import.meta.env.VITE_SVFORGE_EXCLUDE_SHOWCASE === 'true' ? [] : [{ href: '/showcase', label: m.nav_components() }]} />
 
 {@render children()}
 
-<Footer links={__SVFORGE_EXCLUDE_SHOWCASE__ ? [] : [{ href: '/showcase', label: m.nav_components() }]} />
+<Footer links={import.meta.env.VITE_SVFORGE_EXCLUDE_SHOWCASE === 'true' ? [] : [{ href: '/showcase', label: m.nav_components() }]} />

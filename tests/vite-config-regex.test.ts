@@ -70,6 +70,8 @@ describe('vite/Vitest config patches keep imports and runes valid (#415, #584)',
 		const config = "import { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit()] };\n";
 		const patched = patchViteConfig(config);
 		expect(patched).not.toContain('alias:');
+		expect(patched).toContain('svforgeProductionRoutes ? { files: { routes: svforgeProductionRoutes } }');
+		expect(patched).toContain("process.env.NODE_ENV === 'production'");
 		expect(patchViteConfig(patched)).toBe(patched);
 	});
 

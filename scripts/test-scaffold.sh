@@ -728,6 +728,30 @@ if [ "$TEMPLATE" = "base-ui-modules" ]; then
 	grep -q "localizeHref('/showcase')" src/routes/+page.svelte \
 		|| { echo "❌ showcase landing link missing before the exclusion check (#586)"; exit 1; }
 
+	# Prove a non-demo application page can keep using the module component after
+	# its demo routes are excluded.
+	mkdir -p src/routes/component-proof
+	cat > src/routes/component-proof/+page.svelte <<'SVFORGE_COMPONENT_PROOF'
+<script lang="ts">
+	import SortableList from '#lib/components/svforge/dnd/SortableList.svelte';
+	let items = $state([{ id: 'kept', title: 'still usable' }]);
+</script>
+<SortableList bind:items>
+	{#snippet children(item)}<span>{item.title}</span>{/snippet}
+</SortableList>
+SVFORGE_COMPONENT_PROOF
+	# A persistent flag must not disable showcases in development.
+	SVFORGE_EXCLUDE_SHOWCASE=true bun run dev --host 127.0.0.1 --port 4199 --strictPort >"$TMP_DIR/showcase-dev.log" 2>&1 &
+	DEMO_PREVIEW_PID=$!
+	for _ in $(seq 1 30); do
+		curl -sf http://127.0.0.1:4199/showcase/dnd >/dev/null 2>&1 && break
+		sleep 1
+	done
+	curl -sf http://127.0.0.1:4199/showcase/dnd >/dev/null \
+		|| { cat "$TMP_DIR/showcase-dev.log"; echo "❌ showcase was excluded from flag-enabled development (#715)"; exit 1; }
+	kill "$DEMO_PREVIEW_PID" 2>/dev/null || true
+	DEMO_PREVIEW_PID=""
+
 	# The production-only option must hide showcase navigation and routes without
 	# deleting the gallery or module-owned demos from the generated project.
 	SVFORGE_EXCLUDE_SHOWCASE=true bun run build >/dev/null 2>&1 \
@@ -740,7 +764,19 @@ if [ "$TEMPLATE" = "base-ui-modules" ]; then
 	fi
 	test -f src/lib/components/svforge/dnd/SortableList.svelte \
 		|| { echo "❌ the installed module component was removed with its demo (#586)"; exit 1; }
-	echo "✓ showcase routes can be excluded from a production build (#586)"
+	test -f .svelte-kit/output/prerendered/pages/component-proof.html \
+		|| { echo "❌ a real application page importing the module component did not build (#715)"; exit 1; }
+	test -f .svelte-kit/output/prerendered/pages/index.html \
+		|| { echo "❌ production landing page was not prerendered (#715)"; exit 1; }
+	test -f .svelte-kit/output/prerendered/pages/fr/index.html \
+		|| { echo "❌ localized production landing page was not prerendered (#715)"; exit 1; }
+	if grep -q 'href="/showcase' .svelte-kit/output/prerendered/pages/index.html 2>/dev/null; then
+		echo "❌ the production landing page still links to the excluded showcase (#715)"; exit 1
+	fi
+	if grep -q 'href="/fr/showcase' .svelte-kit/output/prerendered/pages/fr/index.html 2>/dev/null; then
+		echo "❌ the localized production landing page still links to the excluded showcase (#715)"; exit 1
+	fi
+	echo "✓ showcase routes can be excluded from a production build (#715)"
 fi
 
 # 5. Assert testing-profile files land at the project ROOT, not src/ (#186)

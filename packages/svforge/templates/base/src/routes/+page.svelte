@@ -1,5 +1,4 @@
 <script lang="ts">
-	/* global __SVFORGE_EXCLUDE_SHOWCASE__ */
 	import * as m from '#lib/paraglide/messages.js';
 	import { Card } from '#lib/components/svforge/ui/index.js';
 	import { Button } from '#lib/components/svforge/primitives/index.js';
@@ -19,7 +18,7 @@
 			{m.home_subtitle()}
 		</p>
 		<div class="flex justify-center gap-4">
-			{#if !__SVFORGE_EXCLUDE_SHOWCASE__}
+			{#if import.meta.env.VITE_SVFORGE_EXCLUDE_SHOWCASE !== 'true'}
 				<Button href={localizeHref('/showcase')} size="lg">{m.home_view_components()}</Button>
 			{/if}
 			<Button variant="outlined" size="lg" href="https://github.com/lelabdev/svforge">{m.home_github()}</Button>
