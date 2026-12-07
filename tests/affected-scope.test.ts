@@ -3,7 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { buildOrderFor, changedFiles, classifyPath, computeAffectedScope, deriveTestOwners, detectorFailureScope, distInventory, distRequirementsForFile, distRequirementsForSource, resolveLocalImport, formatScope, loadWorkspaces, localImportSpecifiers, partitionBuildSet, planBuildSet, reverseDependencies, runCli, stripEmbeddedLiteralContent, declaresNoBuiltArtifacts } from '../scripts/affected-scope.mjs';
+import { buildOrderFor, changedFiles, classifyPath, computeAffectedScope, deriveTestOwners, detectorFailureScope, distInventory, distRequirementsForFile, distRequirementsForSource, resolveLocalImport, formatScope, loadWorkspaces, localImportSpecifiers, partitionBuildSet, planBuildSet, reverseDependencies, runCli, stripEmbeddedLiteralContent } from '../scripts/affected-scope.mjs';
 
 /**
  * #570 Phase A — affected-scope resolver.
@@ -308,17 +308,12 @@ describe('test-to-dist dependency model (#656)', () => {
 		}
 	});
 
-	it('bounds the CLI entry point to the workspace that owns it', () => {
-		// `packages/svforge/bin/svforge.mjs` is committed source: running it needs
-		// that one workspace built, not every workspace.
-		const requirement = distRequirementsForSource(
-			"execFileSync('node', [join(ROOT, 'packages/svforge/bin/svforge.mjs')]); // dist/index.js",
-			workspaces
-		);
-		expect(requirement).toMatchObject({ kind: 'selected', workspaces: ['svforge'] });
-		// Without a resolvable owner it must stay unbounded.
+	it('fails closed for CLI subprocesses without proving their transitive artifacts', () => {
 		expect(
-			distRequirementsForSource("execFileSync('node', ['bin/svforge.mjs']); // dist/index.js", []).kind
+			distRequirementsForSource(
+				"execFileSync('node', [join(ROOT, 'packages/svforge/bin/svforge.mjs')]);",
+				workspaces
+			).kind
 		).toBe('all');
 	});
 
@@ -332,19 +327,11 @@ describe('test-to-dist dependency model (#656)', () => {
 		).toBe('all');
 	});
 
-	it('classifies the repository inventory guards as scope-aware (#656)', () => {
-		// The inventory guards verify the run's DECLARED build set through
-		// tests/helpers/build-scope.ts, so they no longer force a full build.
+	it('keeps global inventory guards unbounded despite declared build scopes (#656 B-01)', () => {
 		const inventory = distInventory(ROOT, workspaces);
-		for (const file of ['tests/structure.test.ts', 'tests/modules.test.ts']) {
-			expect(inventory.get(file)?.kind, `${file} must stay bounded`).toBe('selected');
-			expect(inventory.get(file)?.reason).toContain('scope-aware');
+		for (const file of ['tests/structure.test.ts', 'tests/modules.test.ts', 'tests/cli-create.test.ts', 'tests/build.test.ts']) {
+			expect(inventory.get(file)?.kind, `${file} must retain its complete inventory`).toBe('all');
 		}
-		// cli-create imports each workspace's `dist/index.js` only after gating on
-		// the declared build set, and builds that path from the packages tree: a
-		// bounded, provable requirement.
-		expect(inventory.get('tests/cli-create.test.ts')?.kind, 'cli-create is scope-gated').toBe('selected');
-		expect(inventory.get('tests/build.test.ts')?.kind, 'build must stay bounded').toBe('selected');
 		// Guards that genuinely need built artifacts of every workspace (or spawn
 		// packaging/CLI subprocesses) keep escalating to a full build.
 		for (const file of ['tests/addon-packaging.test.ts', 'tests/user-journey.test.ts', 'tests/real-bin.test.ts']) {
@@ -386,12 +373,6 @@ describe('test-to-dist dependency model (#656)', () => {
 		expect(distRequirementsForSource('const m = await import(modulePath);', workspaces).kind).toBe('all');
 	});
 
-	it('honours an artifact-free declaration only with a rationale', () => {
-		expect(declaresNoBuiltArtifacts('/**\n * @no-built-artifacts: loads a caller path\n */\nexport {};')).toBe(true);
-		expect(declaresNoBuiltArtifacts('/**\n * @no-built-artifacts:\n */\nexport {};')).toBe(false);
-		expect(declaresNoBuiltArtifacts('export const x = 1;')).toBe(false);
-	});
-
 	it('escalates when a bounded consumer needs a workspace outside the scoped order', () => {
 		const plan = planBuildSet({
 			root: ROOT,
@@ -401,8 +382,8 @@ describe('test-to-dist dependency model (#656)', () => {
 		});
 		// package-entry is a guarded inventory consumer: it escalates regardless.
 		expect(plan.build).toBe('all');
-		// `structure` is a BOUNDED consumer (it verifies the `svforge` dist entry);
-		// an order without that workspace must escalate instead of omitting it.
+		// `structure` dynamically enumerates dist entries; without a provable
+		// per-artifact bound it must remain global rather than infer one workspace.
 		const bounded = planBuildSet({
 			root: ROOT,
 			workspaces,
@@ -410,7 +391,7 @@ describe('test-to-dist dependency model (#656)', () => {
 			testFiles: ['tests/structure.test.ts']
 		});
 		expect(bounded.build, 'a bounded consumer outside the order must escalate').toBe('all');
-		expect(bounded.reason).toContain('svforge');
+		expect(bounded.reason).toContain('unbounded dist consumer');
 	});
 });
 
@@ -439,6 +420,42 @@ describe('transitive local imports (#656 B-01)', () => {
 	}
 
 	const distHelper = "const p = join(root, 'packages/blog/dist/index.js');\n";
+
+	it('follows workspace source imports to compiled package dependencies (B-01)', () => {
+		const root = project({
+			'tests/consumer.test.ts': "import '../packages/svforge/src/x';\n",
+			'packages/svforge/src/x.ts': "import { dnd } from '@svforge/dnd';\nvoid dnd;\n"
+		});
+		expect(distRequirementsForFile(root, 'tests/consumer.test.ts', workspacesFixture)).toMatchObject({
+			kind: 'selected',
+			workspaces: ['@svforge/dnd']
+		});
+		rmSync(root, { recursive: true, force: true });
+	});
+
+	it('does not let a guarded import hide an unrelated variable import (B-01)', () => {
+		const source = [
+			"import { builtWorkspaceDirs } from './helpers/build-scope';",
+			"const built = builtWorkspaceDirs();",
+			"const distPath = join(ROOT, 'packages', id, 'dist', 'index.js');",
+			"if (!built.includes(id)) continue;",
+			'await import(distPath);',
+			'await import(otherPath);'
+		].join('\n');
+		expect(distRequirementsForSource(source, workspacesFixture).kind).toBe('all');
+	});
+
+	it('does not trust an artifact-free comment over a package import (B-01)', () => {
+		const root = project({
+			'tests/consumer.test.ts': "import './helpers/declared';\n",
+			'tests/helpers/declared.ts': "// @no-built-artifacts: temporary helper\nimport { dnd } from '@svforge/dnd';\nvoid dnd;\n"
+		});
+		expect(distRequirementsForFile(root, 'tests/consumer.test.ts', workspacesFixture)).toMatchObject({
+			kind: 'selected',
+			workspaces: ['@svforge/dnd']
+		});
+		rmSync(root, { recursive: true, force: true });
+	});
 
 	it('detects a dist read in an imported helper', () => {
 		const root = project({

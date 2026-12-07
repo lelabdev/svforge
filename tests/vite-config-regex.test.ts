@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { importGenerated } from './helpers/generated-module';
+import { pathToFileURL } from 'node:url';
 
 const { patchVitestConfig, patchViteConfig } = await import('../packages/svforge/src/modes/base');
 

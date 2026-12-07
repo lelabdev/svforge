@@ -33,6 +33,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import ts from 'typescript';
 import { pathToFileURL } from 'node:url';
 
 /** Root-level paths that always require the full suite. */
@@ -368,6 +369,23 @@ const CLI_BIN_PATTERN = /bin\/svforge\.mjs/;
 /** Enumeration of the packages tree: unbounded only with dist context. */
 const ENUMERATION_PATTERNS = [/readdirSync\(/, /['"]packages['"]/, /\bPACKAGES\b/];
 
+/** Package workspaces referenced by executable import syntax in a TS/JS source. */
+function importedWorkspaceNames(source, workspaces) {
+	const file = ts.createSourceFile('dependency-analysis.ts', String(source ?? ''), ts.ScriptTarget.Latest, true);
+	const specifiers = new Set();
+	const visit = (node) => {
+		if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+			specifiers.add(node.moduleSpecifier.text);
+		}
+		if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || ts.isIdentifier(node.expression) && node.expression.text === 'require') && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
+			specifiers.add(node.arguments[0].text);
+		}
+		ts.forEachChild(node, visit);
+	};
+	visit(file);
+	return workspaces.filter(({ name }) => [...specifiers].some((specifier) => specifier === name || specifier.startsWith(`${name}/`))).map(({ name }) => name);
+}
+
 /**
  * Built-artifact requirements of one source text.
  * @returns {{ kind: 'all'|'selected', workspaces: string[], reason: string }}
@@ -380,16 +398,7 @@ export function distRequirementsForSource(source, workspaces) {
 	const withoutDependencies = normalized.replace(/node_modules\/[^\s'"`]*/g, ' ');
 	const withoutBareDirName = withoutDependencies.replace(/(['"`])dist\1/g, ' ');
 	const mentionsDist = /dist(?:[/'"`.,)\s(]|Path|File|Dir|Entry|Output|Build)/.test(withoutBareDirName);
-	const importsBuiltName = workspaces.filter((workspace) => {
-		const escaped = workspace.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-		return new RegExp(`(?:from\\s+|import\\(|require\\()\\s*['"]${escaped}['"]`).test(normalized);
-	});
-
-	// A guard that verifies the run's DECLARED build set (tests/helpers/
-	// build-scope.ts). This narrows ONLY the enumeration rule below: every other
-	// signal (dynamic imports, subprocesses, guarded assertions, explicit dist
-	// requirements) is still evaluated, and its imports are still followed.
-	const inventoryScoped = /helpers\/build-scope/.test(normalized);
+	const importsBuiltName = importedWorkspaceNames(normalized, workspaces);
 
 	// ── 1. Runtime-first uncertainty checks (never suppressed by any shortcut) ──
 	// A template dynamic import that PROVABLY targets a workspace `src/` tree is
@@ -399,17 +408,8 @@ export function distRequirementsForSource(source, workspaces) {
 		/\bimport\(\s*`[^`]*\$\{[^`]*\/src\/[^`]*`\s*\)/g,
 		'/* source import */'
 	);
-	// A dist import is bounded when the SAME file gates it on the declared build
-	// set and builds its path from the packages tree: `if (!built.includes(id))
-	// continue; const distPath = join(ROOT, 'packages', id, 'dist', 'index.js');
-	// await import(distPath)`. Both halves are required; a bare `import(variable)`
-	// never qualifies.
-	const scopeGatedImport =
-		inventoryScoped &&
-		/(?:built|dirs)\.includes\(|isBuiltWorkspace\(|builtWorkspaceDirs\(/.test(normalized) &&
-		/join\(\s*ROOT\s*,\s*['"]packages['"]/.test(normalized);
+	// Runtime expressions are unbounded unless the actual specifier is literal.
 	const dynamicImport =
-		!scopeGatedImport &&
 		/\bimport\(\s*[^'"`)\s]/.test(withoutSourceTemplates) ||
 		/\bimport\(\s*`[^`]*\$\{/.test(withoutSourceTemplates) ||
 		/\brequire\(\s*[^'"`)\s]/.test(withoutSourceTemplates);
@@ -418,15 +418,8 @@ export function distRequirementsForSource(source, workspaces) {
 		// load any compiled package, whatever else the file verifies.
 		return all('dynamic import expression (unbounded)');
 	}
-	// A subprocess that can install, build or invoke the CLI may require
-	// artifacts the static text never names.
-	// Running the committed CLI entry point needs exactly `svforge` built; it only
-	// becomes unbounded when the same subprocess can install, scaffold or package.
-	const runsCliOnly =
-		CLI_BIN_PATTERN.test(normalized) &&
-		!/\b(?:install|create|--filter)\b|npm\s+pack|bun\s+pack|pnpm\s+pack/.test(normalized);
+	// A subprocess can require artifacts the static text never names.
 	if (
-		!runsCliOnly &&
 		/(?:execFileSync|execSync|spawnSync|spawn|exec)\([\s\S]{0,300}(?:\bnpm\b|\bpnpm\b|\byarn\b|\bbun(?:x)?\b|svforge\.mjs|bin\/|--filter)/.test(normalized)
 	) {
 		return all('subprocess invocation (unbounded)');
@@ -444,7 +437,7 @@ export function distRequirementsForSource(source, workspaces) {
 			if (normalized.includes(workspace.prefix)) required.add(workspace.name);
 		}
 	}
-	for (const workspace of importsBuiltName) required.add(workspace.name);
+	for (const name of importsBuiltName) required.add(name);
 	if (CLI_BIN_PATTERN.test(normalized)) {
 		// `packages/svforge/bin/svforge.mjs` is committed source, but running it
 		// needs that one workspace built: a bounded, provable requirement.
@@ -453,51 +446,38 @@ export function distRequirementsForSource(source, workspaces) {
 	}
 
 	// ── 3. Inventory/enumeration patterns ──
-	// A guard that verifies the run's DECLARED build set through
-	// tests/helpers/build-scope.ts is allowed to enumerate the build plan; every
-	// other enumeration is unbounded. This narrows only the enumeration rule —
-	// the file's other statements were already checked above and its imports are
-	// still followed by distRequirementsForFile().
-	if (!inventoryScoped) {
-		// Evaluated on the text WITHOUT the source-only template imports stripped
-		// above: `import(\`../packages/${pkg}/src/index\`)` loads workspace SOURCE,
-		// which rule 1 already accepted, so it must not look like packaging here.
-		for (const pattern of ARTIFACT_PATTERNS) {
+	// Enumerations are always unbounded; file-level scope declarations do not
+	// prove that every operation is constrained to that build set.
+	for (const pattern of ARTIFACT_PATTERNS) {
+		if (pattern.test(withoutSourceTemplates)) {
+			return all('unbounded dist consumer (dynamic enumeration / packaging)');
+		}
+	}
+	if (mentionsDist && VARIABLE_TREE_PATTERN.test(withoutSourceTemplates)) {
+		return all('unbounded dist consumer (dynamic enumeration / packaging)');
+	}
+	if (mentionsDist) {
+		for (const pattern of ENUMERATION_PATTERNS) {
 			if (pattern.test(withoutSourceTemplates)) {
 				return all('unbounded dist consumer (dynamic enumeration / packaging)');
 			}
 		}
-		if (mentionsDist && VARIABLE_TREE_PATTERN.test(withoutSourceTemplates)) {
-			return all('unbounded dist consumer (dynamic enumeration / packaging)');
-		}
-		// Enumerating the packages tree is only unbounded when the same file also
-		// works with built artifacts; a helper that merely locates template
-		// directories does not constrain the build.
-		if (mentionsDist) {
-			for (const pattern of ENUMERATION_PATTERNS) {
-				if (pattern.test(withoutSourceTemplates)) {
-					return all('unbounded dist consumer (dynamic enumeration / packaging)');
-				}
-			}
-		}
 	}
 	// A `dist` reference that names no workspace is unbounded: fail closed.
-	if (mentionsDist && required.size === 0 && !inventoryScoped) {
+	if (mentionsDist && required.size === 0) {
 		return all('dist reference without an identifiable workspace');
 	}
 	if (required.size === 0 && !mentionsDist && importsBuiltName.length === 0) {
 		return {
 			kind: 'selected',
 			workspaces: [],
-			reason: inventoryScoped
-				? 'scope-aware inventory guard (verifies the declared build set)'
-				: 'no built-artifact consumer'
+			reason: 'no built-artifact consumer'
 		};
 	}
 	return {
 		kind: 'selected',
 		workspaces: [...required].sort(),
-		reason: inventoryScoped ? 'scope-aware inventory guard (verifies the declared build set)' : 'bounded dist consumer'
+		reason: 'bounded dist consumer'
 	};
 }
 
@@ -595,30 +575,14 @@ export function stripEmbeddedLiteralContent(source) {
  */
 function sourceModuleRequirement(relativePath, source, workspaces) {
 	if (!/^packages\/[^/]+\/src\//.test(relativePath)) return null;
-	// Literals were already blanked, so comment markers can no longer appear
-	// inside a string: comments are documentation, never executed code.
+	const imported = importedWorkspaceNames(source, workspaces);
 	const code = stripEmbeddedLiteralContent(source)
 		.replace(/\/\*[\s\S]*?\*\//g, ' ')
 		.replace(/(^|[^:])\/\/[^\n]*/g, '$1');
-	return distRequirementsForSource(code, workspaces);
-}
-
-function readFileSafe(root, relativePath) {
-	try {
-		return readFileSync(join(root, relativePath), 'utf8');
-	} catch {
-		return '';
-	}
-}
-
-/**
- * True when a module declares, in its own header, that it consumes no built
- * artifact: `@no-built-artifacts: <rationale>`. The rationale is mandatory so a
- * silent opt-out cannot appear; the marker is validated by tests.
- */
-export function declaresNoBuiltArtifacts(source) {
-	const header = String(source ?? '').split(/\r?\n/).slice(0, 20).join('\n');
-	return /@no-built-artifacts:[ \t]*\S/.test(header);
+	const result = distRequirementsForSource(code, workspaces);
+	const required = new Set(result.workspaces);
+	for (const name of imported) required.add(name);
+	return { ...result, workspaces: [...required].sort() };
 }
 
 export function distRequirementsForFile(root, file, workspaces) {
@@ -640,10 +604,8 @@ export function distRequirementsForFile(root, file, workspaces) {
 			visited.set(relativePath, failure);
 			return failure;
 		}
-		const own = declaresNoBuiltArtifacts(source)
-			? { kind: 'selected', workspaces: [], reason: 'declared artifact-free' }
-			: (sourceModuleRequirement(relativePath, source, workspaces) ??
-				distRequirementsForSource(source, workspaces));
+		const own = sourceModuleRequirement(relativePath, source, workspaces) ??
+			distRequirementsForSource(source, workspaces);
 		if (own.kind === 'all') {
 			visited.set(relativePath, own);
 			return own;
@@ -657,13 +619,7 @@ export function distRequirementsForFile(root, file, workspaces) {
 					visited.set(relativePath, failure);
 					return failure;
 				}
-				// A module that DECLARES itself artifact-free (`@no-built-artifacts` in
-				// its header, with a rationale) contributes no requirement of its own.
-				// This is a contract carried by the file, not a name list here: any
-				// other helper is analysed like ordinary test code, and the calling
-				// file's own statements and imports are always analysed.
-				if (declaresNoBuiltArtifacts(readFileSafe(root, resolved))) continue;
-				const repositoryOwned = /^(tests|scripts)\//.test(resolved);
+				const repositoryOwned = /^(tests|scripts|packages\/[^/]+\/src)\//.test(resolved);
 				const nested = analyse(resolved, repositoryOwned);
 				if (nested.kind === 'all') {
 					visited.set(relativePath, nested);
@@ -692,10 +648,7 @@ export function distInventory(root, workspaces) {
 			else if (entry.name.endsWith('.test.ts')) {
 				const relative = toPosix(full.slice(root.length + 1));
 				const requirement = distRequirementsForFile(root, relative, workspaces);
-				const isConsumer =
-					requirement.kind === 'all' ||
-					requirement.workspaces.length > 0 ||
-					(requirement.reason ?? '').startsWith('scope-aware');
+				const isConsumer = requirement.kind === 'all' || requirement.workspaces.length > 0;
 				if (isConsumer) inventory.set(relative, requirement);
 			}
 		}

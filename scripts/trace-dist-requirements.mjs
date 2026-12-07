@@ -9,7 +9,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadWorkspaces, distRequirementsForSource, declaresNoBuiltArtifacts, localImportSpecifiers, resolveLocalImport } from './affected-scope.mjs';
+import { loadWorkspaces, distRequirementsForSource, localImportSpecifiers, resolveLocalImport } from './affected-scope.mjs';
 
 const root = process.cwd();
 const workspaces = loadWorkspaces(root);
@@ -37,10 +37,6 @@ function trace(relativePath, chain) {
 	if (seen.has(relativePath)) return false;
 	seen.add(relativePath);
 	const source = readFileSync(join(root, relativePath), 'utf8');
-	if (declaresNoBuiltArtifacts(source)) {
-		console.log(`  ${[...chain, relativePath].join(' → ')}  (declares @no-built-artifacts)`);
-		return false;
-	}
 	const own = distRequirementsForSource(source, workspaces);
 	if (own.kind === 'all') {
 		console.log(`  ${[...chain, relativePath].join(' → ')}`);
