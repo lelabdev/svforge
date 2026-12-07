@@ -46,7 +46,14 @@ trap cleanup_tmp EXIT
 
 # 0. Build the local addon (prebuild regenerates src/templates.ts + tsdown dist)
 cd "$REPO_ROOT/packages/svforge"
-bun run build
+if [ "${SF_REUSE_PACKAGE_DIST:-false}" = "true" ]; then
+	for package_dir in "$REPO_ROOT"/packages/*; do
+		[ -f "$package_dir/package.json" ] || continue
+		[ -d "$package_dir/dist" ] || { echo "❌ prebuilt package dist missing: $package_dir/dist"; exit 1; }
+	done
+else
+	bun run build
+fi
 
 # create-cli (#417): the one-command creator orchestrates EVERYTHING —
 # official `sv create`, ONE grouped `sv add`, post-create validation. This

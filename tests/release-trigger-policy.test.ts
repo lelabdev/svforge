@@ -13,7 +13,7 @@ describe('explicit release authorization (#616)', () => {
 	});
 
 	it('requires a manual stable dispatch with the exact confirmation on main', () => {
-		const auth = workflow.slice(workflow.indexOf('  authorize-release:'), workflow.indexOf('  quality:'));
+		const auth = workflow.slice(workflow.indexOf('  authorize-release:'), workflow.indexOf('  verify-release:'));
 		expect(auth).toContain("github.event_name == 'workflow_dispatch'");
 		expect(auth).toContain("github.repository == 'lelabdev/svforge'");
 		expect(auth).toContain("github.ref == 'refs/heads/main'");
@@ -26,7 +26,7 @@ describe('explicit release authorization (#616)', () => {
 	});
 
 	it('gates all stable jobs on successful authorization', () => {
-		for (const job of ['quality', 'scaffolds', 'user-journey', 'publish']) {
+		for (const job of ['verify-release', 'publish']) {
 			const start = workflow.indexOf(`  ${job}:\n`);
 			const block = workflow.slice(start, start + 240);
 			expect(start, `Missing job ${job}`).toBeGreaterThan(0);
@@ -36,13 +36,17 @@ describe('explicit release authorization (#616)', () => {
 		}
 	});
 
-	it('uses the ordinary strict OSV audit without completed-release waivers', () => {
-		const quality = workflow.slice(workflow.indexOf('  quality:'), workflow.indexOf('  scaffolds:'));
-		expect(quality).toContain('run: bun run audit');
-		expect(quality).toContain('Check generated manifests freshness');
-		expect(quality).not.toContain('release-615-audit-waivers');
-		expect(quality).not.toContain('Apply scoped audit waivers');
-		expect(quality).not.toContain('cp "$RUNNER_TEMP/release-615-audit-baseline.json" docs/audit-baseline.json');
+	it('reuses exact-SHA proof and recovers missing evidence from the authorized dispatch', () => {
+		expect(workflow).toContain('actions: read');
+		expect(workflow).toContain('scripts/stable-release-proof.mjs');
+		expect(workflow).toContain("ref: ${{ github.sha }}");
+		expect(workflow).toContain("ref: ${{ needs.authorize-release.outputs.release_commit }}");
+		expect(workflow).toContain('scripts/stable-release-recovery.sh');
+		expect(workflow).toContain("needs.verify-release.result == 'success'");
+		expect(workflow).toContain('actions/download-artifact@');
+		expect(workflow).not.toContain('release-615-audit-waivers');
+		expect(workflow).not.toContain('Apply scoped audit waivers');
+		expect(workflow).not.toContain('bun run --filter \'*\' build');
 	});
 
 	it('keeps manual canary publication separately confirmed', () => {
