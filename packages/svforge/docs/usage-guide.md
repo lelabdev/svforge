@@ -6,26 +6,24 @@ This guide covers manual addon installation, Dashboard setup, deployment details
 
 ## Install
 
-The official integrations run **first**: SVForge extends their output and
-refuses to write anything when it is missing (the published `sv` cannot install
-them conditionally — upstream sveltejs/cli#1419). `svforge create` does this
-ordering for you; for a manual install, run the official add-ons yourself:
+Direct `sv add` automatically resolves the official integrations using the
+native conditional dependency API in supported `sv` versions (currently 1.7.x). SVForge
+runs after those integrations and extends their output. `svforge create` keeps
+its existing one-install orchestration. If the official output is incomplete
+or incompatible, SVForge refuses its own overlay and explains how to repair it;
+already-applied official changes are not rolled back.
 
 ```bash
 # Base UI and application foundations
 npx sv create my-app
 cd my-app
-npx sv add "paraglide=languageTags:en,fr+demo:no"   # official foundation first
-npx sv add svforge=template:base+testing:vitest --no-git-check
+npx sv add svforge=template:base+testing:vitest --install npm --no-git-check
 npm run dev
 
 # Or use the dashboard with Better Auth, PostgreSQL, and Drizzle
 npx sv create my-dashboard
 cd my-dashboard
-npx sv add "paraglide=languageTags:en,fr+demo:no"                                   # official i18n
-npx sv add "drizzle=database:postgresql+client:postgres.js+docker:no"                # official ORM
-npx sv add "better-auth=demo:"                                                       # official auth
-npx sv add svforge=template:dashboard+testing:vitest --no-git-check
+npx sv add svforge=template:dashboard+testing:vitest --install npm --no-git-check
 bash scripts/setup.sh
 # Configure PostgreSQL and DATABASE_URL in .env, generate the auth tables the
 # official Better Auth add-on only stubs, then review the target:
@@ -42,13 +40,12 @@ Create PostgreSQL yourself and set `DATABASE_URL` privately in `.env`; database 
 Playwright is an optional profile:
 
 ```bash
-# after the official Paraglide/Drizzle/Better Auth add-ons above
-npx sv add svforge=template:dashboard+testing:playwright --no-git-check
+npx sv add svforge=template:dashboard+testing:playwright --install npm --no-git-check
 npx playwright install
 npm run test:e2e
 ```
 
-You can also add SVForge during `sv create`, or run `npx sv add svforge` in an existing project to choose a template — after the official add-ons for that template are installed.
+You can also add SVForge during `sv create`, or run `npx sv add svforge` in an existing project to choose a template. On a supported `sv`, the required official addons are selected automatically; when explicitly chosen in the same invocation, their options remain the user's choices and SVForge validates that the resulting foundation is compatible.
 
 ### Static deployment
 

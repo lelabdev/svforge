@@ -16,6 +16,7 @@ import { dirname, join } from 'node:path';
  * `auth` package; the scaffold profile remains the authority for file drift.
  */
 export const OFFICIAL_FOUNDATION_FILES: Record<string, string> = {
+	'package.json': JSON.stringify({ dependencies: { 'drizzle-orm': '^0.45.0', 'better-auth': '^1.7.0', postgres: '^4.0.0' } }),
 	'src/app.d.ts': `import type { User, Session } from 'better-auth';
 
 declare global {

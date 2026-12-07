@@ -10,6 +10,8 @@
 # - All addon options are passed explicitly (template + testing + hooks) so sv never prompts.
 # - The default SV_CMD uses workspace-pinned sv@1.7.1; the canary overrides it
 #   with the ecosystem's latest CLI.
+# - SF_DIRECT_ADD=1 skips the manual official-add-on bootstrap and verifies that
+#   the local SvelteForge addon resolves those foundations through sv dependencies.
 # - The dashboard needs a .env at build time (auth/db modules are evaluated);
 #   release/canary database profiles use real PostgreSQL and require schema push.
 # - The plain `dashboard` profile (#319) additionally runs the template vitest
@@ -117,24 +119,22 @@ packageJson.packageManager = process.argv[2];
 fs.writeFileSync('package.json', `${JSON.stringify(packageJson, null, 2)}\n`);
 NODE
 
-# #547 phase B: the OFFICIAL Paraglide integration runs first for every
-# profile — it owns the inlang project, vite plugin, hooks and html
-# placeholders; SVForge only extends them and keeps the FR/EN catalogs.
-$SV_CMD add "paraglide=languageTags:en,fr+demo:no" --no-install --no-download-check --no-git-check \
-	|| { echo "❌ official paraglide add-on failed (#547)"; exit 1; }
+# Direct mode verifies the native conditional-dependency path on fresh projects;
+# the default scaffold profiles retain the explicit-foundation composition path.
+if [ "${SF_DIRECT_ADD:-0}" != "1" ]; then
+	$SV_CMD add "paraglide=languageTags:en,fr+demo:no" --no-install --no-download-check --no-git-check \
+		|| { echo "❌ official paraglide add-on failed (#547)"; exit 1; }
 
-# #547: the dashboard's auth/DB foundation is owned by the OFFICIAL add-ons.
-# They run first (no install) so the SVForge add-on only extends their output;
-# the final SVForge add installs everything once.
-case "$TEMPLATE" in
-	dashboard|dashboard-playwright|dashboard-integrations|dashboard-foundations)
-		$SV_CMD add "drizzle=database:postgresql+client:postgres.js+docker:no" --no-install --no-download-check --no-git-check \
-			|| { echo "❌ official drizzle add-on failed (#547)"; exit 1; }
-		$SV_CMD add "better-auth=demo:" --no-install --no-download-check --no-git-check \
-			|| { echo "❌ official better-auth add-on failed (#547)"; exit 1; }
-		test -f src/lib/server/auth.ts || { echo "❌ official auth.ts missing (#547)"; exit 1; }
-		;;
-esac
+	case "$TEMPLATE" in
+		dashboard|dashboard-playwright|dashboard-integrations|dashboard-foundations)
+			$SV_CMD add "drizzle=database:postgresql+client:postgres.js+docker:no" --no-install --no-download-check --no-git-check \
+				|| { echo "❌ official drizzle add-on failed (#547)"; exit 1; }
+			$SV_CMD add "better-auth=demo:" --no-install --no-download-check --no-git-check \
+				|| { echo "❌ official better-auth add-on failed (#547)"; exit 1; }
+			test -f src/lib/server/auth.ts || { echo "❌ official auth.ts missing (#547)"; exit 1; }
+			;;
+	esac
+fi
 # 2. Add the LOCAL svforge addon with all options set (no prompts in CI)
 #    Profile variants: base, dashboard (vitest), dashboard-playwright, base-blog
 #    base-modules adds svforge itself at the right point (#190 bare-project refusal).

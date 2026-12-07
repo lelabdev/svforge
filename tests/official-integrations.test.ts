@@ -7,9 +7,9 @@ import {
 	DRIZZLE_ADD_SPEC,
 	BETTER_AUTH_ADD_SPEC,
 	missingOfficialIntegrations,
+	officialIntegrationsCompatibilityIssues,
 	officialIntegrationsRequiredMessage
 } from '../packages/svforge/src/official-integrations';
-import { PARAGLIDE_ADD_SPEC } from '../packages/svforge/src/i18n';
 import { OFFICIAL_FOUNDATION_FILES } from './helpers/official-foundation';
 
 /**
@@ -21,6 +21,7 @@ const fullProject = (): Map<string, string> => {
 	const files = new Map<string, string>(Object.entries(OFFICIAL_FOUNDATION_FILES));
 	files.set('project.inlang/settings.json', '{"baseLocale":"fr","locales":["fr","en"]}');
 	files.set('src/hooks.ts', "export const reroute = (request) => request.url.pathname;");
+	files.set('package.json', JSON.stringify({ dependencies: { 'drizzle-orm': '^0.0.0', 'better-auth': '^1.0.0', postgres: '^3.0.0' } }));
 	return files;
 };
 
@@ -58,6 +59,30 @@ describe('official-integration preflight (#547 phase C)', () => {
 		]);
 	});
 
+	it('rejects a Paraglide locale selection that omits scaffold-supported copy', () => {
+		const files = fullProject();
+		files.set('project.inlang/settings.json', '{"locales":["en","de"]}');
+		expect(officialIntegrationsCompatibilityIssues('', 'base', inspect(files))).toEqual([
+			'project.inlang/settings.json must include both en and fr locales'
+		]);
+	});
+
+	it('rejects a non-PostgreSQL or non-postgres.js Dashboard foundation', () => {
+		const files = fullProject();
+		files.set('drizzle.config.ts', "export default { dialect: 'sqlite' };");
+		files.set('src/lib/server/db/index.ts', "import { drizzle } from 'drizzle-orm/better-sqlite3';");
+		files.set('package.json', JSON.stringify({ dependencies: { 'drizzle-orm': '^0.0.0', 'better-auth': '^1.0.0' } }));
+		expect(officialIntegrationsCompatibilityIssues('', 'dashboard', inspect(files))).toEqual([
+			'drizzle.config.ts must configure the PostgreSQL dialect',
+			'src/lib/server/db/index.ts must use the postgres.js Drizzle client',
+			'package.json must declare the postgres client'
+		]);
+	});
+
+	it('accepts a Postgres.js-backed PostgreSQL Dashboard foundation', () => {
+		expect(officialIntegrationsCompatibilityIssues('', 'dashboard', inspect(fullProject()))).toEqual([]);
+	});
+
 	it('detects a hooks file that lacks the official handles', () => {
 		const files = fullProject();
 		files.set('src/hooks.server.ts', 'export const handle = async ({ resolve }) => resolve();');
@@ -71,16 +96,65 @@ describe('official-integration preflight (#547 phase C)', () => {
 	});
 
 	it('states the exact supported sequence, package-manager aware', () => {
-		const base = officialIntegrationsRequiredMessage('base', 'bun@1.3.0');
-		expect(base).toContain(`bunx sv add "${PARAGLIDE_ADD_SPEC}"`);
-		expect(base).toContain('npx svforge create <dir> --template base --pm bun');
-		expect(base).toContain('Nothing was written');
+		const base = officialIntegrationsRequiredMessage('base', 'bun@1.3.0', ['src/hooks.ts']);
+		expect(base).toContain('bunx sv add');
+		expect(base).toContain('No SVForge overlay files were written');
+		expect(base).toContain('not rolled back');
 
-		const dashboard = officialIntegrationsRequiredMessage('dashboard', 'pnpm@9');
-		expect(dashboard).toContain(`pnpm dlx sv add "${PARAGLIDE_ADD_SPEC}"`);
+		const dashboard = officialIntegrationsRequiredMessage('dashboard', 'pnpm@9', [], ['SQLite is unsupported']);
+		expect(dashboard).toContain('Incompatible foundation');
+		expect(dashboard).toContain('SQLite is unsupported');
 		expect(dashboard).toContain(`pnpm dlx sv add "${DRIZZLE_ADD_SPEC}"`);
 		expect(dashboard).toContain(`pnpm dlx sv add "${BETTER_AUTH_ADD_SPEC}"`);
 		expect(dashboard).toContain('--template dashboard');
+	});
+
+	it('declares native dependencies and ordering for Base and Dashboard', async () => {
+		const dir = mkdtempSync(join(tmpdir(), 'sf-direct-setup-'));
+		try {
+			writeFileSync(join(dir, 'package.json'), '{"name":"app","imports":{}}');
+			for (const template of ['base', 'dashboard'] as const) {
+				for (const alreadyInstalled of [false, true]) {
+					const dependencies: string[] = [];
+					const order: string[] = [];
+					await svforgeAddon.setup?.({
+						cwd: dir,
+						isKit: true,
+						draftOptions: { template },
+						dependencyVersion: (_pkg: string) => alreadyInstalled ? '1.0.0' : undefined,
+						dependsOn: (id: string) => dependencies.push(id),
+						runsAfter: (id: string) => order.push(id),
+						unsupported: (reason: string) => { throw new Error(reason); }
+					} as never);
+					expect(dependencies).toEqual(alreadyInstalled ? [] : template === 'base' ? ['paraglide'] : ['paraglide', 'drizzle', 'better-auth']);
+					expect(order).toEqual(template === 'base' ? ['paraglide'] : ['paraglide', 'drizzle', 'better-auth']);
+				}
+			}
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
+	});
+
+	it('rejects a conflicting import map before requesting native dependencies', async () => {
+		const dir = mkdtempSync(join(tmpdir(), 'sf-direct-setup-conflict-'));
+		try {
+			writeFileSync(join(dir, 'package.json'), '{"name":"app","imports":{"#lib/*":"./custom/lib/*"}}');
+			const dependencies: string[] = [];
+			const unsupported: string[] = [];
+			await svforgeAddon.setup?.({
+				cwd: dir,
+				isKit: true,
+				draftOptions: { template: 'base' },
+				dependencyVersion: () => undefined,
+				dependsOn: (id: string) => dependencies.push(id),
+				runsAfter: () => undefined,
+				unsupported: (reason: string) => unsupported.push(reason)
+			} as never);
+			expect(dependencies).toEqual([]);
+			expect(unsupported[0]).toContain('package.json imports["#lib/*"]');
+		} finally {
+			rmSync(dir, { recursive: true, force: true });
+		}
 	});
 
 	it('cancels the add-on before writing any file', async () => {
@@ -117,8 +191,8 @@ describe('official-integration preflight (#547 phase C)', () => {
 			} as never);
 
 			expect(messages).toHaveLength(1);
-			expect(messages[0]).toContain('requires them to run first');
-			expect(messages[0]).toContain('Nothing was written');
+			expect(messages[0]).toContain('could not safely extend');
+			expect(messages[0]).toContain('No SVForge overlay files were written');
 			// Fail closed: no file write, no dependency change.
 			expect(writes).toEqual([]);
 			expect(dependencies).toEqual([]);

@@ -7,8 +7,9 @@ import {
 	libImportMappingConflict,
 	reconcileScaffoldFrameworkDependencies
 } from './modes/base';
-import { applyDashboardMode } from './modes/dashboard';
-import { missingOfficialIntegrations, officialIntegrationsRequiredMessage } from './official-integrations';
+import { applyDashboardMode, patchAuthConfig, patchEnvConfig, patchHooksServer } from './modes/dashboard';
+import { missingOfficialIntegrations, officialIntegrationsCompatibilityIssues, officialIntegrationsRequiredMessage } from './official-integrations';
+import { SCAFFOLD_LOCALES } from './i18n';
 
 // Export doctor diagnostics for programmatic use
 export { doctor, printReport } from './doctor';
@@ -140,16 +141,27 @@ export default defineAddon({
 		})
 		.build(),
 
-	setup: ({ unsupported, isKit, draftOptions, dependsOn, dependencyVersion }) => {
+	setup: ({ unsupported, isKit, draftOptions, dependsOn, dependencyVersion, runsAfter, cwd }) => {
 		if (!isKit) unsupported('SvelteForge requires SvelteKit');
 
-		// Official foundations must run before SVForge's additive transforms.
-		// Existing integrations are recognized by their installed dependencies,
-		// so selecting them explicitly never causes a second installation.
+		// Reject known local conflicts before the CLI can run dependencies, since
+		// native addon execution writes files immediately and is not transactional.
+		const importConflict = libImportMappingConflict(readFileSync(join(cwd, 'package.json'), 'utf8'));
+		if (importConflict) {
+			unsupported(importConflict);
+			return;
+		}
+
+		// Order after official addons even when the user selected them explicitly
+		// or their packages already exist. dependsOn adds the missing foundations
+		// and native sv resolves/deduplicates dependencies and selected addons.
+		runsAfter('paraglide');
 		if (!dependencyVersion('@inlang/paraglide-js')) {
-			dependsOn('paraglide', { languageTags: 'en,fr', demo: false });
+			dependsOn('paraglide', { languageTags: SCAFFOLD_LOCALES.join(','), demo: false });
 		}
 		if (draftOptions.template === 'dashboard') {
+			runsAfter('drizzle');
+			runsAfter('better-auth');
 			if (!dependencyVersion('drizzle-orm')) {
 				dependsOn('drizzle', { database: 'postgresql', postgresql: 'postgres.js', docker: false });
 			}
@@ -169,9 +181,21 @@ export default defineAddon({
 		// Keep the fail-closed check as defense against failed or incompatible
 		// dependency orchestration; setup() requests the official addons first.
 		const missing = missingOfficialIntegrations(cwd, template);
-		if (missing.length > 0) {
-			cancel(officialIntegrationsRequiredMessage(template, packageManager));
+		const incompatible = officialIntegrationsCompatibilityIssues(cwd, template);
+		if (missing.length > 0 || incompatible.length > 0) {
+			cancel(officialIntegrationsRequiredMessage(template, packageManager, missing, incompatible));
 			return;
+		}
+		if (template === 'dashboard') {
+			// Validate upstream transform anchors before any sv.file() overlay write.
+			try {
+				patchAuthConfig(readFileSync(join(cwd, 'src/lib/server/auth.ts'), 'utf8'));
+				patchHooksServer(readFileSync(join(cwd, 'src/hooks.server.ts'), 'utf8'));
+				patchEnvConfig(readFileSync(join(cwd, 'src/env.ts'), 'utf8'));
+			} catch (error) {
+				cancel(`The official Dashboard foundation is incompatible: ${error instanceof Error ? error.message : String(error)} No SVForge overlay files were written.`);
+				return;
+			}
 		}
 		const testing = options.testing as 'vitest' | 'playwright';
 		const hooks = options.hooks as 'none' | 'lefthook';
