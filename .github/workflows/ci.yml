@@ -230,7 +230,7 @@ jobs:
 
   # Full pre-publication scaffold validation is attached to the exact merged
   # Version Packages commit. It consumes dist outputs from the successful main
-  # quality build rather than rebuilding every workspace in all nine runners.
+  # quality build rather than rebuilding every workspace in the eight-job matrix.
   release-scaffolds:
     name: Release scaffold (${{ matrix.scaffold }})
     needs: [quality, main-smoke]
@@ -253,7 +253,6 @@ jobs:
       fail-fast: false
       matrix:
         scaffold:
-          - base
           - dashboard
           - dashboard-playwright
           - base-blog
@@ -289,7 +288,6 @@ jobs:
         env:
           CI: 'true'
           SF_REUSE_PACKAGE_DIST: 'true'
-          SF_UI_BROWSER_SMOKE: ${{ matrix.scaffold == 'base' }}
 
   release-user-journey:
     name: Release user journey
@@ -407,8 +405,8 @@ jobs:
         if: steps.changes.outputs.changed == 'true'
         run: bash docker/consumer-smoke.sh
 
-  # One representative scaffold after an ordinary merge to `main` (#413).
-  # The full release matrix below runs only for a merged Version Packages commit.
+  # One representative scaffold after a merge to `main` (#413). For release
+  # candidates this is also the Base release profile, using the exact dist build.
   main-smoke:
     needs: quality
     # Keep the post-merge smoke visible even if an unrelated quality test fails.
@@ -426,5 +424,20 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
+      - name: Download exact-SHA package dist outputs for release Base smoke
+        if: needs.quality.outputs.release_candidate == 'true' && needs.quality.result == 'success'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: stable-release-dist-${{ github.sha }}
+          path: ${{ runner.temp }}/release-dist
+
+      - name: Restore package dist outputs for release Base smoke
+        if: needs.quality.outputs.release_candidate == 'true' && needs.quality.result == 'success'
+        run: tar -xzf "$RUNNER_TEMP/release-dist/packages-dist.tar.gz" -C "$GITHUB_WORKSPACE"
+
       - name: Scaffold test (base)
         run: bash scripts/test-scaffold.sh base
+        env:
+          CI: 'true'
+          SF_REUSE_PACKAGE_DIST: ${{ needs.quality.outputs.release_candidate == 'true' && needs.quality.result == 'success' }}
+          SF_UI_BROWSER_SMOKE: ${{ needs.quality.outputs.release_candidate == 'true' && needs.quality.result == 'success' }}

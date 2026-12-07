@@ -19,11 +19,12 @@ supplemental checks run once for that commit, not on ordinary merges. A
 maintainer then independently dispatches `.github/workflows/publish.yml` on
 `main`: select `channel=stable`, supply the merged `release_pr` number, and
 enter the exact confirmation `publish-stable`. The workflow verifies that PR,
-then queries the GitHub Actions API for successful required jobs and the built
-dist artifact from a completed **main push CI run for the same immutable merge
-SHA**. PR, dispatch, partial, or newer-SHA runs cannot authorize publication.
-It reuses the successful run's package dist outputs instead of rebuilding, then
-preflights tarballs and invokes the Changesets CLI directly using npm Trusted
+then queries the GitHub Actions API for job evidence and the built dist artifact
+from completed **main push CI runs for the same immutable merge SHA**. PR,
+dispatch, and newer-SHA runs cannot authorize publication. When exact proof and
+dist are available, it reuses them; for an older approved SHA or incomplete /
+expired evidence, it runs only the missing gates and/or rebuilds the exact-SHA
+dist before publication. It then preflights tarballs and invokes the Changesets CLI directly using npm Trusted
 Publishing (OIDC), with no persistent npm token. GitHub Release creation remains
 separately gated. Only after the exact-version consumer, published user journey,
 and compatibility-manifest golden path all pass does a separate finalizer
@@ -243,7 +244,7 @@ Validation cost sits where it belongs:
 |---------|------|
 | **Push to `main`** (`version-packages.yml`) | Changesets creates or updates the human-reviewed **Version Packages** PR. No npm publication or GitHub Release. |
 | **Pull request** (`ci.yml`) | install, lint, typecheck, OSV audit, Better Auth stack audit, generated-manifest freshness, build, Vitest. **No PostgreSQL, no scaffold, no user journey.** A new push cancels the previous run. |
-| **Push to `main`** (`ci.yml`) | Full quality + one representative scaffold. Only the exact merge commit of the bot's `Version Packages` PR also runs the 9-profile scaffold matrix, packed-artifact local journey, and release docs check. |
+| **Push to `main`** (`ci.yml`) | Full quality + one representative Base scaffold. Only the exact merge commit of the bot's `Version Packages` PR also runs the eight remaining scaffold profiles, Base browser smoke, packed-artifact local journey, and release docs check. |
 | **Merged Version Packages PR** | Stages candidates on `main`; no npm publishing. Its exact-SHA CI run supplies reusable validation proof and package dist artifacts. |
 | **Explicit stable `Publish` dispatch** (`publish.yml`) | Requires `main`, `channel=stable`, the merged `release_pr`, and `confirmation=publish-stable`; validates all required jobs and dist artifact for the exact merge SHA, then performs tarball preflight, npm publication, exact consumer checks, published journeys and golden path. It does not rerun source validation or package builds. |
 | **Weekly** (`ecosystem-drift.yml`) | the scaffolds (and the external journey) against the `latest` ecosystem, opening or updating a deduplicated drift issue on failure. No npm publication. |
@@ -271,12 +272,14 @@ smaller, version-scoped replacement has been tested against generated agents.
 
 ## Workflow gates
 
-On a merged Version Packages commit, `ci.yml` runs the full source validation,
-then release-only checks. The successful quality build archives package `dist`
-directories so the scaffold matrix and packed local journey consume the same
-build. Stable `publish.yml` queries the GitHub Actions API and requires a
-completed successful main-push run for the exact merge SHA, every required job,
-and its unexpired dist artifact. Before the first publication, the publisher:
+On a merged Version Packages commit, `ci.yml` runs full source validation and
+archives package `dist` directories. The existing `main-smoke` consumes that
+artifact as the Base release profile (including its browser smoke); the eight
+remaining scaffold profiles and packed local journeys reuse it. Stable
+`publish.yml` first queries the GitHub Actions API for exact-SHA evidence. If
+checks or dist are missing/expired, its recovery path reuses successful checks
+and runs only missing validation/build work against the reviewed source SHA.
+Before publication, the publisher:
 
 1. verifies the merged release PR, exact-SHA CI run, required job conclusions,
    and matching package-dist artifact;
@@ -304,11 +307,14 @@ and its unexpired dist artifact. Before the first publication, the publisher:
     npm, pushes their package tags, and creates GitHub Releases from matching
     package changelogs. The finalizer is idempotent.
 
-The full release-only prepublication validation on the immutable source SHA is
-performed once by main CI: nine scaffold profiles (with PostgreSQL for DB
-profiles), the external packed-artifact journey and one-command golden path,
-and the release documentation check. The publisher reuses this proof and the
-build artifact on every retry; it never trusts PR CI, a dispatch run, a newer
+The release-only prepublication validation on the immutable source SHA is
+normally performed once by main CI: Base via `main-smoke`, the eight remaining
+scaffold profiles (with PostgreSQL for DB profiles), packed-artifact journeys,
+and release documentation. The publisher reuses successful checks and build
+outputs on retries. For older approved releases lacking these jobs/artifacts,
+or when evidence/artifacts have expired, recovery runs only the missing work
+against that same SHA; publication remains blocked until every required gate
+succeeds. It never trusts PR CI, a dispatch run's unrelated source SHA, a newer
 commit, or a partial set of passing jobs. Canary remains an independent,
 explicit path with its existing validations.
 
@@ -324,16 +330,18 @@ versions. Third-party actions are pinned to commit SHAs.
 
 After an authentication/workflow fix, **do not rerun the previous GitHub Actions
 attempt**: that run uses its original workflow commit and publishing logic.
-Launch a fresh dispatch from `main` after the fix is merged. Before dispatching,
-wait for the main CI run on the reviewed release merge commit to finish its
-release-only validation jobs and upload the package-dist artifact. Run `Publish`
-on `main` with **Run workflow**, choosing `channel=stable`, entering the reviewed
+Launch a fresh dispatch from `main` after the fix is merged. Run `Publish` on
+`main` with **Run workflow**, choosing `channel=stable`, entering the reviewed
 merged release PR number and exact `confirmation: publish-stable`. The workflow
-checks the PR, then reuses successful exact-SHA CI jobs and dist outputs from
-that merge commit; it does not rerun the quality/scaffold/user-journey battery
-or rebuild packages on retries. A dispatch before CI proof is complete fails
-closed without publishing; dispatch again after it completes. This is valid for
-later approved release PRs using their own numbers.
+loads proof/recovery code from the current dispatch, while package sources and
+version authorization stay pinned to the original approved merge SHA. If exact
+main CI proof and an unexpired dist artifact exist, it reuses them. Otherwise,
+it reuses any successful checks for that SHA and runs the missing validations
+and/or one exact-SHA build. This also supports previously approved releases
+whose original CI predates the release-only jobs or artifacts; the historical
+#658 Dashboard smoke adjustment and pre-doc-lock fallback remain limited to the
+same previously reviewed commits/contents. No retry changes the approved
+version or source SHA. Publication cannot start until recovery succeeds.
 
 The publish job checks out the **immutable reviewed release commit** for the
 package sources, but loads the release planner and compatibility checks from

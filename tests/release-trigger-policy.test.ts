@@ -36,9 +36,13 @@ describe('explicit release authorization (#616)', () => {
 		}
 	});
 
-	it('reuses main CI proof and exact artifacts without adding release-only audit waivers', () => {
+	it('reuses exact-SHA proof and recovers missing evidence from the authorized dispatch', () => {
 		expect(workflow).toContain('actions: read');
 		expect(workflow).toContain('scripts/stable-release-proof.mjs');
+		expect(workflow).toContain("ref: ${{ github.sha }}");
+		expect(workflow).toContain("ref: ${{ needs.authorize-release.outputs.release_commit }}");
+		expect(workflow).toContain('scripts/stable-release-recovery.sh');
+		expect(workflow).toContain("needs.verify-release.result == 'success'");
 		expect(workflow).toContain('actions/download-artifact@');
 		expect(workflow).not.toContain('release-615-audit-waivers');
 		expect(workflow).not.toContain('Apply scoped audit waivers');

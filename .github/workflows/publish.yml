@@ -89,22 +89,93 @@ jobs:
     needs: authorize-release
     if: needs.authorize-release.result == 'success'
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: sf_dashboard_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     permissions:
       actions: read
       contents: read
     outputs:
+      recovery_mode: ${{ steps.proof.outputs.recovery_mode }}
       ci_run_id: ${{ steps.proof.outputs.ci_run_id }}
-      artifact_name: ${{ steps.proof.outputs.artifact_name }}
+      artifact_name: ${{ steps.proof.outputs.artifact_name || steps.recover.outputs.artifact_name }}
+      artifact_source: ${{ steps.recover.outputs.artifact_source || 'ci' }}
     steps:
+      # Load proof and recovery code from this authorized dispatch, not from an
+      # older release commit that may predate the current recovery implementation.
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
-          ref: ${{ needs.authorize-release.outputs.release_commit }}
-      - name: Verify exact-SHA main CI proof and package dist artifact
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Inspect exact-SHA main CI evidence
         id: proof
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_COMMIT: ${{ needs.authorize-release.outputs.release_commit }}
         run: node scripts/stable-release-proof.mjs "$RELEASE_COMMIT" "$GITHUB_REPOSITORY" >> "$GITHUB_OUTPUT"
+
+      - name: Checkout the immutable release sources for recovery
+        if: steps.proof.outputs.recovery_mode != 'reuse'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
+        with:
+          ref: ${{ needs.authorize-release.outputs.release_commit }}
+          path: release-source
+
+      - name: Setup Bun for recovery
+        if: steps.proof.outputs.recovery_mode != 'reuse'
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
+        with:
+          bun-version: 1.4.5
+
+      - name: Download existing exact-SHA dist for partial recovery
+        id: previous-artifact
+        if: steps.proof.outputs.recovery_mode == 'release-only' && steps.proof.outputs.artifact_name != ''
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ steps.proof.outputs.artifact_name }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ steps.proof.outputs.ci_run_id }}
+          path: ${{ runner.temp }}/release-dist
+
+      - name: Restore existing exact-SHA package outputs
+        id: restore
+        if: steps.previous-artifact.outcome == 'success'
+        continue-on-error: true
+        run: |
+          tar -xzf "$RUNNER_TEMP/release-dist/packages-dist.tar.gz" -C "$GITHUB_WORKSPACE/release-source"
+          echo 'restored=true' >> "$GITHUB_OUTPUT"
+
+      - name: Run only missing exact-SHA release validation/build work
+        id: recover
+        if: steps.proof.outputs.recovery_mode != 'reuse'
+        env:
+          RELEASE_COMMIT: ${{ needs.authorize-release.outputs.release_commit }}
+          RECOVERY_MODE: ${{ steps.proof.outputs.recovery_mode }}
+          MISSING_JOBS: ${{ steps.proof.outputs.missing_jobs }}
+          ARTIFACT_RESTORED: ${{ steps.restore.outputs.restored || 'false' }}
+        run: bash scripts/stable-release-recovery.sh "$RECOVERY_MODE" "$GITHUB_WORKSPACE/release-source" "$MISSING_JOBS" "$ARTIFACT_RESTORED"
+
+      - name: Upload recovered exact-SHA package outputs
+        if: steps.recover.outputs.artifact_source == 'dispatch'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: ${{ steps.recover.outputs.artifact_name }}
+          path: ${{ runner.temp }}/packages-dist.tar.gz
+          if-no-files-found: error
+          overwrite: true
+          retention-days: 90
 
   # Exact-SHA validation and build artifacts are verified before this job can
   # publish. This job carries the remaining release and post-publication gates.
@@ -159,7 +230,8 @@ jobs:
 
       # Consume the exact dist files built and validated by main CI for the
       # authorized release commit. No source rebuild occurs on a stable retry.
-      - name: Download exact-SHA package dist outputs
+      - name: Download exact-SHA dist outputs from CI proof
+        if: needs.verify-release.outputs.artifact_source == 'ci'
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
         with:
           name: ${{ needs.verify-release.outputs.artifact_name }}
@@ -168,7 +240,14 @@ jobs:
           run-id: ${{ needs.verify-release.outputs.ci_run_id }}
           path: ${{ runner.temp }}/release-dist
 
-      - name: Restore package dist outputs
+      - name: Download recovered exact-SHA dist outputs from this dispatch
+        if: needs.verify-release.outputs.artifact_source == 'dispatch'
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.verify-release.outputs.artifact_name }}
+          path: ${{ runner.temp }}/release-dist
+
+      - name: Restore exact-SHA package dist outputs
         run: tar -xzf "$RUNNER_TEMP/release-dist/packages-dist.tar.gz" -C "$GITHUB_WORKSPACE"
 
       - name: Verify OIDC publishing runtime

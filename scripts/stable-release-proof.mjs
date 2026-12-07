@@ -2,15 +2,14 @@
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-/** Required successful jobs in the exact main push CI run for a stable release. */
-export const REQUIRED_RELEASE_JOBS = [
-	'quality',
-	'docker-builder',
-	'main-smoke',
+/** Checks supplied by the existing main CI run and reused for any release SHA. */
+export const SHARED_CI_JOBS = ['quality', 'docker-builder', 'main-smoke'];
+
+/** Release-only checks attached to the Version Packages commit. */
+export const RELEASE_JOBS = [
 	'Release documentation',
 	'Release user journey',
 	...[
-		'base',
 		'dashboard',
 		'dashboard-playwright',
 		'base-blog',
@@ -22,6 +21,7 @@ export const REQUIRED_RELEASE_JOBS = [
 	].map((profile) => `Release scaffold (${profile})`)
 ];
 
+export const REQUIRED_RELEASE_JOBS = [...SHARED_CI_JOBS, ...RELEASE_JOBS];
 const API_ROOT = 'https://api.github.com';
 const apiHeaders = (token) => ({
 	Accept: 'application/vnd.github+json',
@@ -35,27 +35,47 @@ async function getJson(fetchImpl, url, token) {
 	return response.json();
 }
 
-/** Validate immutable commit/run metadata, every pre-publish gate, and its dist artifact. */
+/** Classify exact-SHA evidence without treating missing jobs/artifacts as success. */
 export function validateReleaseProof({ commit, run, jobs, artifacts }) {
 	if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('Release proof requires a full commit SHA.');
 	if (
-		run.head_sha !== commit || run.head_branch !== 'main' || run.event !== 'push' ||
-		run.status !== 'completed' || run.conclusion !== 'success'
-	) throw new Error(`No successful main push CI run exists for release commit ${commit}.`);
+		run.head_sha !== commit || run.head_branch !== 'main' || run.event !== 'push' || run.status !== 'completed'
+	) throw new Error(`No completed main push CI run exists for release commit ${commit}.`);
 
 	const successfulJobs = new Set(
 		jobs.filter((job) => job.status === 'completed' && job.conclusion === 'success').map((job) => job.name)
 	);
-	const missingJobs = REQUIRED_RELEASE_JOBS.filter((name) => !successfulJobs.has(name));
-	if (missingJobs.length) throw new Error(`Exact-SHA CI proof is missing successful job(s): ${missingJobs.join(', ')}.`);
-
 	const artifactName = `stable-release-dist-${commit}`;
 	const artifact = artifacts.find((item) => item.name === artifactName && !item.expired && item.size_in_bytes > 0);
-	if (!artifact) throw new Error(`Exact-SHA CI artifact ${artifactName} is missing, expired, or empty.`);
-	return { ci_run_id: String(run.id), artifact_name: artifactName };
+	const qualityPassed = successfulJobs.has('quality');
+	const releaseChecksMissing = REQUIRED_RELEASE_JOBS.filter((name) => !successfulJobs.has(name));
+
+	let recovery_mode;
+	if (qualityPassed && releaseChecksMissing.length === 0 && artifact) recovery_mode = 'reuse';
+	else if (qualityPassed && releaseChecksMissing.length === 0) recovery_mode = 'artifact-only';
+	else if (qualityPassed) recovery_mode = 'release-only';
+	else recovery_mode = 'full';
+
+	// Old approved commits have shared quality evidence but predate release-only
+	// jobs. Their Base smoke predates the browser variant, so recovery performs
+	// that missing check too. Keep this explicit until all eligible SHAs have
+	// current release-profile proof.
+	const hasReleaseScaffoldEvidence = RELEASE_JOBS.some((name) => name.startsWith('Release scaffold (') && successfulJobs.has(name));
+	const recoveryJobs = recovery_mode === 'full'
+		? [...REQUIRED_RELEASE_JOBS, 'Release scaffold (base)']
+		: recovery_mode === 'release-only'
+			? [...releaseChecksMissing, ...(!hasReleaseScaffoldEvidence ? ['Release scaffold (base)'] : [])]
+			: [];
+
+	return {
+		recovery_mode,
+		ci_run_id: String(run.id ?? ''),
+		artifact_name: artifact ? artifactName : '',
+		missing_jobs: recoveryJobs
+	};
 }
 
-/** Find the newest successful exact-SHA main-push run containing every release proof. */
+/** Find the strongest exact-SHA main-push evidence; never consult another SHA or event. */
 export async function findStableReleaseProof({ commit, repository, token, fetchImpl = fetch }) {
 	if (!/^[0-9a-f]{40}$/.test(commit)) throw new Error('Release proof requires a full commit SHA.');
 	if (!/^[^/]+\/[^/]+$/.test(repository)) throw new Error('Release proof requires owner/repository.');
@@ -68,29 +88,38 @@ export async function findStableReleaseProof({ commit, repository, token, fetchI
 		token
 	);
 	const candidates = runs
-		.filter((run) => run.head_sha === commit && run.head_branch === 'main' && run.event === 'push' && run.status === 'completed' && run.conclusion === 'success')
+		.filter((run) => run.head_sha === commit && run.head_branch === 'main' && run.event === 'push' && run.status === 'completed')
 		.sort((a, b) => Date.parse(b.updated_at ?? b.created_at) - Date.parse(a.updated_at ?? a.created_at));
 
-	const failures = [];
+	let best;
+	const rank = { full: 0, 'release-only': 1, 'artifact-only': 2, reuse: 3 };
 	for (const run of candidates) {
-		try {
-			const [{ jobs = [] }, { artifacts = [] }] = await Promise.all([
-				getJson(fetchImpl, `${API_ROOT}/repos/${repository}/actions/runs/${run.id}/jobs?per_page=100`, token),
-				getJson(fetchImpl, `${API_ROOT}/repos/${repository}/actions/runs/${run.id}/artifacts?per_page=100`, token)
-			]);
-			return validateReleaseProof({ commit, run, jobs, artifacts });
-		} catch (error) {
-			failures.push(error instanceof Error ? error.message : String(error));
-		}
+		const [{ jobs = [] }, { artifacts = [] }] = await Promise.all([
+			getJson(fetchImpl, `${API_ROOT}/repos/${repository}/actions/runs/${run.id}/jobs?per_page=100`, token),
+			getJson(fetchImpl, `${API_ROOT}/repos/${repository}/actions/runs/${run.id}/artifacts?per_page=100`, token)
+		]);
+		const proof = validateReleaseProof({ commit, run, jobs, artifacts });
+		if (!best || rank[proof.recovery_mode] > rank[best.recovery_mode]) best = proof;
+		if (proof.recovery_mode === 'reuse') return proof;
 	}
-	throw new Error(`No successful release-validation proof for ${commit}${failures.length ? `: ${failures.join(' | ')}` : '.'}`);
+
+	// No CI run exists for an authorized legacy SHA: the explicit publisher
+	// dispatch performs the complete current validation against that source SHA.
+	return best ?? {
+		recovery_mode: 'full',
+		ci_run_id: '',
+		artifact_name: '',
+		missing_jobs: REQUIRED_RELEASE_JOBS
+	};
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
 	const [, , commit, repository] = process.argv;
 	try {
 		const proof = await findStableReleaseProof({ commit, repository, token: process.env.GH_TOKEN });
-		for (const [key, value] of Object.entries(proof)) console.log(`${key}=${value}`);
+		for (const [key, value] of Object.entries(proof)) {
+			console.log(`${key}=${Array.isArray(value) ? value.join(',') : value}`);
+		}
 	} catch (error) {
 		console.error(error instanceof Error ? error.message : String(error));
 		process.exitCode = 1;

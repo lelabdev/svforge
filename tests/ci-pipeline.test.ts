@@ -86,9 +86,15 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 	});
 
 	it('runs remaining stable prepublish validation only for the exact Version Packages merge', () => {
-		for (const profile of SCAFFOLD_PROFILES) {
+		for (const profile of SCAFFOLD_PROFILES.filter((profile) => profile !== 'base')) {
 			expect(ci, profile).toMatch(new RegExp(`^\\s*- ${profile}$`, 'm'));
 		}
+		expect(jobBlock(ci, 'release-scaffolds')).not.toMatch(/^\s*- base$/m);
+		const mainSmoke = jobBlock(ci, 'main-smoke');
+		expect(mainSmoke).toContain('Download exact-SHA package dist outputs for release Base smoke');
+		expect(mainSmoke).toContain('SF_REUSE_PACKAGE_DIST:');
+		expect(mainSmoke).toContain('SF_UI_BROWSER_SMOKE:');
+		expect(mainSmoke).toContain('bash scripts/test-scaffold.sh base');
 		expect(ci).toContain('commits/$GITHUB_SHA/pulls?per_page=100');
 		expect(ci).toContain('Release scaffold (${{ matrix.scaffold }})');
 		expect(ci).toContain('bash scripts/test-scaffold.sh ${{ matrix.scaffold }}');
@@ -183,13 +189,13 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 		expect(scaffoldScript).not.toContain('Vite build gate rejects duplicated Skeleton primitives');
 	});
 
-	it('runs UI browser smoke on a generated base scaffold only in the release battery', () => {
+	it('runs the Base UI browser smoke through main-smoke for release candidates', () => {
 		expect(scaffoldScript).toContain('if [ "$TEMPLATE" = "base" ] && [ "${SF_UI_BROWSER_SMOKE:-}" = "true" ]; then');
 		expect(scaffoldScript).toContain('bun add --dev @playwright/test');
 		expect(scaffoldScript).toContain('cp "$REPO_ROOT/scripts/ui-browser-smoke.test.mjs" e2e/ui-browser-smoke.test.mjs');
 		expect(scaffoldScript).toContain('bunx playwright test --config playwright.ui-smoke.config.mjs --project=chromium');
-		expect(jobBlock(ci, 'main-smoke')).not.toContain('SF_UI_BROWSER_SMOKE');
-		expect(jobBlock(ci, 'release-scaffolds')).toContain("SF_UI_BROWSER_SMOKE: ${{ matrix.scaffold == 'base' }}");
+		expect(jobBlock(ci, 'main-smoke')).toContain('SF_UI_BROWSER_SMOKE: ${{ needs.quality.outputs.release_candidate');
+		expect(jobBlock(ci, 'release-scaffolds')).not.toContain("matrix.scaffold == 'base'");
 		expect(scaffoldScript).toContain('if [ "$TEMPLATE" = "dashboard-playwright" ] && [ "${CI:-}" = "true" ]; then');
 		expect(scaffoldScript).toContain('bunx playwright test e2e/auth.test.ts e2e/user-crud.test.ts e2e/users-dialog.test.ts e2e/navigation.test.ts --project=chromium');
 		expect(scaffoldScript).toContain('file:$REPO_ROOT/packages/blog');
