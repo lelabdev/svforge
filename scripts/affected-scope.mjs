@@ -569,9 +569,9 @@ export function stripEmbeddedLiteralContent(source) {
 }
 
 /**
- * A workspace SOURCE module never consumes another workspace's built output,
- * and it embeds generated file contents as string literals: a `import(` inside
- * such a literal is data, not code. Signalling it would demand every `dist`.
+ * A workspace SOURCE module may import built package entrypoints. Its actual
+ * import syntax is retained for package dependency analysis; embedded generated
+ * file contents remain string data and are not interpreted as executable code.
  */
 function sourceModuleRequirement(relativePath, source, workspaces) {
 	if (!/^packages\/[^/]+\/src\//.test(relativePath)) return null;
