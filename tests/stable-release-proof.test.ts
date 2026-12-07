@@ -1,3 +1,7 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it, vi } from 'vitest';
 import {
 	findStableReleaseProof,
@@ -7,6 +11,7 @@ import {
 	validateReleaseProof
 } from '../scripts/stable-release-proof.mjs';
 
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const COMMIT = 'a'.repeat(40);
 const RUN_ID = 123456;
 const run = { id: RUN_ID, head_sha: COMMIT, head_branch: 'main', event: 'push', status: 'completed', conclusion: 'success' };
@@ -55,6 +60,25 @@ describe('exact-SHA stable release proof and recovery (#734)', () => {
 		['incomplete run', { ...run, status: 'in_progress' }]
 	])('rejects %s as exact-SHA evidence', (_case, invalidRun) => {
 		expect(() => validateReleaseProof({ commit: COMMIT, run: invalidRun, jobs, artifacts })).toThrow();
+	});
+
+	it('keeps the approved legacy Base validation harness compatible during recovery', () => {
+		const legacySha = '5595d645d5ed78afdfbd54c33f7bddef1483fcaf';
+		const gitShow = (path: string) =>
+			execFileSync('git', ['show', `${legacySha}:${path}`], { cwd: ROOT, encoding: 'utf8' });
+		const legacyPackage = JSON.parse(gitShow('packages/svforge/templates/base/package.json')) as {
+			scripts: Record<string, string>;
+		};
+		const legacyHarness = gitShow('scripts/test-scaffold.sh');
+		const recovery = readFileSync(resolve(ROOT, 'scripts/stable-release-recovery.sh'), 'utf8');
+
+		expect(legacyPackage.scripts.check).toContain('node svforge-check.mjs');
+		expect(legacyPackage.scripts['check:design']).toBeUndefined();
+		expect(legacyHarness).not.toContain('SVFORGE_EXCLUDE_SHOWCASE');
+		expect(legacyHarness).not.toContain('check:design');
+		expect(recovery).not.toContain('cp "$CURRENT_ROOT/scripts/test-scaffold.sh"');
+		expect(recovery).not.toContain('cp "$CURRENT_ROOT/scripts/test-user-journey.sh"');
+		expect(recovery).not.toContain('cp "$CURRENT_ROOT/scripts/user-journey.mjs"');
 	});
 
 	it('recovers the approved legacy SHA by reusing shared CI and running only absent release checks', () => {

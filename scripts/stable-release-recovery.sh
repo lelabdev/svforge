@@ -5,25 +5,13 @@ MODE=${1:?recovery mode required}
 SOURCE=${2:?release source directory required}
 MISSING_JOBS=${3:-}
 ARTIFACT_RESTORED=${4:-false}
-CURRENT_ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 cd "$SOURCE"
 
-# Use the validation helpers from the current authorized dispatch while keeping
-# package sources, manifests, tests and lockfiles at the reviewed release SHA.
-for file in \
-	scripts/test-scaffold.sh \
-	scripts/test-user-journey.sh \
-	scripts/user-journey.mjs \
-	scripts/check-generated.mjs \
-	scripts/check-release-docs.mjs \
-	scripts/better-auth-version.mjs \
-	scripts/better-auth-audit.mjs; do
-	mkdir -p "$(dirname "$file")"
-	cp "$CURRENT_ROOT/$file" "$file"
-done
-chmod +x scripts/test-scaffold.sh scripts/test-user-journey.sh
+# Run the validation harness and its helper scripts from the approved release
+# commit. Replacing them with current dispatch scripts would apply later
+# requirements (for example #715 and #723) to immutable older source.
 # An approved older release lost this Git executable bit; retain the existing
-# recovery behavior without changing the commit or any package source bytes.
+# narrowly scoped recovery behavior without changing package source bytes.
 chmod +x packages/svforge/bin/svforge.mjs
 
 bun install --frozen-lockfile --ignore-scripts
