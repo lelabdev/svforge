@@ -26,8 +26,8 @@ export default defineAddon({
 			return;
 		}
 
-		sv.dependency('ws', '^8.21.3');
-		sv.devDependency('@types/ws', '^8.5.14');
+		sv.dependency('ws', '^8.23.1');
+		sv.devDependency('@types/ws', '^8.18.2');
 
 		const context = planAddonContext(cwd, { moduleId: 'realtime', capability: 'realtime (WebSocket)', pattern: 'src/lib/server/realtime/' });
 		if (!context.ok) {

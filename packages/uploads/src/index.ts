@@ -58,9 +58,9 @@ export default defineAddon({
 		for (const warning of gate.warnings) console.warn(`[svforge] ${warning}`);
 
 
-		sv.dependency('@aws-sdk/client-s3', '^3.1111.0');
-		sv.dependency('@aws-sdk/s3-presigned-post', '^3.1111.0');
-		sv.dependency('@aws-sdk/s3-request-presigner', '^3.1111.0');
+		sv.dependency('@aws-sdk/client-s3', '^3.1185.0');
+		sv.dependency('@aws-sdk/s3-presigned-post', '^3.1185.0');
+		sv.dependency('@aws-sdk/s3-request-presigner', '^3.1185.0');
 
 		// Paraglide messages (#239) + manifest (#234): PLANNED in memory before
 		// any write (#324) — one invalid catalog or manifest cancels the whole
@@ -120,8 +120,8 @@ export default defineAddon({
 		// Test pack needs vitest + a test script in the target project (#182)
 		if (options.testpack) {
 			// #674: the testpack uses the SAME runner as the scaffold (Base authority).
-			sv.devDependency('vitest', '^5.0.0');
-			sv.devDependency('jsdom', '^29.1.1');
+			sv.devDependency('vitest', '^5.1.2');
+			sv.devDependency('jsdom', '^31.0.1');
 			sv.file('package.json', (content) => {
 				if (!content) return content;
 				// #331: JSON transformation, not a string includes — any package

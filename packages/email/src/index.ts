@@ -23,7 +23,7 @@ export default defineAddon({
 		if (!isKit) unsupported('SVForge Email requires SvelteKit');
 	},
 	run: ({ sv, cancel, cwd }) => {
-		sv.dependency('resend', '^6.20.0');
+		sv.dependency('resend', '^6.42.0');
 		const context = planAddonContext(cwd, { moduleId: 'email', capability: 'email (Resend)', pattern: 'src/lib/server/email.ts' });
 		if (!context.ok) {
 			cancel(context.error);

@@ -27,8 +27,8 @@
 		"sveltekit"
 	],
 	"devDependencies": {
-		"tsdown": "^0.22.14",
-		"typescript": "^6.0.3"
+		"tsdown": "0.23.8",
+		"typescript": "6.0.3"
 	},
 	"scripts": {
 		"build": "bunx tsdown"

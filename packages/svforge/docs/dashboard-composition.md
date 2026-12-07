@@ -43,12 +43,12 @@ Two behaviours are asserted separately because they are the risky ones: the offi
 
 Shared runtime packages are declared by Base **once**; Dashboard has no independent declaration and cannot override a shared range. The audit compares the declarations each mode makes and fails on any divergence.
 
-**There is no remaining exception (phase 3, #674).** Vitest is harmonised on the Base version (`^5.0.0`):
+**There is no remaining exception (phase 3, #674).** Vitest is harmonised on the Base version (`^5.1.2`):
 
-- `modes/dashboard.ts` no longer declares Vitest — it inherits the canonical Base declaration and only adds its Dashboard-specific testing libraries (`@testing-library/*`, `jsdom`);
-- `packages/svforge/templates/dashboard/package.json` mirrors the composer (`^5.0.0`);
-- the optional uploads testpack declares the same `^5.0.0` instead of downgrading the runner;
-- `docker/builder.bun.lock` was regenerated with the documented Bun 1.3.14 procedure and validated by `docker/builder-smoke.sh` (build, frozen reinstall no-op, runtime imports).
+- `modes/dashboard.ts` no longer declares Vitest — it inherits the canonical Base declaration (`^5.1.2`) and only adds its Dashboard-specific testing libraries (`@testing-library/*`, `jsdom`);
+- `packages/svforge/templates/dashboard/package.json` mirrors the composer (`^5.1.2`);
+- the optional uploads testpack declares the same `^5.1.2` instead of downgrading the runner;
+- `docker/builder.bun.lock` was regenerated with the documented Bun 1.4.5 procedure and validated by `docker/builder-smoke.sh` (build, frozen reinstall no-op, runtime imports).
 
 The Dashboard sequential DB test config (`vitest.config.ts`, `pool: forks`/`singleFork`-style isolation) is unchanged and was validated on Vitest 5 against a real PostgreSQL 17.2: the generated Dashboard suite runs **10 files / 46 tests** green, and the `dashboard-integrations` composition (oauth + email + uploads testpack) runs **11 files / 53 tests** green, including the uploads security pack.
 

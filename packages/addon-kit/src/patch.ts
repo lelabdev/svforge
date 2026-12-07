@@ -15,6 +15,7 @@
  * (their files contain the old, precise pattern but no marker).
  */
 
+
 /** The exact marker string injected alongside an SVForge patch. */
 export function svforgePatchMarker(patchId: string): string {
 	return `svforge:patch:${patchId}`;

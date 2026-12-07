@@ -192,19 +192,19 @@ export function applyDashboardMode(
 	// Auth/DB foundation (#547): the official `sv add drizzle better-auth`
 	// integrations own the packages, the schema generation script and their
 	// versions. SVForge only declares what its own domain code needs.
-	sv.dependency('zod', '^4.3.5'); // schemas.ts — explicit, not transitive via better-auth (#192)
+	sv.dependency('zod', '^4.6.7'); // schemas.ts — explicit, not transitive via better-auth (#192)
 
 	// Dashboard test baseline (#180). Vitest itself is NOT declared here: the
 	// canonical Base delivery already declares the shared version, and #674
 	// forbids a mode from overriding it. Only the Dashboard-specific testing
 	// libraries are added.
-	sv.devDependency('@testing-library/jest-dom', '^6.9.1');
-	sv.devDependency('@testing-library/svelte', '^5.3.1');
-	sv.devDependency('jsdom', '^29.1.1');
+	sv.devDependency('@testing-library/jest-dom', '^8.0.0');
+	sv.devDependency('@testing-library/svelte', '^5.4.2');
+	sv.devDependency('jsdom', '^31.0.1');
 
 	if (testing === 'playwright') {
 		// Full browser profile is explicitly opt-in (#181)
-		sv.devDependency('@playwright/test', '^1.52.0');
+		sv.devDependency('@playwright/test', '^1.65.2');
 	}
 
 	// Add the advertised scripts to the generated dashboard (#325): the DB

@@ -28,7 +28,7 @@ export default defineAddon({
 			return;
 		}
 
-		sv.dependency('force-graph', '^1.51.4');
+		sv.dependency('force-graph', '^1.52.1');
 
 		// Showcase copy (#586): the demo route is localized, so both catalogs get
 		// its keys. Planned in memory first (#324): one invalid catalog cancels

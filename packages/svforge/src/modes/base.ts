@@ -252,23 +252,72 @@ export interface BaseDeliveryOptions {
 	exclude?: ReadonlySet<string>;
 }
 
+const SCAFFOLD_FRAMEWORK_RANGES: Readonly<Record<string, string>> = {
+	'@sveltejs/kit': '^3.5.0',
+	'@sveltejs/vite-plugin-svelte': '^7.3.3',
+	'@sveltejs/adapter-auto': '^9.0.0',
+	'@sveltejs/adapter-node': '^6.0.6',
+	svelte: '^5.60.2',
+	vite: '^8.4.1',
+	'@inlang/paraglide-js': '^3.5.0',
+	'@skeletonlabs/skeleton': '^5.0.7',
+	'@skeletonlabs/skeleton-svelte': '^5.0.7',
+	'svelte-check': '^4.7.9'
+};
+
+/**
+ * sv@1.7.1 still emits lower compatible-minor scaffold ranges than the stack
+ * certified by this release. Refresh those generated defaults on Kit 3 while
+ * retaining user-selected newer versions and leaving Kit 2 projects untouched.
+ */
+export function reconcileScaffoldFrameworkDependencies(content: string): string {
+	const pkg = JSON.parse(content) as Record<string, unknown>;
+	const dependencies = { ...((pkg.dependencies as Record<string, string> | undefined) ?? {}) };
+	const devDependencies = { ...((pkg.devDependencies as Record<string, string> | undefined) ?? {}) };
+	const kitRange = dependencies['@sveltejs/kit'] ?? devDependencies['@sveltejs/kit'];
+	if (Number(/^[~^]?([0-9]+)/.exec(kitRange ?? '')?.[1]) !== 3) return content;
+
+	const compare = (left: string, right: string): number[] | undefined => {
+		const match = /^[~^=]?([0-9]+)\.([0-9]+)\.([0-9]+)/.exec(left);
+		const target = /^[~^=]?([0-9]+)\.([0-9]+)\.([0-9]+)/.exec(right);
+		return match && target ? [1, 2, 3].map((index) => Number(match[index]) - Number(target[index])) : undefined;
+	};
+	for (const [name, target] of Object.entries(SCAFFOLD_FRAMEWORK_RANGES)) {
+		const existing = dependencies[name] ?? devDependencies[name];
+		if (!existing) continue;
+		const difference = compare(existing, target);
+		if (difference && difference.some((part) => part !== 0) && difference.find((part) => part !== 0)! < 0) {
+			if (dependencies[name] !== undefined) dependencies[name] = target;
+			else devDependencies[name] = target;
+		}
+	}
+	// The official add-ons can leave the same runtime package in both groups;
+	// preserve the runtime ownership and remove only the duplicate dev entry.
+	if (dependencies['@skeletonlabs/skeleton-svelte']) delete devDependencies['@skeletonlabs/skeleton-svelte'];
+	if (dependencies['@inlang/paraglide-js']) delete devDependencies['@inlang/paraglide-js'];
+	pkg.dependencies = dependencies;
+	pkg.devDependencies = devDependencies;
+	return `${JSON.stringify(pkg, null, '\t')}\n`;
+}
+
 export function deliverBaseScaffold(sv: SvApi, options: BaseDeliveryOptions): BaseDelivery {
 	const { files, rootFiles = {}, hooks = 'none', exclude } = options;
 	const deliveredFiles = Object.fromEntries(Object.entries(files).filter(([path]) => !exclude?.has(path)));
 	const deliveredRootFiles = Object.fromEntries(Object.entries(rootFiles).filter(([path]) => !exclude?.has(path)));
 	// Baseline Vitest (#235): deliver the runnable test baseline. The
 	// devDependency + script mirror the template package.json (vitest ^5.0.0).
-	sv.devDependency('vitest', '^5.0.0');
+	sv.devDependency('vitest', '^5.1.2');
 
 	// Node types (#271): the Paraglide server runtime (generated
 	// src/lib/paraglide/server.js) imports async_hooks — svelte-check fails
 	// without @types/node in the generated project (the template package.json
 	// reference is not enough, the dependency must be declared at scaffold).
-	sv.devDependency('@types/node', '^22');
+	sv.devDependency('@types/node', '^26.6.11');
 
 	// Paraglide i18n (#239): compiler-first FR/EN messages, official Svelte
-	// integration. The vite plugin generates src/lib/paraglide at build time.
-	sv.dependency('@inlang/paraglide-js', '^2.24.0');
+	// integration. The CLI/plugin are build tooling and the official add-on
+	// declares them as devDependencies in generated projects.
+	sv.devDependency('@inlang/paraglide-js', '^3.5.0');
 
 	// Add runnable test, type-check and lint/format scripts to the generated
 	// project. The eslint + prettier devDependencies are injected by index.ts
@@ -283,7 +332,8 @@ export function deliverBaseScaffold(sv: SvApi, options: BaseDeliveryOptions): Ba
 	sv.file('package.json', (content: string) => {
 		const conflict = libImportMappingConflict(content);
 		if (conflict) throw new Error(conflict);
-		const pkg = JSON.parse(content);
+		const reconciled = reconcileScaffoldFrameworkDependencies(content);
+		const pkg = JSON.parse(reconciled);
 		pkg.imports = {
 			...(pkg.imports && typeof pkg.imports === 'object' ? pkg.imports : {}),
 			'#lib/*': pkg.imports?.['#lib/*'] ?? SVFORGE_LIB_IMPORT_MAPPING
@@ -306,7 +356,7 @@ export function deliverBaseScaffold(sv: SvApi, options: BaseDeliveryOptions): Ba
 // Keep the existing optional Git-hook integration, but invoke the focused
 	// design checker without making cosmetic warnings an enforcement policy.
 	if (hooks === 'lefthook') {
-		sv.devDependency('lefthook', '^2.0.13');
+		sv.devDependency('lefthook', '^2.3.1');
 		sv.file('.lefthook.yml', () => `pre-commit:\n  commands:\n    svforge-design:\n      glob: '*.{svelte,html}'\n      run: node svforge-check.mjs\n`);
 		sv.file('package.json', (content: string) => {
 			const pkg = JSON.parse(content);

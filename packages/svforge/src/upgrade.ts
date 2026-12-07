@@ -178,6 +178,14 @@ const PLAYWRIGHT_MANIFEST_PATHS = Object.keys(dashboardFiles).filter(
 	(path) => path === '/playwright.config.ts' || path.startsWith('/e2e/')
 );
 
+/** Existing dependencies belong to the consumer; upgrades never reinterpret or replace them. */
+function hasMdsvexDeclaration(projectRoot: string): boolean {
+	const pkg = readPackageJson(projectRoot).json;
+	const dependencies = pkg.dependencies as Record<string, string> | undefined;
+	const devDependencies = pkg.devDependencies as Record<string, string> | undefined;
+	return Boolean(dependencies?.mdsvex ?? devDependencies?.mdsvex);
+}
+
 /**
  * Upgrade an SVForge recipe (base, dashboard or one of the 13 modules) in a
  * project. Plans first, prints nothing, writes only after the plan succeeds.
@@ -222,14 +230,18 @@ export async function upgrade(
 
 	const tracking = loadTrackingFile(projectRoot);
 	const fromVersion = tracking[moduleName]?.version ?? null;
-	const plan = planUpgrade(recipe, projectRoot, { force: options.force, tracking, exclusions });
+	const existingBlogMdsvex = moduleName === 'blog' && hasMdsvexDeclaration(projectRoot);
+	const effectiveRecipe = existingBlogMdsvex
+		? { ...recipe, dependencies: recipe.dependencies?.filter((dependency) => dependency.name !== 'mdsvex') }
+		: recipe;
+	const plan = planUpgrade(effectiveRecipe, projectRoot, { force: options.force, tracking, exclusions });
 	const changes = entriesBetween(RELEASE_NOTES, changelogPackageOf(moduleName), fromVersion, targetVersion);
 
 	if (options.dryRun) {
 		return toResult(moduleName, targetVersion, plan, changes, { dryRun: true, applied: 0, rolledBack: false });
 	}
 
-	const applied = applyPlan(recipe, plan, projectRoot, { dryRun: false });
+	const applied = applyPlan(effectiveRecipe, plan, projectRoot, { dryRun: false });
 	return toResult(moduleName, targetVersion, plan, changes, { ...applied, dryRun: false });
 }
 

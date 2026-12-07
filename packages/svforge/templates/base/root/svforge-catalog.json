@@ -26,7 +26,7 @@
 		}
 	},
 	"skeletonSource": "@skeletonlabs/skeleton-svelte",
-	"skeletonPrimitives": ["Accordion","AppBar","Avatar","Carousel","Collapsible","Combobox","DatePicker","Dialog","FileUpload","FloatingPanel","Listbox","LocaleProvider","Marquee","Menu","Navigation","Pagination","Popover","Portal","Progress","QrCode","RatingGroup","SegmentedControl","Slider","Steps","Switch","Tabs","TagsInput","Toast","ToggleGroup","Tooltip","TreeView"],
+	"skeletonPrimitives": [],
 	"rules": {
 		"reuseFirst": "Prefer reuse over invention. Coherence > originality on first pass.",
 		"defaultFirst": "Pass style props (size, variant, color) only when the context genuinely differs; equivalent page-header actions keep the shared Button defaults.",

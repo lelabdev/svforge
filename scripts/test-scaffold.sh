@@ -8,7 +8,7 @@
 # - Uses `file:` so sv resolves the addon from ./packages/svforge (local build),
 #   NOT the published npm package (which lacks local changes).
 # - All addon options are passed explicitly (template + testing + hooks) so sv never prompts.
-# - The default SV_CMD uses workspace-pinned sv@1.1.1; the canary overrides it
+# - The default SV_CMD uses workspace-pinned sv@1.7.1; the canary overrides it
 #   with the ecosystem's latest CLI.
 # - The dashboard needs a .env at build time (auth/db modules are evaluated);
 #   release/canary database profiles use real PostgreSQL and require schema push.
@@ -172,10 +172,10 @@ fi
 # Blog module on top of base (#185): mdsvex must integrate via vite.config.ts
 # (no svelte.config.js in modern sv create) and the scaffold must build.
 if [ "$TEMPLATE" = "base-blog" ]; then
-	$SV_CMD add "file:$REPO_ROOT/packages/blog" --install "$SF_PM" --no-download-check
+	$SV_CMD add "mdsvex=plugins:none" "file:$REPO_ROOT/packages/blog" --install "$SF_PM" --no-download-check --no-git-check
 	# mdsvex wired in vite.config.ts?
 	grep -q "mdsvex" vite.config.ts || { echo "❌ mdsvex missing in vite.config.ts (#185)"; exit 1; }
-	grep -q "extensions: \['.svelte', '.md'\]" vite.config.ts || { echo "❌ .md extension missing (#185)"; exit 1; }
+	grep -q "mdsvex({ extensions: \['.svx', '.md'\] })" vite.config.ts || { echo "❌ MDsveX Vite plugin missing (#185)"; exit 1; }
 	# welcome.md post delivered and compiled by mdsvex
 	test -f src/posts/welcome.md || { echo "❌ src/posts/welcome.md missing"; exit 1; }
 	# transport hook delivered (#293): the MDsveX component crosses the data

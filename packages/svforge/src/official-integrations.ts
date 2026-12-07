@@ -6,12 +6,12 @@
  * `sv add svforge=template:<base|dashboard>` therefore only works after those
  * add-ons ran in the same project.
  *
- * The published `sv` (1.1.1) cannot express conditional add-on dependencies
- * with options (`setup()` does not receive the add-on options — upstream
- * sveltejs/cli#1419 is still open), so SVForge detects the missing official
- * output BEFORE writing anything and cancels with the exact supported manual
- * sequence. `svforge create` remains the one-command path: it runs the
- * official add-ons first.
+ * The pinned `sv` (1.7.1) supports conditional add-on dependencies via
+ * `dependsOn()` in setup (shipped in sv 1.6.0; sveltejs/cli#1419). SVForge has
+ * not adopted that composition contract here yet; integration is tracked in
+ * #645. SVForge still detects missing official output BEFORE writing anything
+ * and cancels with the exact supported manual sequence. `svforge create`
+ * remains the one-command path: it runs the official add-ons first.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';

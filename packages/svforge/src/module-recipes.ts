@@ -35,7 +35,7 @@ export const MODULE_RECIPE_DATA: Record<string, ModuleRecipeData> = {
     "dependencies": [
       {
         "name": "mdsvex",
-        "range": "^0.12.8",
+        "range": "^1.2.0",
         "dev": false
       }
     ],
@@ -71,7 +71,7 @@ export const MODULE_RECIPE_DATA: Record<string, ModuleRecipeData> = {
     "dependencies": [
       {
         "name": "@thisux/sveltednd",
-        "range": "^0.7.0",
+        "range": "^0.8.0",
         "dev": false
       }
     ],
@@ -88,7 +88,7 @@ export const MODULE_RECIPE_DATA: Record<string, ModuleRecipeData> = {
     "dependencies": [
       {
         "name": "resend",
-        "range": "^6.20.0",
+        "range": "^6.42.0",
         "dev": false
       }
     ],
@@ -107,7 +107,7 @@ export const MODULE_RECIPE_DATA: Record<string, ModuleRecipeData> = {
     "dependencies": [
       {
         "name": "force-graph",
-        "range": "^1.51.4",
+        "range": "^1.52.1",
         "dev": false
       }
     ],
@@ -161,12 +161,12 @@ export const MODULE_RECIPE_DATA: Record<string, ModuleRecipeData> = {
     "dependencies": [
       {
         "name": "@types/ws",
-        "range": "^8.5.14",
+        "range": "^8.18.2",
         "dev": true
       },
       {
         "name": "ws",
-        "range": "^8.21.3",
+        "range": "^8.23.1",
         "dev": false
       }
     ],
@@ -183,22 +183,22 @@ export const MODULE_RECIPE_DATA: Record<string, ModuleRecipeData> = {
     "dependencies": [
       {
         "name": "@tiptap/core",
-        "range": "^3.30.1",
+        "range": "^3.35.1",
         "dev": false
       },
       {
         "name": "@tiptap/extension-link",
-        "range": "^3.30.1",
+        "range": "^3.35.1",
         "dev": false
       },
       {
         "name": "@tiptap/extension-underline",
-        "range": "^3.30.1",
+        "range": "^3.35.1",
         "dev": false
       },
       {
         "name": "@tiptap/starter-kit",
-        "range": "^3.30.1",
+        "range": "^3.35.1",
         "dev": false
       }
     ],
@@ -240,17 +240,17 @@ export const MODULE_RECIPE_DATA: Record<string, ModuleRecipeData> = {
     "dependencies": [
       {
         "name": "@aws-sdk/client-s3",
-        "range": "^3.1111.0",
+        "range": "^3.1185.0",
         "dev": false
       },
       {
         "name": "@aws-sdk/s3-presigned-post",
-        "range": "^3.1111.0",
+        "range": "^3.1185.0",
         "dev": false
       },
       {
         "name": "@aws-sdk/s3-request-presigner",
-        "range": "^3.1111.0",
+        "range": "^3.1185.0",
         "dev": false
       }
     ],

@@ -1,5 +1,11 @@
+import { createRequire } from 'node:module';
 import { defineAddon, defineAddonOptions } from 'sv';
-import { checkModuleCapabilities, planCatalogMerges, planAddonContext, hasPatchApplied } from '@svforge/addon-kit';
+import {
+	checkModuleCapabilities,
+	planCatalogMerges,
+	planAddonContext,
+	hasPatchApplied
+} from '@svforge/addon-kit';
 import { svforgePatchMarker } from '@svforge/addon-kit';
 import { files } from './templates';
 
@@ -138,6 +144,143 @@ export function patchSvelteConfigMdsvex(content: string): string {
 		.replace(/kit:\s*\{/, "preprocess: [mdsvex({ extensions: ['.md'] })],\n\tkit: {");
 }
 
+type AstNode = { type: string; [key: string]: unknown };
+type AstArray = AstNode & { type: 'ArrayExpression'; elements: (AstNode | null)[] };
+type AstObject = AstNode & { type: 'ObjectExpression'; properties: AstNode[] };
+type AstCall = AstNode & { type: 'CallExpression'; callee: AstNode; arguments: AstNode[] };
+type AstProperty = AstNode & { type: 'Property'; value: AstNode; computed?: boolean; kind?: string };
+type SvJsUtilities = {
+	imports: { find: (ast: AstNode, options: { name: string; from: string }) => { alias?: string } };
+	vite: {
+		getConfig: (ast: AstNode) => AstObject;
+		configProperty: (ast: AstNode, config: AstObject, options: { name: string; fallback: AstNode }) => AstNode;
+	};
+	array: { create: () => AstArray; append: (node: AstArray, element: string) => void };
+	object: {
+		create: (properties: Record<string, unknown>) => AstObject;
+		property: (node: AstObject, options: { name: string; fallback: AstArray }) => AstNode;
+		propertyName: (property: AstNode) => string | undefined;
+	};
+};
+type SvUtils = {
+	transforms: {
+		script: (callback: (file: { ast: AstNode; js: SvJsUtilities }) => void | false, options?: { onError: (error: unknown) => void }) => (content: string) => string | false;
+	};
+};
+
+// Resolve SV's own utilities from its package location: sv-utils is a runtime
+// dependency of the pinned CLI, not an additional dependency of Blog consumers.
+const requireFromSv = createRequire(import.meta.resolve('sv'));
+const { transforms } = requireFromSv('@sveltejs/sv-utils') as SvUtils;
+
+function warnMdsvexExtensions(): void {
+	console.warn('[svforge-blog] Could not safely add .md to the existing MDsveX Vite plugin. Ensure its extensions include .md so Blog posts compile.');
+}
+
+function extendExistingMdsvexPlugin(): (content: string) => string | false {
+	return transforms.script(({ ast, js }) => {
+		const importedMdsvex = js.imports.find(ast, { name: 'mdsvex', from: 'mdsvex' });
+		if (!importedMdsvex.alias) {
+			warnMdsvexExtensions();
+			return false;
+		}
+
+		const config = js.vite.getConfig(ast);
+		const plugins = js.vite.configProperty(ast, config, {
+			name: 'plugins',
+			fallback: js.array.create()
+		});
+		if (plugins.type !== 'ArrayExpression') {
+			warnMdsvexExtensions();
+			return false;
+		}
+		const mdsvexPlugin = (plugins as AstArray).elements.find((plugin): plugin is AstCall =>
+			plugin?.type === 'CallExpression' &&
+			(plugin.callee as AstNode).type === 'Identifier' &&
+			(plugin.callee as AstNode).name === importedMdsvex.alias
+		);
+		if (!mdsvexPlugin) {
+			warnMdsvexExtensions();
+			return false;
+		}
+
+		if (mdsvexPlugin.arguments.length === 0) {
+			const options = js.object.create({});
+			const extensions = js.object.property(options, {
+				name: 'extensions',
+				fallback: js.array.create()
+			});
+			js.array.append(extensions as AstArray, '.svx');
+			js.array.append(extensions as AstArray, '.md');
+			mdsvexPlugin.arguments.push(options);
+			return;
+		}
+
+		if (mdsvexPlugin.arguments.length !== 1) {
+			warnMdsvexExtensions();
+			return false;
+		}
+		const options = mdsvexPlugin.arguments[0];
+		if (options.type !== 'ObjectExpression' || (options as AstObject).properties.some((property) =>
+			property.type === 'SpreadElement' ||
+			(property.type === 'Property' && (property as AstProperty).computed === true && !js.object.propertyName(property))
+		)) {
+			warnMdsvexExtensions();
+			return false;
+		}
+
+		const extensionProperties = (options as AstObject).properties.filter((property): property is AstProperty =>
+			property.type === 'Property' && js.object.propertyName(property) === 'extensions'
+		);
+		if (extensionProperties.length > 1) {
+			warnMdsvexExtensions();
+			return false;
+		}
+		if (extensionProperties.length === 0) {
+			const extensions = js.object.property(options as AstObject, {
+				name: 'extensions',
+				fallback: js.array.create()
+			});
+			js.array.append(extensions as AstArray, '.svx');
+			js.array.append(extensions as AstArray, '.md');
+			return;
+		}
+
+		const extensionProperty = extensionProperties[0];
+		const extensions = extensionProperty.value;
+		if (extensionProperty.kind !== 'init' || extensions.type !== 'ArrayExpression' ||
+			(extensions as AstArray).elements.some((extension) => extension?.type === 'SpreadElement')
+		) {
+			warnMdsvexExtensions();
+			return false;
+		}
+		const extensionArray = extensions as AstArray;
+		if (!extensionArray.elements.some((extension) => extension?.type === 'Literal' && extension.value === '.md')) {
+			js.array.append(extensionArray, '.md');
+		}
+	}, { onError: warnMdsvexExtensions });
+}
+
+export function patchViteConfigMdsvex(content: string): string {
+	if (hasPatchApplied(content, 'vite-mdsvex', ["mdsvex({ extensions: ['.svx', '.md'] })", "mdsvex({ extensions: ['.md'] })"])) return content;
+	let updated = content.includes(svforgePatchMarker('vite-mdsvex'))
+		? content
+		: `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
+	if (!updated.includes("from 'mdsvex'")) {
+		updated = updated.replace(
+			/import\s+\{[^}]+\}\s+from\s+'@sveltejs\/kit\/vite';/,
+			"import { mdsvex } from 'mdsvex';\n$&"
+		);
+	}
+	if (!updated.includes("mdsvex({ extensions: ['.svx', '.md'] })")) {
+		updated = updated.replace(
+			/plugins\s*:\s*\[/,
+			(plugins) => `${plugins}mdsvex({ extensions: ['.svx', '.md'] }), `
+		);
+	}
+	return updated;
+}
+
 export default defineAddon({
 	id: 'svforge-blog',
 	alias: 'forge-blog',
@@ -146,10 +289,12 @@ export default defineAddon({
 	// Empty options are required: sv >= 0.15 crashes on addons without an
 	// options object (Object.entries(undefined) in promptAddonQuestions).
 	options: defineAddonOptions().build(),
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, runsAfter }) => {
 		if (!isKit) unsupported('SVForge Blog requires SvelteKit');
+		// Run after the official add-on so it owns the MDsveX dependency and plugin.
+		runsAfter('mdsvex');
 	},
-	run: ({ sv, cancel, cwd }) => {
+	run: ({ sv, cancel, cwd, dependencyVersion }) => {
 		// Capability gate (#323): blog imports Card/Badge from the SVForge base
 		// UI kit (#lib/components/svforge) — the project must provide it.
 		const gate = checkModuleCapabilities(cwd, 'blog');
@@ -159,10 +304,8 @@ export default defineAddon({
 		}
 
 		// ── mdsvex integration ──
-		// Modern `sv create` (Kit 2.63 / vite-plugin-svelte 7) no longer
-		// generates svelte.config.js — the config lives in vite.config.ts via
-		// sveltekit({...}). mdsvex must be wired there (extensions + preprocess).
-		// Old projects still have svelte.config.js — patch both when present.
+		// New Kit 3 projects use the MDsveX 1 Vite plugin. Existing 0.x projects
+		// keep their version and consumer-owned configuration until explicit migration.
 		const catalogs = planCatalogMerges(cwd, [
 			{
 				path: 'messages/fr.json',
@@ -189,36 +332,49 @@ export default defineAddon({
 			return;
 		}
 
-		sv.dependency('mdsvex', '^0.12.8');
-		sv.file('vite.config.ts', (content) => {
-			// legacy fragment = the exact integration this patch injects; a bare
-			// keyword ("mdsvex" in a consumer TODO) must NOT skip the patch (#331)
-			if (hasPatchApplied(content, 'vite-mdsvex', ['mdsvex({ extensions'])) return content;
-			let updated = `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
-			if (!updated.includes("from 'mdsvex'")) {
-				updated = updated.replace(
-					/import\s+\{[^}]+\}\s+from\s+'@sveltejs\/kit\/vite';/,
-					"import { mdsvex } from 'mdsvex';\n$&"
-				);
-			}
-			const integration = "extensions: ['.svelte', '.md'], preprocess: mdsvex({ extensions: ['.md'] })";
-			if (/sveltekit\(\)/.test(updated)) {
-				// sveltekit() without options (single-line plugin entry)
-				updated = updated.replace(
-					/sveltekit\(\)/,
-					`sveltekit({ ${integration} })`
-				);
-			} else if (/sveltekit\(\{/.test(updated)) {
-				// sveltekit({ ... }) already has options — inject after the opening brace
-				updated = updated.replace(
-					/sveltekit\(\{\s*\n?/,
-					`sveltekit({\n\t\t\textensions: ['.svelte', '.md'],\n\t\t\tpreprocess: mdsvex({ extensions: ['.md'] }),\n\t\t\t`
-				);
-			}
-			return updated;
-		});
+		const kitVersion = dependencyVersion?.('@sveltejs/kit') ?? '^3.0.0';
+		const kitMajor = Number(/^[~^]?([0-9]+)/.exec(kitVersion)?.[1]);
+		if (!Number.isInteger(kitMajor)) {
+			cancel('SVForge Blog could not determine the installed SvelteKit version.');
+			return;
+		}
+		const legacyKit = kitMajor < 3;
+		// sv's dependencyVersion() returns minVersion(range), not the raw
+		// declaration. Treat it only as a presence check: never re-add or
+		// reinterpret a dependency owned by the consumer or another add-on.
+		const mdsvexAlreadyDeclared = Boolean(dependencyVersion?.('mdsvex'));
+		if (mdsvexAlreadyDeclared && !legacyKit) {
+			// Preserve consumer options while extending the existing MDsveX Vite plugin for Blog's .md posts.
+			sv.file('vite.config.ts', extendExistingMdsvexPlugin());
+		} else if (!mdsvexAlreadyDeclared) {
+			sv.dependency('mdsvex', legacyKit ? '^0.12.8' : '^1.2.0');
+			sv.file('vite.config.ts', (content) => {
+				if (!content) return content;
+				if (legacyKit) {
+					// MDsveX 0.x runs as a Svelte preprocessor for Kit 2 projects.
+					if (hasPatchApplied(content, 'vite-mdsvex', ['mdsvex({ extensions'])) return content;
+					let updated = `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
+					if (!updated.includes("from 'mdsvex'")) {
+						updated = updated.replace(
+							/import\s+\{[^}]+\}\s+from\s+'@sveltejs\/kit\/vite';/,
+							"import { mdsvex } from 'mdsvex';\n$&"
+						);
+					}
+					const integration = "extensions: ['.svelte', '.md'], preprocess: mdsvex({ extensions: ['.md'] })";
+					if (/sveltekit\(\)/.test(updated)) updated = updated.replace(/sveltekit\(\)/, `sveltekit({ ${integration} })`);
+					else if (/sveltekit\(\{/.test(updated)) {
+						updated = updated.replace(
+							/sveltekit\(\{\s*\n?/,
+							`sveltekit({\n\t\t\textensions: ['.svelte', '.md'],\n\t\t\tpreprocess: mdsvex({ extensions: ['.md'] }),\n\t\t\t`
+						);
+					}
+					return updated;
+				}
+				return patchViteConfigMdsvex(content);
+			});
 
-		sv.file('svelte.config.js', (content) => patchSvelteConfigMdsvex(content));
+			if (legacyKit) sv.file('svelte.config.js', (content) => patchSvelteConfigMdsvex(content));
+		}
 
 		for (const [path, content] of Object.entries(files)) {
 			sv.file(`src${path}`, () => content);

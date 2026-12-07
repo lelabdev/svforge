@@ -21,15 +21,15 @@ describe('published package metadata (#334)', () => {
 		) as { description?: string };
 		const addonSource = readFileSync(join(PACKAGES_DIR, 'svforge', 'src', 'index.ts'), 'utf8');
 
-		expect(rootManifest.packageManager).toBe('bun@1.3.14');
+		expect(rootManifest.packageManager).toBe('bun@1.4.5');
 		expect(addonManifest.description).toContain('Production-ready foundations for SvelteKit');
 		expect(addonSource).toContain('production-ready foundations for SvelteKit');
 
 		const ciWorkflow = readFileSync(join(ROOT, '.github', 'workflows', 'ci.yml'), 'utf8');
 		const publishWorkflow = readFileSync(join(ROOT, '.github', 'workflows', 'publish.yml'), 'utf8');
 		const ecosystemDriftWorkflow = readFileSync(join(ROOT, '.github', 'workflows', 'ecosystem-drift.yml'), 'utf8');
-		expect(ciWorkflow).toContain('bun-version: 1.3.14');
-		expect(publishWorkflow).toContain('bun-version: 1.3.14');
+		expect(ciWorkflow).toContain('bun-version: 1.4.5');
+		expect(publishWorkflow).toContain('bun-version: 1.4.5');
 		expect(existsSync(join(ROOT, '.github', 'workflows', 'canary.yml'))).toBe(false);
 		expect(ecosystemDriftWorkflow).toContain('name: Ecosystem Drift');
 		expect(ecosystemDriftWorkflow).toContain('bun-version: latest');

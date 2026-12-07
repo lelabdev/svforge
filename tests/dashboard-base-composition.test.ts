@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { applyBaseMode } from '../packages/svforge/src/modes/base';
+import { applyBaseMode, reconcileScaffoldFrameworkDependencies } from '../packages/svforge/src/modes/base';
 import { applyDashboardMode } from '../packages/svforge/src/modes/dashboard';
 import { baseFiles, baseRootFiles, dashboardFiles, dashboardRootFiles } from '../packages/svforge/src/templates';
 import { seedOfficialFoundationOnDisk } from './helpers/official-foundation';
@@ -222,6 +222,46 @@ describe('Dashboard is the Base scaffold plus additive capabilities (#674)', () 
 		}
 	});
 
+	it('reconciles real sv 1.7.1 Kit 3 defaults with the certified scaffold stack without downgrading user choices', () => {
+		const generated = {
+			dependencies: {
+				'@inlang/paraglide-js': '^3.5.0',
+				'@skeletonlabs/skeleton-svelte': '^5.0.0'
+			},
+			devDependencies: {
+				'@inlang/paraglide-js': '^3.2.2',
+				'@skeletonlabs/skeleton-svelte': '^5.0.7',
+				'@sveltejs/kit': '^3.2.0',
+				'@sveltejs/vite-plugin-svelte': '^7.3.1',
+				'@sveltejs/adapter-auto': '^8.0.1',
+				svelte: '^5.57.3',
+				vite: '^8.3.8',
+				'svelte-check': '^4.7.8'
+			}
+		};
+		const actual = JSON.parse(reconcileScaffoldFrameworkDependencies(JSON.stringify(generated)));
+		expect(actual.devDependencies['@sveltejs/kit']).toBe('^3.5.0');
+		expect(actual.devDependencies['@sveltejs/vite-plugin-svelte']).toBe('^7.3.3');
+		expect(actual.devDependencies['@sveltejs/adapter-auto']).toBe('^9.0.0');
+		expect(actual.devDependencies.svelte).toBe('^5.60.2');
+		expect(actual.devDependencies.vite).toBe('^8.4.1');
+		expect(actual.devDependencies['svelte-check']).toBe('^4.7.9');
+		expect(actual.dependencies['@skeletonlabs/skeleton-svelte']).toBe('^5.0.7');
+		expect(actual.devDependencies['@skeletonlabs/skeleton-svelte']).toBeUndefined();
+		expect(actual.devDependencies['@inlang/paraglide-js']).toBeUndefined();
+
+		const alreadyNewer = JSON.parse(reconcileScaffoldFrameworkDependencies(JSON.stringify({
+			devDependencies: { '@sveltejs/kit': '^3.5.0', svelte: '^5.61.0', vite: '^8.5.0' }
+		})));
+		expect(alreadyNewer.devDependencies.svelte).toBe('^5.61.0');
+		expect(alreadyNewer.devDependencies.vite).toBe('^8.5.0');
+	});
+
+	it('leaves Kit 2 package ranges untouched rather than turning a recipe update into a framework migration', () => {
+		const kit2 = { dependencies: {}, devDependencies: { '@sveltejs/kit': '^2.70.0', svelte: '^5.57.3' } };
+		expect(reconcileScaffoldFrameworkDependencies(JSON.stringify(kit2))).toBe(JSON.stringify(kit2));
+	});
+
 	it('keeps the reference manifests and the uploads testpack honest about their versions', () => {
 		const manifest = (template: string) => {
 			const path = join(ROOT, `packages/svforge/templates/${template}/package.json`);
@@ -236,11 +276,13 @@ describe('Dashboard is the Base scaffold plus additive capabilities (#674)', () 
 		// for that mode — otherwise they are a second, silent source of truth.
 		const base = manifest('base');
 		const dashboard = manifest('dashboard');
-		for (const [name, version] of Object.entries(rendered.declared.base.devDeps)) {
-			if (base[name] !== undefined) expect(base[name], `templates/base package.json ${name}`).toBe(version);
-		}
-		for (const [name, version] of Object.entries(rendered.declared.dashboard.devDeps)) {
-			if (dashboard[name] !== undefined) expect(dashboard[name], `templates/dashboard package.json ${name}`).toBe(version);
+		for (const field of ['deps', 'devDeps'] as const) {
+			for (const [name, version] of Object.entries(rendered.declared.base[field])) {
+				if (base[name] !== undefined) expect(base[name], `templates/base package.json ${name}`).toBe(version);
+			}
+			for (const [name, version] of Object.entries(rendered.declared.dashboard[field])) {
+				if (dashboard[name] !== undefined) expect(dashboard[name], `templates/dashboard package.json ${name}`).toBe(version);
+			}
 		}
 
 		// The optional uploads testpack must not drag in a different Vitest than
@@ -268,7 +310,7 @@ describe('Dashboard is the Base scaffold plus additive capabilities (#674)', () 
 			const on = renderMode(mode, 'lefthook');
 			expect(on.hasLefthookConfig, `${mode}: .lefthook.yml`).toBe(true);
 			expect(on.prepare, `${mode}: prepare script`).toContain('lefthook install');
-			expect(on.devDeps.lefthook, `${mode}: lefthook dependency`).toBe('^2.0.13');
+			expect(on.devDeps.lefthook, `${mode}: lefthook dependency`).toBe('^2.3.1');
 
 			const off = renderMode(mode, 'none');
 			expect(off.hasLefthookConfig, `${mode}: no .lefthook.yml by default`).toBe(false);

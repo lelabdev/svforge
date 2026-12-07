@@ -394,7 +394,46 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		expect(depOps.map((op) => op.dependency?.name)).toContain('mdsvex');
 		expect(depOps.every((op) => op.resolution === 'apply')).toBe(true);
 		const pkg = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
-		expect(pkg.dependencies.mdsvex).toBe('^0.12.8');
+		expect(pkg.dependencies.mdsvex).toBe('^1.2.0');
+	});
+
+	it.each(['^0.12.8', '>=0.12.8 <1.0.0', '^1.7.0'])('keeps an existing mdsvex declaration unchanged during blog upgrade (%s)', async (range) => {
+		const packageJson = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
+		packageJson.dependencies.mdsvex = range;
+		writeFileSync(join(project, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n');
+		const viteConfig = [
+			"import { mdsvex } from 'mdsvex';",
+			"import { sveltekit } from '@sveltejs/kit/vite';",
+			"// svforge:patch:vite-mdsvex",
+			"export default { plugins: [sveltekit({ preprocess: [mdsvex({ extensions: ['.md'] })], compilerOptions: { runes: true } })] };"
+		].join('\n');
+		writeFileSync(join(project, 'vite.config.ts'), viteConfig);
+		const kit3Package = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
+		kit3Package.devDependencies['@sveltejs/kit'] = '^3.5.0';
+		writeFileSync(join(project, 'package.json'), JSON.stringify(kit3Package, null, 2) + '\n');
+
+		const result = await upgrade('blog', project);
+		expect(result.operations.some((op) => op.action === 'dependency' && op.dependency?.name === 'mdsvex')).toBe(false);
+		expect(JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8')).dependencies.mdsvex).toBe(range);
+		expect(readFileSync(join(project, 'vite.config.ts'), 'utf-8')).toBe(viteConfig);
+	});
+
+	it('keeps a Kit 2 blog on its existing MDsveX 0.x preprocessor dependency', async () => {
+		const packageJson = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
+		packageJson.devDependencies['@sveltejs/kit'] = '^2.70.0';
+		writeFileSync(join(project, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n');
+		const viteConfig = [
+			"import { mdsvex } from 'mdsvex';",
+			"import { sveltekit } from '@sveltejs/kit/vite';",
+			"export default { plugins: [sveltekit({ extensions: ['.svelte', '.md'], preprocess: mdsvex({ extensions: ['.md'] }) })] };"
+		].join('\n');
+		writeFileSync(join(project, 'vite.config.ts'), viteConfig);
+
+		const result = await upgrade('blog', project);
+		const operation = result.operations.find((op) => op.action === 'dependency' && op.dependency?.name === 'mdsvex');
+		expect(operation).toBeUndefined();
+		expect(JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8')).dependencies.mdsvex).toBe('^0.12.8');
+		expect(readFileSync(join(project, 'vite.config.ts'), 'utf-8')).toBe(viteConfig);
 	});
 
 	it('module release notes reuse the structured changelog (@svforge/blog, #348)', async () => {

@@ -1,18 +1,84 @@
 # SvelteKit compatibility and migration policy
 
-**Verified 2026-10-24 (SvelteKit 3 migration, #608).** SVForge follows the current stable Svelte ecosystem; it does not silently retarget every dependency to `latest`. This report records real projects created with the published `sv` CLI, SVForge npm-packed artifacts, and the resolved framework versions used for the checks.
+**Current stack refreshed 2026-12-06 (#724); prior Kit 3 certification is archived below.** SVForge follows mutually compatible stable releases rather than blindly selecting every package's latest major.
+
+## Current stack refresh (#724)
+
+The repository's exact scaffold CLI is `sv@1.7.1`; its official Paraglide integration generates Paraglide v3, so SVForge now declares `@inlang/paraglide-js ^3.5.0`. Bun is pinned to `1.4.5`; CI/release Node is pinned to `26.14.0`. The generated Base and Dashboard manifests target the following mutually-compatible stable stack:
+
+| Package | Scaffold range / pinned version |
+| --- | ---: |
+| `sv` | `1.7.1` exact |
+| `@sveltejs/kit` | `^3.5.0` |
+| `svelte` | `^5.60.2` |
+| `vite` | `^8.4.1` |
+| `@sveltejs/vite-plugin-svelte` | `^7.3.3` |
+| `@sveltejs/adapter-auto` | `^9.0.0` |
+| `@sveltejs/adapter-node` | `^6.0.6` |
+| `@skeletonlabs/skeleton` / `skeleton-svelte` | `^5.0.7` |
+| `@inlang/paraglide-js` | `^3.5.0` |
+| `better-auth` | `^1.7.25` from official `sv add` (resolved `1.7.29`; official addon owns installation) |
+| `drizzle-orm` | `^0.45.4` (official `sv` addon owns installation) |
+| `postgres` | `^4.1.1` from official `sv add` (resolved `4.2.0`; official addon owns installation) |
+| `typescript` | `^6.0.3` |
+| `svelte-check` | `^4.7.9` |
+| `vitest` | `^5.1.2` |
+
+TypeScript 7.0.2 is not promoted: Kit 3.5 requires TypeScript `^6.0.0 || ^7.1.0`, while the current `svelte-check` peer range is `^5 || ^6` and `typescript-eslint` currently caps TypeScript below 6.1. TypeScript 6 is the newest range certified across the toolchain. Likewise, the latest `sv` CLI's Paraglide v3 output is used rather than the older v2 generator path.
+
+Real `sv@1.7.1` scaffold checks on Bun 1.4.5 passed for both `base` and `dashboard`: formatting/ESLint, Vite production build, Paraglide v3 generation, `svelte-check` (zero errors/warnings), and the scaffold Vitest suites (Base 5; Dashboard 46). Dashboard's auth-schema/runtime smoke tests passed against an isolated disposable PostgreSQL 17 database. The test runner used Node `26.8.2`; CI is pinned to Node `26.14.0` (latest patch at refresh time).
+
+Optional module declarations were refreshed where their latest stable compatible versions had moved (including mdsvex, drag-and-drop, Tiptap, force-graph, Resend, AWS SDK and WebSocket packages). Their peer/dev CLI ranges are aligned at `^1.7.0`, while the monorepo's CLI remains exactly pinned at `1.7.1`.
+
+### Generated-consumer inventory and certification (2026-12-06)
+
+The first live `sv@1.7.1` run exposed that the CLI's bundled defaults lag the stack ranges in SVForge's reference manifests. Its unmodified Kit 3 defaults included Kit `^3.2.0`, Svelte `^5.57.3`, Vite `^8.3.8`, plugin-svelte `^7.3.1`, adapter-auto `^8.0.1`, Paraglide `^3.2.2`, Skeleton Svelte `^5.0.0` and svelte-check `^4.7.8`. SVForge now reconciles lower generated defaults when applying its overlay on Kit 3, while keeping higher user-selected ranges and leaving Kit 2 projects untouched. The actually generated Base and Dashboard package manifests now agree with the reviewed ranges below; duplicate official/plugin dependency entries are removed by declaring Paraglide as build tooling and Skeleton Svelte as a runtime dependency.
+
+| Generated consumer package | Final declared range | Resolved in packed consumer |
+| --- | ---: | ---: |
+| `sv` | `1.7.1` exact | `1.7.1` |
+| `@sveltejs/kit` | `^3.5.0` | `3.5.0` |
+| `svelte` | `^5.60.2` | `5.60.2` |
+| `vite` | `^8.4.1` | `8.4.1` |
+| `@sveltejs/vite-plugin-svelte` | `^7.3.3` | `7.3.3` |
+| `@sveltejs/adapter-auto` | `^9.0.0` | `9.0.0` |
+| `@skeletonlabs/skeleton` / `skeleton-svelte` | `^5.0.7` | `5.0.7` |
+| `@inlang/paraglide-js` | `^3.5.0` | `3.5.0` |
+| `svelte-check` | `^4.7.9` | `4.7.9` |
+| `typescript` | `^6.0.3` | `6.0.3` |
+| `vitest` | `^5.1.2` | `5.1.2` |
+| `auth` / `better-auth` (Dashboard) | official `sv` output `^1.7.25` | `1.7.29` / `1.7.29` |
+| `drizzle-orm` / `drizzle-kit` (Dashboard) | `^0.45.4` / `^0.31.11` | `0.45.4` / `0.31.11` |
+| `postgres` (Dashboard) | official `sv` output `^4.1.1` | `4.2.0` |
+
+The checked-in workspace lock resolves 1,126 package versions across `bun.lock`, `docker/builder.bun.lock` and `docker/examples/app/bun.lock`; the audit on this state found one existing, scoped advisory and zero new advisories. Root/toolchain targets include Bun `1.4.5`, Node `26.14.0` in CI/release, and TypeScript `6.0.3`. Workspace optional addons declare their own compatible peer/dev ranges (`sv ^1.7.0`); the generated recipes are rebuilt from those addon implementations, and the dashboard template manifest now mirrors the *actual* official Better Auth schema command and its `auth ^1.7.25` CLI dependency rather than the obsolete `@better-auth/cli@1.4.21` review-copy command.
+
+A clean `sv@1.7.1 add paraglide`, `drizzle`, and `better-auth` consumer confirmed the emitted `auth:schema` command is `auth generate --config src/lib/server/auth.ts --output src/lib/server/db/auth.schema.ts --yes`. With npm, `auth --version` resolved to `1.7.29`; the real command's `--help` executed successfully. No legacy `auth.schema.config.ts` or review-copy output is generated by this official path.
+
+Executed against the current packed/local build and the refreshed stack:
+
+| Profile | Package manager / artifact | Evidence |
+| --- | --- | --- |
+| Packed Base, `svforge create` | Bun `1.4.5`; packed CLI + modules | `scripts/test-user-journey.sh --template base --path create --keep`; Paraglide compile, `svelte-check` (0 errors/warnings), production build, 5 Vitest tests, `svforge verify`, HTTP 200. |
+| Packed Base, manual install | Bun `1.4.5`, npm `12.0.2`, pnpm `10.33.2`, Yarn Classic `1.22.22` | `scripts/test-user-journey.sh --template base --path manual`; each completed check/build/5 tests/HTTP smoke. No force or legacy peer-resolution flags. |
+| Packed Dashboard, `svforge create` | Bun `1.4.5`; packed CLI/modules + isolated PostgreSQL 17 | `scripts/test-user-journey.sh --template dashboard --path create`; official schema generation, real `drizzle-kit push`, build, `svelte-check` (0 errors/warnings), 58 tests, and setup → redirect → login → `/admin` journey. |
+| Direct generated Base + Blog | Bun `1.4.5`, local `sv@1.7.1`, official MDsveX addon and local Blog addon | `bash scripts/test-scaffold.sh base-blog`; installs official MDsveX and Blog together, verifies the existing plugin keeps `.svx` and gains `.md`, then compiles the delivered `.md` post, production build and `svelte-check`. |
+| Direct generated Dashboard | Bun `1.4.5`, local `sv@1.7.1`, isolated PostgreSQL 17 | `CI=true TEST_DATABASE_URL=… bash scripts/test-scaffold.sh dashboard`; official `auth:schema`, schema push, 10 Vitest files / 46 tests and `svelte-check` all passed. |
+| Blog upgrade safety | Behavioral add-on and upgrade fixtures, current module recipe | Any existing `mdsvex` declaration is left unchanged during add-on install or upgrade, regardless of range syntax or version. The blog addon runs after `sv`'s official `mdsvex` addon when both are selected and uses `sv`'s native AST transformations to extend that existing top-level Vite plugin's extensions to include `.md`, retaining `.svx` and other options; it does not duplicate the plugin. If dynamic or otherwise unsupported configuration prevents a safe AST edit, it leaves the file unchanged and warns the user to enable `.md` manually. Non-plugin consumer configuration, including `preprocess: [mdsvex(...)]`, is untouched. New Kit 3 projects without the dependency use `^1.2.0`; new Kit 2 projects use 0.x. Migration is explicit and no version/config detector is used. |
+
+The workspace currently provides supported PM coverage for the packed Base path across Bun/npm/pnpm/Yarn. The Blog and Dashboard real-database checks were run with Bun; those profiles were not repeated across all four managers. Kit 2 remains a compatibility-preservation path only, not a certified framework migration. Release-only matrix, Docker builder/consumer and deployment-specific gates remain owned by the existing release workflow; this PR adds no CI job or publication step.
 
 ## Support policy
 
-- **Scaffold target:** the current stable SvelteKit major, **Kit 3**, created by the exact `sv` version pinned in the repository root (`sv@1.1.1`). `sv create` emits Kit 3 and keeps the framework configuration in `vite.config.ts` (there is no generated `svelte.config.js`); fresh scaffolds therefore need **no** `sv migrate` step. The release workflow's scaffold and packed-consumer jobs are the blocking certification gates.
-- **Template metadata:** the reference manifests under `templates/{base,dashboard}/package.json` use the patched minimums — `@sveltejs/kit ^3.1.1`, `@sveltejs/adapter-auto ^8.0.0`, `@sveltejs/vite-plugin-svelte ^7.2.0`, `svelte ^5.57.1`, `vite ^8.3.0`, `typescript ^6.0.3`, Skeleton `^5.0.1` — and declare `engines.node >=22.17` (SvelteKit 3's own requirement). Kit's floor is raised from 3.0.0 to 3.1.1 to exclude OSV-advisory versions. The reference `vite.config.ts` carries the Kit 3 `sveltekit({ compilerOptions, adapter })` shape; `adapter-node` 6.x is the Kit 3 counterpart for the `long-lived-node` profile.
+- **Scaffold target:** the current stable SvelteKit major, **Kit 3**, created by the exact `sv` version pinned in the repository root (`sv@1.7.1`). `sv create` emits Kit 3 and keeps the framework configuration in `vite.config.ts` (there is no generated `svelte.config.js`); fresh scaffolds therefore need **no** `sv migrate` step. The release workflow's scaffold and packed-consumer jobs are the blocking certification gates.
+- **Template metadata:** the reference manifests under `templates/{base,dashboard}/package.json` target Kit `^3.5.0`, adapter-auto `^9.0.0`, plugin-svelte `^7.3.3`, Svelte `^5.60.2`, Vite `^8.4.1`, TypeScript `^6.0.3`, Skeleton `^5.0.7`, and declare `engines.node >=22.17` (SvelteKit 3's own requirement). The reference `vite.config.ts` uses Kit 3's `sveltekit({ compilerOptions, adapter })` shape; `adapter-node` 6.x is the Kit 3 counterpart for the `long-lived-node` profile.
 - **Previous Kit major:** Kit 2 is not a fresh-scaffold target. Existing Kit 2 projects must use Svelte's official `sv migrate sveltekit-3`; `svforge upgrade` only updates SVForge recipes and is not a framework migrator. As of this report, Kit 2 → Kit 3 migration of a project containing the current SVForge overlay is **not certified** because the official migration has reproducible unresolved issues (see below). Do not advertise a successful migration until the resolution criteria are met.
 - **Stable versus drift:** the root `package.json` and `bun.lock` pin the exact `sv` CLI used by deterministic CI/release jobs. Generated SvelteKit dependencies use the ranges emitted by `sv create`; package managers resolve them normally and projects should commit their own lockfile. The weekly `.github/workflows/ecosystem-drift.yml` runs the floating ecosystem-drift checks (`sv@latest` and latest ecosystem dependencies). This is distinct from the optional manually dispatched npm `canary` release channel in `publish.yml`. Do not add another scheduled drift workflow.
 - **Promotion is human-controlled:** after a canary or manual compatibility run passes, a reviewed PR updates the exact root `sv` pin and lockfile, this report's tested-version row, and any CLI-specific regression tests. Never make a successful `latest` run rewrite stable pins automatically. A release is not compatible merely because an upstream version was announced.
 
-## Reproducible current-major report
+## Archived Kit 3 certification report (2026-10-24)
 
-The checks used Node.js `24.21.0`, Bun `1.3.13`, the published `sv@1.1.1`, and freshly generated projects. The framework packages resolved in the packed base/blog consumer were:
+The historical checks below used Node.js `24.21.0`, Bun `1.3.13`, the published `sv@1.1.1`, and freshly generated projects. The framework packages resolved in the packed base/blog consumer were:
 
 | Package                        | Resolved version |
 | ------------------------------ | ---------------: |
