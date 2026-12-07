@@ -95,16 +95,24 @@ const { transforms: svTransforms } = requireFromSv('@sveltejs/sv-utils') as {
 
 function patchShowcaseRoutes(content: string): string {
 	let alreadyPatched = false;
+	let noKitPlugin = false;
 	const transform = svTransforms.script(({ ast, js }) => {
 		const kitImport = js.imports.find(ast, { name: 'sveltekit', from: '@sveltejs/kit/vite' });
 		const kitBinding = kitImport?.alias ?? 'sveltekit';
 		const config = js.vite.getConfig(ast);
 		const plugins = js.vite.configProperty(ast, config, { name: 'plugins', fallback: js.array.create() });
-		if (plugins.type !== 'ArrayExpression') return false;
+		if (plugins.type !== 'ArrayExpression') {
+			noKitPlugin = !kitImport?.alias;
+			return false;
+		}
 		// AST node shapes come from the dynamically loaded sv-utils ESTree API.
 		// eslint-disable-next-line @typescript-eslint/no-explicit-any
 		const plugin = plugins.elements.find((entry: any) => entry?.type === 'CallExpression' && entry.callee?.type === 'Identifier' && entry.callee.name === kitBinding);
-		if (!plugin || plugin.arguments.length > 1) return false;
+		if (!plugin) {
+			noKitPlugin = !kitImport?.alias;
+			return false;
+		}
+		if (plugin.arguments.length > 1) return false;
 		if (!plugin.arguments.length) plugin.arguments.push(js.object.create({}));
 		const options = plugin.arguments[0];
 		if (options.type !== 'ObjectExpression') return false;
@@ -134,7 +142,7 @@ function patchShowcaseRoutes(content: string): string {
 		filesProperty.shorthand = false;
 	}, { onError: (error) => console.warn('[svforge] Could not safely configure showcase routes:', error) });
 	const result = transform(content);
-	if (alreadyPatched) return content;
+	if (alreadyPatched || noKitPlugin) return content;
 	if (!result) throw new Error('SVForge could not update vite.config.ts safely: sveltekit(...) must be an inline plugin call with an object argument.');
 	return result;
 }
