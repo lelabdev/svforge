@@ -142,8 +142,12 @@ echo "User journey smoke test: mode=$MODE${VERSION:+ version=$VERSION}${SV_VERSI
 # 1. Local mode packs the CURRENT build, so build the add-on first. The
 #    published mode must never touch the checkout's sources.
 if [ "$MODE" = "local" ]; then
-	step "Building $PRIMARY_PACKAGE (the packed tarball must be the current build)"
-	(cd "$REPO_ROOT/packages/$PRIMARY_PACKAGE" && bun run build)
+	if [ "${SF_REUSE_PACKAGE_DIST:-false}" = "true" ]; then
+		test -d "$REPO_ROOT/packages/$PRIMARY_PACKAGE/dist" || fail "prebuilt $PRIMARY_PACKAGE dist is missing"
+	else
+		step "Building $PRIMARY_PACKAGE (the packed tarball must be the current build)"
+		(cd "$REPO_ROOT/packages/$PRIMARY_PACKAGE" && bun run build)
+	fi
 fi
 
 WORK_DIR="$(mktemp -d "${TMPDIR:-/tmp}/sf-user-journey-XXXXXX")"

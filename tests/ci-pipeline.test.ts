@@ -9,6 +9,7 @@ const ci = readWorkflow('ci.yml');
 const publish = readWorkflow('publish.yml');
 const ecosystemDrift = readWorkflow('ecosystem-drift.yml');
 const scaffoldScript = readFileSync(join(ROOT, 'scripts', 'test-scaffold.sh'), 'utf8');
+const releaseProof = readFileSync(join(ROOT, 'scripts', 'stable-release-proof.mjs'), 'utf8');
 
 const SCAFFOLD_PROFILES = [
 	'base',
@@ -42,11 +43,12 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 		expect(ci).toContain('bun x vitest run');
 	});
 
-	it('provisions no PostgreSQL and runs no user journey on pull requests', () => {
-		expect(ci).not.toContain('POSTGRES_');
-		expect(ci).not.toMatch(/postgres:1[0-9]/);
-		expect(ci).not.toMatch(/^\s*services:/m);
-		expect(ci).not.toContain('test-user-journey.sh');
+	it('keeps release-only Postgres, scaffold and journey jobs off pull requests', () => {
+		expect(ci).toContain("if: needs.quality.outputs.release_candidate == 'true'");
+		expect(ci).toContain('POSTGRES_DB: sf_dashboard_test');
+		expect(jobBlock(ci, 'release-scaffolds')).toContain('needs: [quality, main-smoke]');
+		expect(jobBlock(ci, 'release-user-journey')).toContain('needs: quality');
+		expect(jobBlock(ci, 'quality')).toContain("if: github.event_name == 'push' && github.ref == 'refs/heads/main'");
 	});
 
 	it('runs the representative main smoke even when the unrelated quality job fails', () => {
@@ -54,7 +56,7 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 		const scaffolds = [...ci.matchAll(/test-scaffold\.sh\s+(\S+)/g)].map((match) => match[1]);
 		const mainSmoke = jobBlock(ci, 'main-smoke');
 
-		expect(scaffolds).toEqual(['base', 'dashboard', 'base']);
+		expect(scaffolds).toEqual(['base', 'dashboard', '${{', 'base']);
 		expect(gate).toBeGreaterThan(-1);
 		expect(ci.indexOf('test-scaffold.sh base') > ci.indexOf('Fast generated Base lint')).toBe(true);
 		expect(mainSmoke).toContain('needs: quality');
@@ -78,23 +80,34 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 	});
 
 	it('cancels superseded runs per pull request', () => {
-		expect(ci).toContain('group: ci-${{ github.event.pull_request.number || github.ref }}');
+		expect(ci).toContain("github.ref == 'refs/heads/main' && github.sha");
+		expect(ci).toContain('github.event.pull_request.number || (github.ref');
 		expect(ci).toContain('cancel-in-progress: true');
 	});
 
-	it('makes the release the superset: quality + full scaffold matrix + user journey', () => {
+	it('runs remaining stable prepublish validation only for the exact Version Packages merge', () => {
 		for (const profile of SCAFFOLD_PROFILES) {
-			expect(publish, profile).toMatch(new RegExp(`^\\s*- ${profile}$`, 'm'));
+			expect(ci, profile).toMatch(new RegExp(`^\\s*- ${profile}$`, 'm'));
 		}
-		expect(publish).toContain('bash scripts/test-scaffold.sh ${{ matrix.scaffold }}');
-		expect(publish).toContain('bash scripts/test-user-journey.sh --hooks lefthook');
-		expect(publish).toContain('POSTGRES_DB: sf_dashboard_test');
+		expect(ci).toContain('commits/$GITHUB_SHA/pulls?per_page=100');
+		expect(ci).toContain('Release scaffold (${{ matrix.scaffold }})');
+		expect(ci).toContain('bash scripts/test-scaffold.sh ${{ matrix.scaffold }}');
+		expect(ci).toContain('bash scripts/test-user-journey.sh --hooks lefthook');
+		expect(ci).toContain("SF_REUSE_PACKAGE_DIST: 'true'");
+		expect(ci).toContain('Check pinned agent documentation');
+		expect(publish).toContain('scripts/stable-release-proof.mjs');
+		expect(releaseProof).toContain('actions/runs/${run.id}/jobs?per_page=100');
+		expect(ci).toContain('name: stable-release-dist-${{ github.sha }}');
+		expect(ci).toContain('overwrite: true');
 		expect(publish).toContain('bash scripts/test-user-journey.sh --published "$VERSION"');
 		expect(publish).toContain('node scripts/npm-consumer-smoke.mjs');
 	});
 
-	it('blocks the publish job on all three release gates', () => {
-		expect(publish).toMatch(/needs:\s*\[authorize-release, quality, scaffolds, user-journey\]/);
+	it('blocks publication on proof for the exact main CI run, not duplicated release gates', () => {
+		expect(publish).toMatch(/needs:\s*\[authorize-release, verify-release\]/);
+		const releaseJob = jobBlock(publish, 'publish');
+		expect(releaseJob).toContain('needs.verify-release.outputs.ci_run_id');
+		expect(releaseJob).not.toContain('Build all packages');
 	});
 
 	it('publishes stable releases only after the merged Changesets release PR passes every gate', () => {
@@ -176,7 +189,7 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 		expect(scaffoldScript).toContain('cp "$REPO_ROOT/scripts/ui-browser-smoke.test.mjs" e2e/ui-browser-smoke.test.mjs');
 		expect(scaffoldScript).toContain('bunx playwright test --config playwright.ui-smoke.config.mjs --project=chromium');
 		expect(jobBlock(ci, 'main-smoke')).not.toContain('SF_UI_BROWSER_SMOKE');
-		expect(jobBlock(publish, 'scaffolds')).toContain("SF_UI_BROWSER_SMOKE: ${{ matrix.scaffold == 'base' }}");
+		expect(jobBlock(ci, 'release-scaffolds')).toContain("SF_UI_BROWSER_SMOKE: ${{ matrix.scaffold == 'base' }}");
 		expect(scaffoldScript).toContain('if [ "$TEMPLATE" = "dashboard-playwright" ] && [ "${CI:-}" = "true" ]; then');
 		expect(scaffoldScript).toContain('bunx playwright test e2e/auth.test.ts e2e/user-crud.test.ts e2e/users-dialog.test.ts e2e/navigation.test.ts --project=chromium');
 		expect(scaffoldScript).toContain('file:$REPO_ROOT/packages/blog');
@@ -184,16 +197,19 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 		expect(scaffoldScript).toContain('bunx playwright test e2e/ui-browser-contrast.test.mjs --project=chromium');
 	});
 
-	it('builds every scaffold runner and runs the release suite sequentially (#467 review)', () => {
-		// Each matrix runner is a fresh checkout and `test-scaffold.sh` only
-		// rebuilds svforge, so the module dists must be built first.
-		const scaffoldsJob = jobBlock(publish, 'scaffolds');
-		const build = scaffoldsJob.indexOf("bun run --filter '*' build");
-		expect(build).toBeGreaterThan(-1);
-		expect(build).toBeLessThan(scaffoldsJob.indexOf('run: bash scripts/test-scaffold.sh'));
+	it('reuses the exact main CI dist artifact instead of rebuilding each release matrix runner', () => {
+		const quality = jobBlock(ci, 'quality');
+		const scaffolds = jobBlock(ci, 'release-scaffolds');
+		expect(quality).toContain("bun run --filter '*' build");
+		expect(quality).toContain('Archive exact package dist outputs');
+		expect(scaffolds).toContain('actions/download-artifact@');
+		expect(scaffolds).toContain('SF_REUSE_PACKAGE_DIST: \'true\'');
+		expect(scaffolds).not.toContain("bun run --filter '*' build");
+		expect(scaffolds).toContain('Restore package dist outputs');
+		expect(scaffoldScript).toContain('SF_REUSE_PACKAGE_DIST:-false');
 
-		// The full suite must stay deterministic, like PR CI.
-		expect(ci).toContain('bun x vitest run --no-file-parallelism');
-		expect(jobBlock(publish, 'quality')).toContain('bun x vitest run --no-file-parallelism');
+		// The full suite remains a single strict main-CI job, not a second publisher build.
+		expect(quality).toContain('bun x vitest run --no-file-parallelism');
+		expect(jobBlock(publish, 'publish')).not.toContain('Build all packages');
 	});
 });

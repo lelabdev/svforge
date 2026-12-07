@@ -82,222 +82,35 @@ jobs:
           echo "release_commit=$COMMIT" >> "$GITHUB_OUTPUT"
           echo "head_sha=$HEAD_SHA" >> "$GITHUB_OUTPUT"
 
-  # Full quality battery (#413): the release is the SUPERSET of PR CI. Pull
-  # requests only run the fast guards; everything is blocked here before any
-  # package is published.
-  quality:
+  # Stable publication consumes the immutable proof produced by the main CI
+  # run for this exact release commit. It never substitutes a PR, newer SHA,
+  # manually dispatched CI run, or partial set of passing jobs.
+  verify-release:
     needs: authorize-release
     if: needs.authorize-release.result == 'success'
     runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    outputs:
+      ci_run_id: ${{ steps.proof.outputs.ci_run_id }}
+      artifact_name: ${{ steps.proof.outputs.artifact_name }}
     steps:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
         with:
           ref: ${{ needs.authorize-release.outputs.release_commit }}
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.4.5
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile --ignore-scripts
-
-      - name: Lint (eslint)
-        run: bun run lint
-
-      - name: Typecheck (tsc)
-        run: bun run typecheck
-
-      # Freshness must be checked before the build regenerates artifacts;
-      # this gate fails if the reviewed checkout contains stale manifests.
-      - name: Check generated manifests freshness
-        run: node scripts/check-generated.mjs
-
-      # Block a release on stale, unreviewed or incompatible documentation.
-      # Upstream drift is advisory so retries can use immutable reviewed docs.
-      - name: Check pinned agent documentation for release
-        run: |
-          if [ -f packages/svforge/docs/llms-snapshots.json ]; then
-            node scripts/check-release-docs.mjs --check-upstream
-          else
-            # Backward-compatible retry of a previously reviewed release whose
-            # immutable commit predates this lock and script. Existing tests
-            # still verify the historical offline documentation snapshots.
-            echo '::warning::This older release predates the pinned docs gate; its original documentation tests still run.'
-          fi
-
-      - name: Dependency audit (OSV)
-        run: bun run audit
-
-      # Better Auth ships in generated projects, not in this repo's lockfile, so
-      # the repository audit above cannot see it. Resolve the PINNED stack in a
-      # scratch project and audit its full closure (#319, #460).
-      - name: Better Auth stack audit
-        run: |
-          RANGE=$(node --input-type=module -e "import { officialBetterAuthRange } from './scripts/better-auth-version.mjs'; console.log(officialBetterAuthRange())")
-          AUDIT_DIR="$(mktemp -d)"
-          cd "$AUDIT_DIR"
-          echo '{ "name": "better-auth-stack-audit", "private": true }' > package.json
-          bun add "better-auth@$RANGE" >/dev/null
-          cd "$GITHUB_WORKSPACE"
-          node scripts/better-auth-audit.mjs "$AUDIT_DIR/bun.lock"
-
-      - name: Build all packages
-        run: bun run --filter '*' build
-
-      - name: Run tests
-        run: bun x vitest run --no-file-parallelism
-
-  # Full scaffold matrix (#413): never publish a package whose scaffold cannot
-  # build. Runs in parallel — releases are infrequent, so wall-clock time is
-  # preferred over total runner minutes. PostgreSQL serves the DB profiles.
-  scaffolds:
-    needs: authorize-release
-    if: needs.authorize-release.result == 'success'
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
+      - name: Verify exact-SHA main CI proof and package dist artifact
+        id: proof
         env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: sf_dashboard_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    strategy:
-      fail-fast: false
-      matrix:
-        scaffold:
-          - base
-          - dashboard
-          - dashboard-playwright
-          - base-blog
-          - base-modules
-          - dashboard-foundations
-          - base-ui-modules
-          - dashboard-integrations
-          - create-cli
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          ref: ${{ needs.authorize-release.outputs.release_commit }}
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_COMMIT: ${{ needs.authorize-release.outputs.release_commit }}
+        run: node scripts/stable-release-proof.mjs "$RELEASE_COMMIT" "$GITHUB_REPOSITORY" >> "$GITHUB_OUTPUT"
 
-      # The reviewed 2.2.1 commit lost this executable Git mode in #579.
-      # Restore only the file mode for its immutable checkout; the source
-      # bytes and approved release versions remain unchanged.
-      - name: Restore CLI executable bit for approved release
-        run: chmod +x packages/svforge/bin/svforge.mjs
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.4.5
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile --ignore-scripts
-
-      # Each matrix runner starts clean and `test-scaffold.sh` only rebuilds
-      # `packages/svforge`, so every module dist (blog, dnd, audit, oauth, …)
-      # must be built here before the scaffold consumes it (#467 review).
-      - name: Build all packages
-        run: bun run --filter '*' build
-
-      # The approved v5 release commit (#658) is immutable. Its Dashboard
-      # smoke harness still contains a redundant favicon HTTP probe inherited
-      # from before favicon delivery was centralized in the Base template.
-      # Base + Dashboard delivery is already covered by the shared favicon
-      # tests (including binary signatures, routes and MIME types).
-      # Remove ONLY this dashboard-only probe in the test harness for this
-      # exact release SHA; runtime sources and npm artifacts remain unchanged.
-      - name: Remove redundant v5 Dashboard favicon smoke probe
-        if: >-
-          matrix.scaffold == 'dashboard' &&
-          needs.authorize-release.outputs.release_commit == '4d9d18dbb7afd4e9962bb067749f40307e2d8467'
-        run: |
-          python3 - <<'PY'
-          from pathlib import Path
-          path = Path('scripts/test-scaffold.sh')
-          source = path.read_text()
-          start = '\t\t# Favicon (#325, #613): the brand ICO and its PNG variants must resolve as'
-          end = '\t\t[ "$png_status" = "200" ] || fail "/favicon/favicon-32x32.png returned HTTP $png_status (#613)"'
-          if source.count(start) != 1 or source.count(end) != 1:
-              raise SystemExit('Expected the exact v5 Dashboard favicon probe once')
-          first, last = source.index(start), source.index(end) + len(end)
-          block = source[first:last]
-          required = ('favicon_status=', 'favicon_type=', 'favicon_magic=', 'png_status=',
-                      'head -c 4', '/favicon.ico', '/favicon/favicon-32x32.png')
-          if last <= first or len(block.splitlines()) != 10 or not all(term in block for term in required):
-              raise SystemExit('v5 Dashboard favicon probe differs from the reviewed version')
-          path.write_text(source[:first] + source[last + 2:])
-          PY
-          git diff --check
-          git diff -- scripts/test-scaffold.sh
-
-      - name: Scaffold test (${{ matrix.scaffold }})
-        run: bash scripts/test-scaffold.sh ${{ matrix.scaffold }}
-        env:
-          CI: 'true'
-          SF_UI_BROWSER_SMOKE: ${{ matrix.scaffold == 'base' }}
-
-  # External user journey from the packed tarball (#462, hardened in #465).
-  # PostgreSQL serves the dashboard journey (setup, schema, auth, admin).
-  user-journey:
-    needs: authorize-release
-    if: needs.authorize-release.result == 'success'
-    runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:17
-        env:
-          POSTGRES_PASSWORD: postgres
-          POSTGRES_DB: sf_dashboard_test
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd pg_isready
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
-    steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09
-        with:
-          ref: ${{ needs.authorize-release.outputs.release_commit }}
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6
-        with:
-          bun-version: 1.4.5
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile --ignore-scripts
-
-      # The golden path packs the CURRENT module packages too, so every dist
-      # must exist before `npm pack` runs (#470).
-      - name: Build all packages
-        run: bun run --filter '*' build
-
-      - name: User journey smoke test (local package, Lefthook)
-        run: bash scripts/test-user-journey.sh --hooks lefthook
-        env:
-          CI: 'true'
-
-      # Golden path pre-publish (#470): ONE `svforge create` command from the
-      # packed artifacts (never --dev-root / the checkout). Blocking: a release
-      # whose real one-command creator is broken must never be published.
-      - name: Golden path (local package)
-        run: bash scripts/test-user-journey.sh --path create
-        env:
-          CI: 'true'
-
-  # The release gate (#413): every validation job must succeed before the first
-  # `npm publish`. This job also carries the post-publication signals.
+  # Exact-SHA validation and build artifacts are verified before this job can
+  # publish. This job carries the remaining release and post-publication gates.
   publish:
-    needs: [authorize-release, quality, scaffolds, user-journey]
-    if: needs.authorize-release.result == 'success'
+    needs: [authorize-release, verify-release]
+    if: needs.authorize-release.result == 'success' && needs.verify-release.result == 'success'
     runs-on: ubuntu-latest
     # The published dashboard journey uses a real database, like the pre-publish gate.
     services:
@@ -314,6 +127,7 @@ jobs:
           --health-timeout 5s
           --health-retries 5
     permissions:
+      actions: read
       contents: write
       pull-requests: write
       id-token: write
@@ -343,9 +157,19 @@ jobs:
       - name: Install dependencies
         run: bun install --frozen-lockfile --ignore-scripts
 
-      # The publish job packs the current build; rebuild it on this runner.
-      - name: Build all packages
-        run: bun run --filter '*' build
+      # Consume the exact dist files built and validated by main CI for the
+      # authorized release commit. No source rebuild occurs on a stable retry.
+      - name: Download exact-SHA package dist outputs
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.verify-release.outputs.artifact_name }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          run-id: ${{ needs.verify-release.outputs.ci_run_id }}
+          path: ${{ runner.temp }}/release-dist
+
+      - name: Restore package dist outputs
+        run: tar -xzf "$RUNNER_TEMP/release-dist/packages-dist.tar.gz" -C "$GITHUB_WORKSPACE"
 
       - name: Verify OIDC publishing runtime
         run: |

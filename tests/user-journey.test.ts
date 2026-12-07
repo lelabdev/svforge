@@ -277,15 +277,16 @@ describe('external user journey smoke test (#462, #465)', () => {
 		}
 	});
 
-	it('runs the local package gate before publication and the exact published version after it', () => {
+	it('runs the local packed journey once in main CI and the exact published version after release', () => {
+		const ci = readFileSync(join(process.cwd(), '.github', 'workflows', 'ci.yml'), 'utf8');
 		const publish = readFileSync(join(process.cwd(), '.github', 'workflows', 'publish.yml'), 'utf8');
-		const local = publish.indexOf('scripts/test-user-journey.sh');
+		const local = ci.indexOf('bash scripts/test-user-journey.sh --hooks lefthook');
 		const published = publish.indexOf('scripts/test-user-journey.sh --published');
 		const publishStep = publish.indexOf('name: Publish with Changesets');
 
 		expect(local).toBeGreaterThan(-1);
-		expect(published).toBeGreaterThan(local);
-		expect(local).toBeLessThan(publishStep);
+		expect(ci).toContain("if: needs.quality.outputs.release_candidate == 'true'");
+		expect(ci).toContain("SF_REUSE_PACKAGE_DIST: 'true'");
 		expect(published).toBeGreaterThan(publishStep);
 		// Post-publish mode must read the exact version from the release plan.
 		expect(publish).toMatch(/release-plan\.json/);
@@ -372,11 +373,12 @@ describe('external user journey smoke test (#462, #465)', () => {
 		const journey = readFileSync(join(process.cwd(), 'scripts', 'test-user-journey.sh'), 'utf8');
 		const release = readFileSync(join(process.cwd(), 'docs', 'RELEASE.md'), 'utf8');
 
-		expect(ci).not.toContain('test-user-journey.sh');
-		expect(publish).toContain('bash scripts/test-user-journey.sh --hooks lefthook');
+		expect(ci).toContain('bash scripts/test-user-journey.sh --hooks lefthook');
+		expect(ci).toContain("if: needs.quality.outputs.release_candidate == 'true'");
+		expect(publish).not.toContain('bash scripts/test-user-journey.sh --hooks lefthook');
 		expect(publish).toContain('bash scripts/test-user-journey.sh --path create');
 		expect(publish).not.toContain('bash scripts/test-user-journey.sh --path create --hooks none');
-		expect(release).toContain('npm-installs the local');
+		expect(release).toContain('exact tarball produced by `npm pack`');
 		expect(release).toContain('no TTY');
 		expect(release).toContain('hooks:none');
 		expect(journey).toContain('strict Lefthook must block this commit');
@@ -459,15 +461,18 @@ describe('golden path one-command creator (#470)', () => {
 	}, 60_000);
 
 	it('wires the pre-publish golden path before publication and the exact published version after it (#470)', () => {
+		const ci = readFileSync(join(process.cwd(), '.github', 'workflows', 'ci.yml'), 'utf8');
 		const publish = readFileSync(join(process.cwd(), '.github', 'workflows', 'publish.yml'), 'utf8');
-		const prePublish = publish.indexOf('Golden path (local package)');
-		const publishStep = publish.indexOf('name: Publish with Changesets');
+		const localJourney = ci.indexOf('Golden path (local package)');
+		const releaseProof = publish.indexOf('scripts/stable-release-proof.mjs');
 		const postPublish = publish.indexOf('Golden path (published)');
-		expect(prePublish).toBeGreaterThan(-1);
+		expect(localJourney).toBeGreaterThan(-1);
+		expect(releaseProof).toBeGreaterThan(-1);
 		expect(postPublish).toBeGreaterThan(-1);
-		// Pre-publish must block the publish; post-publish asserts the registry.
-		expect(prePublish).toBeLessThan(publishStep);
-		expect(postPublish).toBeGreaterThan(publishStep);
+		// The exact-SHA CI proof must pass before publication; only published
+		// artifact validation remains in the dispatch workflow.
+		expect(ci).toContain("if: needs.quality.outputs.release_candidate == 'true'");
+		expect(postPublish).toBeGreaterThan(releaseProof);
 		// Post-publish resolves the EXACT per-package versions from the release
 		// plan's compatibility manifest — never a single shared version (#470).
 		expect(publish).toContain('plan.compatibility');

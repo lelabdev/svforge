@@ -55,9 +55,11 @@ describe('reviewed documentation release gate (#634)', () => {
 
 	it('checks the pinned offline references on release without modifying them', () => {
 		const workflow = read('.github/workflows/publish.yml');
+		const ci = read('.github/workflows/ci.yml');
 		const release = read('docs/RELEASE.md');
-		expect(workflow).toContain('node scripts/check-release-docs.mjs --check-upstream');
-		expect(workflow).toContain('if [ -f packages/svforge/docs/llms-snapshots.json ]; then');
+		expect(ci).toContain('node scripts/check-release-docs.mjs --check-upstream');
+		expect(ci).toContain('name: Release documentation');
+		expect(ci).toContain('node scripts/check-release-docs.mjs --check-upstream');
 		expect(workflow).toContain('Check pinned agent documentation before canary publication');
 		expect(release).toContain('llms-snapshots.json');
 		expect(release).toContain('90 days');

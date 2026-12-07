@@ -40,7 +40,9 @@ function defaultPack(packageDir, outputDir) {
 		stdio: ['ignore', 'pipe', 'inherit'],
 		env: { ...process.env, npm_config_ignore_scripts: 'true' }
 	});
-	const result = JSON.parse(output)[0];
+	const parsed = JSON.parse(output);
+	const result = Array.isArray(parsed) ? parsed[0] : Object.values(parsed)[0];
+	if (!result || typeof result !== 'object') throw new Error('npm pack returned no package metadata.');
 	return { name: result.name, version: result.version, filename: result.filename };
 }
 

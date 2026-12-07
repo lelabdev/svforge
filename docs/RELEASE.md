@@ -13,16 +13,22 @@ settings; this change does not alter repository-wide permissions.
 
 Stable npm publication is **never triggered by merging a PR**. After a maintainer
 merges the bot-created `Version Packages` PR from `changeset-release/main`
-into `main`, they must independently dispatch `.github/workflows/publish.yml`
-on `main`: select `channel=stable`, supply the merged `release_pr` number,
-and enter the exact confirmation `publish-stable`. The workflow verifies that
-specific already-merged PR and its immutable merge commit before running any jobs. The release job reruns the blocking
-quality, scaffold, and packed-artifact user-journey gates, then invokes the
-Changesets CLI directly using npm Trusted Publishing (OIDC) with no persistent
-npm token. GitHub Release creation remains separately gated. Only after the exact-version consumer,
-published user journey, and compatibility-manifest golden path all pass does a
-separate finalizer verify the exact npm versions, push `package@version` tags,
-and create GitHub Releases from the package changelogs. Ordinary merges never publish stable packages.
+into `main`, the exact merge commit receives the full main CI validation plus
+release-only scaffold, packed-artifact journey, and documentation checks. Those
+supplemental checks run once for that commit, not on ordinary merges. A
+maintainer then independently dispatches `.github/workflows/publish.yml` on
+`main`: select `channel=stable`, supply the merged `release_pr` number, and
+enter the exact confirmation `publish-stable`. The workflow verifies that PR,
+then queries the GitHub Actions API for successful required jobs and the built
+dist artifact from a completed **main push CI run for the same immutable merge
+SHA**. PR, dispatch, partial, or newer-SHA runs cannot authorize publication.
+It reuses the successful run's package dist outputs instead of rebuilding, then
+preflights tarballs and invokes the Changesets CLI directly using npm Trusted
+Publishing (OIDC), with no persistent npm token. GitHub Release creation remains
+separately gated. Only after the exact-version consumer, published user journey,
+and compatibility-manifest golden path all pass does a separate finalizer
+verify exact npm versions, push `package@version` tags, and create GitHub
+Releases from package changelogs. Ordinary merges never publish stable packages.
 
 After Changesets reports a successful npm publish, the workflow **must** verify the
 exact versions are visible from the public registry before running the clean
@@ -237,16 +243,15 @@ Validation cost sits where it belongs:
 |---------|------|
 | **Push to `main`** (`version-packages.yml`) | Changesets creates or updates the human-reviewed **Version Packages** PR. No npm publication or GitHub Release. |
 | **Pull request** (`ci.yml`) | install, lint, typecheck, OSV audit, Better Auth stack audit, generated-manifest freshness, build, Vitest. **No PostgreSQL, no scaffold, no user journey.** A new push cancels the previous run. |
-| **Push to `main`** (`ci.yml`) | the same fast checks + **one** representative scaffold (`test-scaffold.sh base`). |
-| **Merged Version Packages PR** | Only stages versioned release candidates on `main`; no npm publishing. |
-| **Explicit stable `Publish` dispatch** (`publish.yml`) | Requires `main`, `channel=stable`, the merged `release_pr`, and `confirmation=publish-stable`; then quality + 9 scaffold profiles + external and published journeys + golden path; GitHub Releases only after all blocking checks pass. |
+| **Push to `main`** (`ci.yml`) | Full quality + one representative scaffold. Only the exact merge commit of the bot's `Version Packages` PR also runs the 9-profile scaffold matrix, packed-artifact local journey, and release docs check. |
+| **Merged Version Packages PR** | Stages candidates on `main`; no npm publishing. Its exact-SHA CI run supplies reusable validation proof and package dist artifacts. |
+| **Explicit stable `Publish` dispatch** (`publish.yml`) | Requires `main`, `channel=stable`, the merged `release_pr`, and `confirmation=publish-stable`; validates all required jobs and dist artifact for the exact merge SHA, then performs tarball preflight, npm publication, exact consumer checks, published journeys and golden path. It does not rerun source validation or package builds. |
 | **Weekly** (`ecosystem-drift.yml`) | the scaffolds (and the external journey) against the `latest` ecosystem, opening or updating a deduplicated drift issue on failure. No npm publication. |
 | **Optional npm canary** (`publish.yml`, `channel=canary`) | explicit `publish-canary` confirmation on `main`; isolated numbered Changesets snapshots, packed/published consumer checks and golden-path validation, then `canary` tag promotion via OIDC. No ordinary PR, push, schedule or `latest` publication. |
 
 ## Release documentation gate
 
-Each manually authorized npm release runs `node scripts/check-release-docs.mjs --check-upstream` as part
-of `publish.yml`'s blocking quality checks. The two bundled offline Svelte and
+The main CI run for the exact merged `Version Packages` commit runs `node scripts/check-release-docs.mjs --check-upstream` as a blocking release-only job. The two bundled offline Svelte and
 Skeleton references must match the SHA-256 hashes recorded in
 `packages/svforge/docs/llms-snapshots.json`, the supported dependency
 ranges and exact `sv` CLI pin, and be less than 90 days old.
@@ -266,54 +271,46 @@ smaller, version-scoped replacement has been tested against generated agents.
 
 ## Workflow gates
 
-`publish.yml` runs as separate jobs; the `publish` job starts only once
-`quality`, `scaffolds` and `user-journey` are green. Before the first
-publication, the workflow:
+On a merged Version Packages commit, `ci.yml` runs the full source validation,
+then release-only checks. The successful quality build archives package `dist`
+directories so the scaffold matrix and packed local journey consume the same
+build. Stable `publish.yml` queries the GitHub Actions API and requires a
+completed successful main-push run for the exact merge SHA, every required job,
+and its unexpired dist artifact. Before the first publication, the publisher:
 
-1. installs the pinned Bun and Node versions;
-2. builds all 15 packages and runs the repository tests (quality job);
-3. runs the FULL scaffold matrix — `base`, `dashboard`,
-   `dashboard-playwright`, `base-blog`, `base-modules`,
-   `dashboard-foundations`, `base-ui-modules`, `dashboard-integrations`,
-   `create-cli` — with PostgreSQL for the DB profiles;
-4. validates npm CLI 11.5.1+ and the GitHub OIDC publishing environment (no `npm whoami`);
-5. generates and prints the complete commit/version/registry plan, then checks
-   that its publishable versions match the candidate manifest committed in the
-   human-reviewed Version Packages PR. This fails closed if `changeset publish`
-   would include an unselected unpublished package;
-6. uses the public registry release plan to check existing package versions; npm
-   validates the trusted publisher's per-package write permissions during the actual
-   publish (OIDC does not authorize `npm access list packages` or `npm whoami`);
-7. runs `npm pack --dry-run --json --ignore-scripts` for every package and
-   verifies exports, JavaScript, declarations, README, LICENSE and packaged
+1. verifies the merged release PR, exact-SHA CI run, required job conclusions,
+   and matching package-dist artifact;
+2. installs the pinned Bun and Node versions and restores those exact package
+   outputs—no package rebuild or full source-test replay;
+3. validates npm CLI 11.5.1+ and the GitHub OIDC publishing environment (no
+   `npm whoami`);
+4. generates the commit/version/registry plan and checks its publishable
+   versions against the reviewed Version Packages candidate manifest;
+5. checks existing registry versions and lets npm validate Trusted Publisher
+   package-write permissions during publication (OIDC does not authorize
+   `npm access list packages` or `npm whoami`);
+6. runs `npm pack --dry-run --json --ignore-scripts` for every package and
+   verifies exports, JavaScript, declarations, README, LICENSE, and packaged
    paths;
-8. acquires `sv` from the registry into a scratch prefix and completes the
-   **external user journey** (base + dashboard: `sv create` → `sv add` from
-   the tarball → `svforge doctor`/`check` → setup → server → minimal flow)
-   from a clean temporary directory, without touching the monorepo's
-   `node_modules` (#462, #465);
-9. completes the **golden path** (`--path create`): npm-installs the local
-   `svforge` CLI from its packed tarball in a scratch prefix, then invokes that
-   installed CLI with real registry `sv`, no TTY, and no `--hooks` flag. The
-   CLI must still pass `hooks:none` to the grouped `sv add`; both base and
-   dashboard runs are blocking. Add-ons resolve from packed artifacts
-   (`--addon-root`, never `--dev-root` or the checkout), then the journey
-   verifies the manifest, runs `svforge verify`, mounts real PostgreSQL, boots
-   the app and replays the setup/login/admin flow (#437, #470);
-10. publishes only the versions selected by Changesets through its CLI,
-with automatic GitHub Release creation disabled and npm lifecycle scripts
-disabled because every package was already built and tarball-preflighted;
-11. installs every exact published version in a clean consumer, imports every
-    package from a generated TypeScript consumer, and runs `tsc --noEmit` to
-    validate package export and declaration resolution;
-12. reruns the user journey against the EXACT published `svforge` version from
-    the release plan (`--published "$VERSION"`), and reruns the golden path
-    against the exact per-package versions from the release plan's
-    compatibility manifest (`--path create --published "$VERSION"
-    --compat-manifest <plan>`);
-13. only after all post-publication checks pass, verifies every changed package
-    version exists on npm, then pushes its package tag and creates its GitHub
-    Release from the matching package changelog. The finalizer is idempotent.
+7. publishes only Changesets-selected versions through its CLI, with GitHub
+   Release creation disabled and lifecycle scripts disabled because package
+   outputs were already built and tarball-preflighted;
+8. installs every exact published version in a clean TypeScript consumer and
+   runs `tsc --noEmit` to validate exports and declarations;
+9. reruns the user journey against the exact published `svforge` version and
+   the golden path against the compatibility manifest's exact per-package
+   versions;
+10. only after all post-publication checks pass, verifies changed versions on
+    npm, pushes their package tags, and creates GitHub Releases from matching
+    package changelogs. The finalizer is idempotent.
+
+The full release-only prepublication validation on the immutable source SHA is
+performed once by main CI: nine scaffold profiles (with PostgreSQL for DB
+profiles), the external packed-artifact journey and one-command golden path,
+and the release documentation check. The publisher reuses this proof and the
+build artifact on every retry; it never trusts PR CI, a dispatch run, a newer
+commit, or a partial set of passing jobs. Canary remains an independent,
+explicit path with its existing validations.
 
 The stable publisher uses a repository-global, non-cancelling concurrency
 group. Only a manual `workflow_dispatch` on `main` with the channel-specific
@@ -326,17 +323,17 @@ versions. Third-party actions are pinned to commit SHAs.
 ## Resuming a failed release
 
 After an authentication/workflow fix, **do not rerun the previous GitHub Actions
-attempt**: that run uses its original workflow commit and would repeat the old
-publishing logic. Launch a fresh dispatch from `main` after the fix is merged. Run `Publish` on
-`main` with **Run workflow**, choosing `channel=stable`, entering the
-reviewed merged release PR number and the exact
-`confirmation: publish-stable`. The authorization job checks
-that this PR was merged from the expected Changesets branch by the release bot,
-that its merge commit belongs to `main`, and that it contains a reviewed release
-candidate manifest. The entire quality/scaffold/user-journey battery runs again
-against the **original release merge commit**, never the moving branch tip. Only
-after all gates pass may npm receive published artifacts. This is also valid
-for later approved release PRs, using their own numbers.
+attempt**: that run uses its original workflow commit and publishing logic.
+Launch a fresh dispatch from `main` after the fix is merged. Before dispatching,
+wait for the main CI run on the reviewed release merge commit to finish its
+release-only validation jobs and upload the package-dist artifact. Run `Publish`
+on `main` with **Run workflow**, choosing `channel=stable`, entering the reviewed
+merged release PR number and exact `confirmation: publish-stable`. The workflow
+checks the PR, then reuses successful exact-SHA CI jobs and dist outputs from
+that merge commit; it does not rerun the quality/scaffold/user-journey battery
+or rebuild packages on retries. A dispatch before CI proof is complete fails
+closed without publishing; dispatch again after it completes. This is valid for
+later approved release PRs using their own numbers.
 
 The publish job checks out the **immutable reviewed release commit** for the
 package sources, but loads the release planner and compatibility checks from
