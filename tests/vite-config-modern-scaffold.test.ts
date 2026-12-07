@@ -130,6 +130,10 @@ describe('modern sv layout generates a valid vite.config.ts (#415, #584)', () =>
 				root
 			);
 			const app = join(root, 'app');
+			// The SVForge addon automatically resolves its official foundation
+			// dependencies; install Paraglide first so this test isolates the
+			// conflicting import-map preflight rather than dependency orchestration.
+			runSv(['add', PARAGLIDE_ADD_SPEC, '--no-install', '--no-download-check', '--no-git-check'], app);
 			const packagePath = join(app, 'package.json');
 			const manifest = JSON.parse(readFileSync(packagePath, 'utf8'));
 			manifest.imports['#lib/*'] = './custom/lib/*';
