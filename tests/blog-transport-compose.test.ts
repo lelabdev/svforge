@@ -1,11 +1,14 @@
-import { describe, it, expect, afterAll } from 'vitest';
+import { describe, it, expect, afterAll, vi } from 'vitest';
 import { join } from 'node:path';
+import { createRequire } from 'node:module';
 
 import { tempProject } from './helpers';
 import { createBaseProject } from './helpers/fixtures';
 
 const ROOT = process.cwd();
 const ADDON_INDEX = join(ROOT, 'packages/blog/src/index.ts');
+const requireFromSv = createRequire(import.meta.resolve('sv'));
+const svUtils = requireFromSv('@sveltejs/sv-utils');
 
 /**
  * Behavioral tests for #306 — the blog addon patches the consumer's
@@ -41,10 +44,11 @@ function runAddon(
 	let hooksTransform: ((c: string | undefined) => string) | undefined;
 	const sv = {
 		dependency: (name: string, range: string) => dependencies.push([name, range]),
-		file: (path: string, transform: string | ((c: string | undefined) => string)) => {
+		file: (path: string, transform: string | ((c: string | undefined) => string | false)) => {
 			if (typeof transform === 'function') {
-				if (path === 'src/hooks.ts') hooksTransform = transform;
-				files.set(path, transform(files.get(path)));
+				if (path === 'src/hooks.ts') hooksTransform = transform as (c: string | undefined) => string;
+				const transformed = transform(files.get(path));
+				if (transformed !== false) files.set(path, transformed);
 			} else {
 				files.set(path, transform);
 			}
@@ -150,6 +154,56 @@ describe('blog transport composition (#306)', () => {
 		expect(dependencies).toEqual([]);
 		expect(configured).toContain("mdsvex({ extensions: ['.svx', '.md'] })");
 		expect(configured).toContain('sveltekit()');
+	});
+
+	it('extends quoted MDsveX extension properties without adding a duplicate key', () => {
+		const viteConfig = [
+			"import { mdsvex } from 'mdsvex';",
+			"import { sveltekit } from '@sveltejs/kit/vite';",
+			"export default { plugins: [mdsvex({ 'extensions': ['.svx', '.custom'] }), sveltekit()] };"
+		].join('\n');
+		const { viteConfig: configured } = runAddon(BASE_HOOKS, {
+			mdsvexDeclaration: '^1.7.0',
+			viteConfig
+		});
+		expect(configured).toContain("'extensions': ['.svx', '.custom', '.md']");
+		expect(configured).not.toContain('extensions: [\'.svx\', \'.md\']');
+	});
+
+	it('leaves dynamic MDsveX options unchanged and explains that .md must be enabled manually', () => {
+		const viteConfig = [
+			"import { mdsvex } from 'mdsvex';",
+			"import { sveltekit } from '@sveltejs/kit/vite';",
+			"export default { plugins: [mdsvex({ extensions: configuredExtensions }), sveltekit()] };"
+		].join('\n');
+		const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+		try {
+			const { viteConfig: preservedConfig } = runAddon(BASE_HOOKS, {
+				mdsvexDeclaration: '^1.7.0',
+				viteConfig
+			});
+			expect(preservedConfig).toBe(viteConfig);
+			expect(warn).toHaveBeenCalledWith(expect.stringContaining('Ensure its extensions include .md'));
+		} finally {
+			warn.mockRestore();
+		}
+	});
+
+	it('preserves line comments and syntax when adding the MDsveX extension option', () => {
+		const viteConfig = [
+			"import { mdsvex } from 'mdsvex';",
+			"import { sveltekit } from '@sveltejs/kit/vite';",
+			'export default { plugins: [mdsvex({ plugins: [headingIds()], // keep this comment\n}), sveltekit()] };'
+		].join('\n');
+		const { viteConfig: configured } = runAddon(BASE_HOOKS, {
+			mdsvexDeclaration: '^1.7.0',
+			viteConfig
+		});
+		expect(configured).toContain('// keep this comment');
+		expect(configured).toContain("extensions: ['.svx', '.md']");
+		let parsed = false;
+		svUtils.transforms.script(() => { parsed = true; })(configured);
+		expect(parsed).toBe(true);
 	});
 
 	it('preserves official MDsveX plugin options while extending its configured extensions', () => {

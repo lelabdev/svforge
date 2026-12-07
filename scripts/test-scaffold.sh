@@ -172,7 +172,7 @@ fi
 # Blog module on top of base (#185): mdsvex must integrate via vite.config.ts
 # (no svelte.config.js in modern sv create) and the scaffold must build.
 if [ "$TEMPLATE" = "base-blog" ]; then
-	$SV_CMD add "file:$REPO_ROOT/packages/blog" --install "$SF_PM" --no-download-check
+	$SV_CMD add "mdsvex=plugins:none" "file:$REPO_ROOT/packages/blog" --install "$SF_PM" --no-download-check --no-git-check
 	# mdsvex wired in vite.config.ts?
 	grep -q "mdsvex" vite.config.ts || { echo "❌ mdsvex missing in vite.config.ts (#185)"; exit 1; }
 	grep -q "mdsvex({ extensions: \['.svx', '.md'\] })" vite.config.ts || { echo "❌ MDsveX Vite plugin missing (#185)"; exit 1; }
