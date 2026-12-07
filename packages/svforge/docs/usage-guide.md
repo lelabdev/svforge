@@ -86,6 +86,19 @@ This uses SvelteKit's `kit.files.routes` setting to build from a temporary symli
 
 A plain `npm run build` (or `bun run build`) continues to include the showcase. Exclusion is build-time only; development and builds without the variable preserve existing behavior. The same setting works with the static adapter and prevents the localized routes from being prerendered. Adding a showcase module or upgrading recipes requires no manual route deletion or link edits.
 
+For an existing project whose `vite.config.ts` predates this integration, add the delivered `svforge-showcase-routes.ts` helper at the project root (or reapply the Base recipe), import it, and wrap the existing SvelteKit `files` options. Keep all your other `sveltekit(...)` options unchanged; pass your existing `files` object so custom `src`, `routes`, and `assets` paths are retained:
+
+```ts
+import { showcaseRouteFiles } from './svforge-showcase-routes.js';
+
+sveltekit({
+  // retain your existing SvelteKit options
+  files: showcaseRouteFiles({ routes: 'src/routes', assets: 'static' })
+});
+```
+
+If you have no custom `files` settings, use `files: showcaseRouteFiles()`. Recipe upgrades deliver the helper but intentionally do not rewrite a consumer-owned Vite config; keep this one-line wrapper and the `SVFORGE_EXCLUDE_SHOWCASE=true` build environment setting when upgrading.
+
 Dashboard sign-up is closed by default; `SIGNUP_MODE` can be set to `invite-only` or `self-service`. The admin role is granted through `<pm> run admin:create`, not public sign-up. Integration tests use `TEST_DATABASE_URL` and refuse database names without a `test` segment; see the generated `.env.example` before running them.
 
 Skeleton is the visual and primitive source of truth. The theme is in `src/lib/styles/svelteforge-theme.css`; global CSS wiring is in `src/routes/layout.css`. Static UI text uses Paraglide message catalogs. These are editable defaults, not restrictions on a consumer project.
