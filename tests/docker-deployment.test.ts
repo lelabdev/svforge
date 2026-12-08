@@ -33,13 +33,15 @@ describe('optional production Docker recipe (#695)', () => {
 		writeFileSync(join(root, '.yarnrc.yml'), 'nodeLinker: pnp\nnpmAuthToken: "${NPM_AUTH_TOKEN}"\n');
 		const modern = dockerDeploymentFiles(root, 'base');
 		expect(modern.Dockerfile).toContain('COPY . .\nRUN --mount=type=secret,id=NPM_AUTH_TOKEN,env=NPM_AUTH_TOKEN,required=false YARN_NODE_LINKER=node-modules corepack yarn install --immutable');
-		expect(modern.Dockerfile).toContain('YARN_NODE_LINKER=node-modules corepack yarn run build');
+		expect(modern.Dockerfile).toContain('RUN --mount=type=secret,id=NPM_AUTH_TOKEN,env=NPM_AUTH_TOKEN,required=false YARN_NODE_LINKER=node-modules corepack yarn run build');
 		expect(modern.Dockerfile).toContain('YARN_NODE_LINKER=node-modules corepack yarn install --immutable');
 		expect(modern.Dockerfile).toContain('COPY --from=production-deps --chown=1000:1000 /app/node_modules ./node_modules');
 		expect(modern.Dockerfile).toContain('CMD ["node", "./build/index.js"]');
 		expect(modern['.dockerignore']).not.toContain('.yarn');
 		expect(modern['.dockerignore']).toContain('.pnp.*');
 		expect(modern.Dockerfile).toContain('--mount=type=secret,id=NPM_AUTH_TOKEN,env=NPM_AUTH_TOKEN,required=false YARN_NODE_LINKER=node-modules corepack yarn install --immutable');
+		const dashboard = dockerDeploymentFiles(root, 'dashboard');
+		expect(dashboard.Dockerfile).toContain('RUN --mount=type=secret,id=NPM_AUTH_TOKEN,env=NPM_AUTH_TOKEN,required=false DATABASE_URL=postgres://build:build@localhost:5432/build');
 		writeFileSync(join(root, '.yarnrc.yml'), 'npmAuthToken: "literal-secret"');
 		expect(() => dockerDeploymentFiles(root, 'base')).toThrow(/credentials must use an environment placeholder/);
 
@@ -79,6 +81,12 @@ describe('optional production Docker recipe (#695)', () => {
 		expect(() => dockerDeploymentFiles(root, 'base')).toThrow(/requires an unambiguous active/);
 		writeFileSync(join(root, 'vite.config.ts'), "import adapter from '@sveltejs/adapter-node';\nimport { sveltekit as kit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\nexport default defineConfig({ plugins: [kit({ adapter: adapter() })] });\n");
 		expect(() => dockerDeploymentFiles(root, 'base')).not.toThrow();
+		writeFileSync(join(root, 'vite.config.ts'), "import adapter from '@sveltejs/adapter-node';\nimport { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit({ adapter: adapter(), ...adapterOptions })] };\n");
+		expect(() => dockerDeploymentFiles(root, 'base')).toThrow(/requires an unambiguous active/);
+		writeFileSync(join(root, 'vite.config.ts'), "import adapter from '@sveltejs/adapter-node';\nimport { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit({ adapter: adapter() })] };\n");
+		writeFileSync(join(root, 'svelte.config.js'), "import adapter from '@sveltejs/adapter-node';\nexport default { kit: { adapter: adapter(), ...kitOptions } };\n");
+		expect(() => dockerDeploymentFiles(root, 'base')).toThrow(/requires an unambiguous active/);
+		rmSync(join(root, 'svelte.config.js'));
 		rmSync(join(root, 'vite.config.ts'));
 		writeFileSync(join(root, 'svelte.config.js'), "import adapter from '@sveltejs/adapter-node';\nexport default { kit: { adapter: adapter() } };\n");
 		expect(() => dockerDeploymentFiles(root, 'base')).not.toThrow();

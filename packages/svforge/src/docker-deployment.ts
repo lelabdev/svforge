@@ -76,11 +76,12 @@ function configuredAdapter(source: string, kind: 'vite' | 'svelte'): AdapterChec
 				result.ambiguous = true;
 				return false;
 			}
-			const adapters = options.properties.filter((property: EstreeNode) => property.type === 'Property' && !property.computed && property.key?.name === 'adapter');
-			if (adapters.length === 0) {
-				if (options.properties.some((property: EstreeNode) => property.type === 'SpreadElement' || property.computed)) result.ambiguous = true;
+			if (options.properties.some((property: EstreeNode) => property.type === 'SpreadElement' || property.computed)) {
+				result.ambiguous = true;
 				return false;
 			}
+			const adapters = options.properties.filter((property: EstreeNode) => property.type === 'Property' && property.key?.name === 'adapter');
+			if (adapters.length === 0) return false;
 			if (adapters.length !== 1) {
 				result.ambiguous = true;
 				return false;
@@ -91,11 +92,24 @@ function configuredAdapter(source: string, kind: 'vite' | 'svelte'): AdapterChec
 
 		const declaration = (ast.body ?? []).find((item: EstreeNode) => item.type === 'ExportDefaultDeclaration')?.declaration;
 		const rootConfig = declaration?.type === 'CallExpression' ? declaration.arguments[0] : declaration;
-		const kit = rootConfig?.type === 'ObjectExpression'
-			? rootConfig.properties.find((property: EstreeNode) => property.type === 'Property' && !property.computed && property.key?.name === 'kit')?.value
-			: undefined;
+		if (rootConfig?.type === 'ObjectExpression' && rootConfig.properties.some((property: EstreeNode) => property.type === 'SpreadElement' || property.computed)) {
+			result.ambiguous = true;
+			return false;
+		}
+		const kits = rootConfig?.type === 'ObjectExpression'
+			? rootConfig.properties.filter((property: EstreeNode) => property.type === 'Property' && property.key?.name === 'kit')
+			: [];
+		if (kits.length > 1) {
+			result.ambiguous = true;
+			return false;
+		}
+		const kit = kits[0]?.value;
+		if (kit?.type === 'ObjectExpression' && kit.properties.some((property: EstreeNode) => property.type === 'SpreadElement' || property.computed)) {
+			result.ambiguous = true;
+			return false;
+		}
 		const adapters = kit?.type === 'ObjectExpression'
-			? kit.properties.filter((property: EstreeNode) => property.type === 'Property' && !property.computed && property.key?.name === 'adapter')
+			? kit.properties.filter((property: EstreeNode) => property.type === 'Property' && property.key?.name === 'adapter')
 			: [];
 		if (adapters.length !== 1) {
 			if (adapters.length > 1 || kit) result.ambiguous = true;
@@ -182,7 +196,8 @@ export function dockerDeploymentFiles(root: string, template: 'base' | 'dashboar
 	const buildSetup = usesYarn
 		? `COPY . .\nRUN ${yarnSecretMounts ? `${yarnSecretMounts} ` : ''}YARN_NODE_LINKER=node-modules ${install}`
 		: `COPY package.json ${lock} ./\nRUN ${install}\nCOPY . .`;
-	const build = `${template === 'dashboard' ? `# SvelteKit validates required private variables during build; these non-secret placeholders are not copied to the runtime image.\nRUN DATABASE_URL=postgres://build:build@localhost:5432/build ORIGIN=http://localhost:3000 BETTER_AUTH_SECRET=svforge-build-placeholder-not-a-secret ${usesYarn ? 'YARN_NODE_LINKER=node-modules ' : ''}${run} build` : `RUN ${usesYarn ? 'YARN_NODE_LINKER=node-modules ' : ''}${run} build`}`;
+	const yarnBuildSecrets = usesYarn && yarnSecretMounts ? `${yarnSecretMounts} ` : '';
+	const build = `${template === 'dashboard' ? `# SvelteKit validates required private variables during build; these non-secret placeholders are not copied to the runtime image.\nRUN ${yarnBuildSecrets}DATABASE_URL=postgres://build:build@localhost:5432/build ORIGIN=http://localhost:3000 BETTER_AUTH_SECRET=svforge-build-placeholder-not-a-secret ${usesYarn ? 'YARN_NODE_LINKER=node-modules ' : ''}${run} build` : `RUN ${yarnBuildSecrets}${usesYarn ? 'YARN_NODE_LINKER=node-modules ' : ''}${run} build`}`;
 	const depsStage = usesYarn
 		? `FROM ${image} AS production-deps\nWORKDIR /app\nCOPY . .\nRUN ${yarnSecretMounts ? `${yarnSecretMounts} ` : ''}YARN_NODE_LINKER=node-modules ${productionInstall}\n`
 		: '';
