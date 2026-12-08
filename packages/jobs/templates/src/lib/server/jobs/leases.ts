@@ -29,6 +29,8 @@ export interface ClaimableJob {
 	status: string;
 	runAfter: Date | null;
 	leaseUntil: Date | null;
+	attempts: number;
+	maxAttempts: number;
 }
 
 /** Can this row be claimed at `now`? Mirrors the SQL claim predicate. */
@@ -37,7 +39,7 @@ export function isClaimable(job: ClaimableJob, now: Date): boolean {
 		return job.runAfter === null || job.runAfter.getTime() <= now.getTime();
 	}
 	if (job.status === 'running') {
-		return job.leaseUntil !== null && job.leaseUntil.getTime() < now.getTime();
+		return job.attempts < job.maxAttempts && job.leaseUntil !== null && job.leaseUntil.getTime() < now.getTime();
 	}
 	return false;
 }

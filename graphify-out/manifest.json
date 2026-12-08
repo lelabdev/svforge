@@ -252,15 +252,15 @@
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/index.ts": {
-    "ast_hash": "06a15099ae0d7427139da3f7fad6d7f4",
+    "ast_hash": "6304e5f524d0e9dc5371e6d974c57f6c",
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts": {
-    "ast_hash": "269b7ee76bca76b18416577587f38d1a",
+    "ast_hash": "1f0719018df1fb040ae09ec7d428a1d2",
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/leases.ts": {
-    "ast_hash": "1d0a12027fbcb8c6496f6d73e7a5263e",
+    "ast_hash": "09ef70ae4b64211f73e7e37744c9919b",
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/runner.ts": {
@@ -744,7 +744,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/routes/(app)/admin/users/+page.svelte": {
-    "ast_hash": "2cce543042d92d4855a252bd61dab114",
+    "ast_hash": "168f1bc8d70730bc8b8f449255cb30ea",
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/routes/(app)/admin/users/page.server.test.ts": {
@@ -964,7 +964,7 @@
     "semantic_hash": ""
   },
   "tests/admin-feedback.test.ts": {
-    "ast_hash": "9ebbe7998c8f7ec849594fbeba79547b",
+    "ast_hash": "637d1e538893b88690e6700959cb6524",
     "semantic_hash": ""
   },
   "tests/agents-md.test.ts": {
@@ -1108,7 +1108,7 @@
     "semantic_hash": ""
   },
   "tests/jobs-leases.test.ts": {
-    "ast_hash": "5bd5622c456f611955809671b9b5af27",
+    "ast_hash": "776ce74590f7ed21bed361dd8528d42c",
     "semantic_hash": ""
   },
   "tests/jobs.test.ts": {
@@ -2096,7 +2096,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/docs/skeleton-baseline.md": {
-    "ast_hash": "6abc35cc148bb91ae4e751958c6a00ac",
+    "ast_hash": "e088af4f0346d2d103a032b600afaabb",
     "semantic_hash": ""
   },
   "packages/svforge/docs/ui-composition.md": {
@@ -2307,16 +2307,28 @@
     "ast_hash": "a1c08f674f6e62d210f401f03fadee72",
     "semantic_hash": ""
   },
-  ".changeset/tidy-keys-upload-input.md": {
-    "ast_hash": "dd5f182bfa28ad2fba4db875d3d1519f",
+  ".changeset/tidy-jobs-fencing.md": {
+    "ast_hash": "d6b1e5d631c5121a54c91d691bb9793e",
     "semantic_hash": ""
   },
   ".changeset/tidy-logos-dashboard-nav.md": {
     "ast_hash": "cd91b5b363af57fb683a0fd4fcdc32d8",
     "semantic_hash": ""
   },
+  "packages/svforge/templates/dashboard/src/routes/(app)/admin/users/_components/UserList.svelte": {
+    "ast_hash": "761def06b3d1ee5c11e7e946a6909a4e",
+    "semantic_hash": ""
+  },
   ".changeset/bright-cards-link.md": {
     "ast_hash": "27c6d5fd8623f451acd9cb1f2509d1ec",
+    "semantic_hash": ""
+  },
+  ".changeset/tidy-keys-upload-input.md": {
+    "ast_hash": "dd5f182bfa28ad2fba4db875d3d1519f",
+    "semantic_hash": ""
+  },
+  ".changeset/tidy-users-list.md": {
+    "ast_hash": "8b239ff1978ce97af751bb9584c564fd",
     "semantic_hash": ""
   }
 }

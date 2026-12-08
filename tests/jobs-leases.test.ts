@@ -8,10 +8,12 @@ import { computeBackoffMs, isClaimable } from '../packages/jobs/templates/src/li
  */
 describe('jobs leases helpers (#328)', () => {
 	const BASE = Date.UTC(2025, 0, 1, 12, 0, 0);
-	const row = (over: Partial<{ status: string; runAfter: Date | null; leaseUntil: Date | null }> = {}) => ({
+	const row = (over: Partial<{ status: string; runAfter: Date | null; leaseUntil: Date | null; attempts: number; maxAttempts: number }> = {}) => ({
 		status: 'queued',
 		runAfter: null as Date | null,
 		leaseUntil: null as Date | null,
+		attempts: 0,
+		maxAttempts: 3,
 		...over
 	});
 
@@ -32,7 +34,11 @@ describe('jobs leases helpers (#328)', () => {
 	});
 
 	it('a running job whose lease EXPIRED is claimable again (crash recovery)', () => {
-		expect(isClaimable(row({ status: 'running', leaseUntil: new Date(BASE - 1) }), new Date(BASE))).toBe(true);
+		expect(isClaimable(row({ status: 'running', attempts: 2, leaseUntil: new Date(BASE - 1) }), new Date(BASE))).toBe(true);
+	});
+
+	it('an expired final attempt is terminal and cannot be claimed again', () => {
+		expect(isClaimable(row({ status: 'running', attempts: 3, maxAttempts: 3, leaseUntil: new Date(BASE - 1) }), new Date(BASE))).toBe(false);
 	});
 
 	it('completed and failed jobs are never claimable', () => {

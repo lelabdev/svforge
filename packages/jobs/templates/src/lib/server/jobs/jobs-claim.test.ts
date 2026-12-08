@@ -73,9 +73,10 @@ d('jobs claim contract (#328, real PostgreSQL)', () => {
 		let runs = 0;
 		define(`${TEST_PREFIX}lease`, async (_payload, ctx) => {
 			runs += 1;
+			const attempt = runs;
 			await ctx.progress(10);
-			if (runs === 1) await new Promise((r) => setTimeout(r, 200)); // first "worker" dies mid-flight
-			return { ok: runs };
+			if (attempt === 1) await new Promise((r) => setTimeout(r, 200)); // first "worker" dies mid-flight
+			return { ok: attempt };
 		});
 		const first = jobsApi.processNextBatch(1, 50); // 50ms lease, dies at +200ms
 		// Wait for the first claim to actually hold the lease, then expire it
@@ -94,8 +95,134 @@ d('jobs claim contract (#328, real PostgreSQL)', () => {
 		expect(runs).toBe(2); // at-least-once: replayed after crash
 		const [row] = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}lease`));
 		expect(row.status).toBe('completed');
+		expect(row.result).toEqual({ ok: 2 });
 		expect(row.attempts).toBe(2);
 	}, 15000);
+
+	it('a stale attempt cannot overwrite an active retry or its running heartbeat/progress', async () => {
+		await jobsApi.enqueue(`${TEST_PREFIX}fence`, { n: 1 });
+		let rejectFirst!: (error: Error) => void;
+		let firstStarted!: () => void;
+		let secondStarted!: () => void;
+		let releaseSecond!: () => void;
+		let staleContext: import('./index').JobHandlerContext | undefined;
+		const firstSignal = new Promise<void>((resolve) => (firstStarted = resolve));
+		const secondSignal = new Promise<void>((resolve) => (secondStarted = resolve));
+		const secondGate = new Promise<void>((resolve) => (releaseSecond = resolve));
+		let runs = 0;
+		define(`${TEST_PREFIX}fence`, async (_payload, context) => {
+			runs++;
+			if (runs === 1) {
+				staleContext = context;
+				firstStarted();
+				return new Promise((_resolve, reject) => (rejectFirst = reject));
+			}
+			await context.progress(45);
+			secondStarted();
+			await secondGate;
+			return { winner: 'second' };
+		});
+		const first = jobsApi.processNextBatch(1, 1000);
+		await firstSignal;
+		await db.update(jobs).set({ leaseUntil: new Date(Date.now() - 1) }).where(eq(jobs.type, `${TEST_PREFIX}fence`));
+		const second = jobsApi.processNextBatch(1, 1000);
+		try {
+			await secondSignal;
+			const [activeRetryBeforeStaleWrites] = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}fence`));
+			expect(activeRetryBeforeStaleWrites.status).toBe('running');
+			expect(activeRetryBeforeStaleWrites.attempts).toBe(2);
+			await staleContext!.heartbeat();
+			await staleContext!.progress(1);
+			const [activeRetryAfterStaleWrites] = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}fence`));
+			expect(activeRetryAfterStaleWrites.status).toBe('running');
+			expect(activeRetryAfterStaleWrites.attempts).toBe(2);
+			expect(activeRetryAfterStaleWrites.progress).toBe(activeRetryBeforeStaleWrites.progress);
+			expect(activeRetryAfterStaleWrites.leaseUntil).toEqual(activeRetryBeforeStaleWrites.leaseUntil);
+			rejectFirst(new Error('late failure'));
+			await first;
+		} finally {
+			releaseSecond();
+		}
+		await second;
+		const [row] = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}fence`));
+		expect(row.status).toBe('completed');
+		expect(row.result).toEqual({ winner: 'second' });
+		expect(row.error).toBeNull();
+	});
+
+	it('an abandoned final attempt becomes terminal when its lease expires', async () => {
+		await jobsApi.enqueue(`${TEST_PREFIX}abandoned`, { n: 1 }, 1);
+		await jobsApi.claimBatch(1, 10);
+		await db.update(jobs).set({ leaseUntil: new Date(Date.now() - 1) }).where(eq(jobs.type, `${TEST_PREFIX}abandoned`));
+		expect(await jobsApi.claimBatch(1, 10)).toHaveLength(0);
+		const [row] = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}abandoned`));
+		expect(row.status).toBe('failed');
+		expect(row.attempts).toBe(1);
+	});
+
+	it('a failed database write waits for sibling handlers before rejecting the batch', async () => {
+		await jobsApi.enqueue(`${TEST_PREFIX}write-failure`, { n: 1 });
+		await jobsApi.enqueue(`${TEST_PREFIX}write-failure-slow`, { n: 2 });
+		let releaseSlow!: () => void;
+		let slowStarted!: () => void;
+		const slowGate = new Promise<void>((resolve) => (releaseSlow = resolve));
+		const slowSignal = new Promise<void>((resolve) => (slowStarted = resolve));
+		define(`${TEST_PREFIX}write-failure-slow`, async () => {
+			slowStarted();
+			await slowGate;
+			return { ok: true };
+		});
+		const update = vi.spyOn(db, 'update').mockImplementationOnce(() => {
+			throw new Error('simulated database write failure');
+		});
+		try {
+			const batch = jobsApi.processNextBatch(2);
+			await slowSignal;
+			let settled = false;
+			void batch.finally(() => (settled = true)).catch(() => {});
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(settled).toBe(false);
+			releaseSlow();
+			const rejection = await batch.catch((error: unknown) => error);
+			expect(rejection).toBeInstanceOf(AggregateError);
+			expect((rejection as AggregateError).errors).toContainEqual(expect.objectContaining({ message: 'simulated database write failure' }));
+		} finally {
+			releaseSlow();
+			update.mockRestore();
+		}
+	});
+
+	it('runs both jobs in one batch concurrently, before the first handler finishes', async () => {
+		await jobsApi.enqueue(`${TEST_PREFIX}slow-batch`, { n: 1 });
+		await jobsApi.enqueue(`${TEST_PREFIX}slow-batch`, { n: 2 });
+		let releaseFirst!: () => void;
+		let firstStarted!: () => void;
+		let secondStarted!: () => void;
+		const firstGate = new Promise<void>((resolve) => (releaseFirst = resolve));
+		const firstSignal = new Promise<void>((resolve) => (firstStarted = resolve));
+		const secondSignal = new Promise<void>((resolve) => (secondStarted = resolve));
+		define(`${TEST_PREFIX}slow-batch`, async (payload) => {
+			const n = (payload as { n: number }).n;
+			if (n === 1) {
+				firstStarted();
+				await firstGate;
+			} else secondStarted();
+			return { n };
+		});
+		const batch = jobsApi.processNextBatch(2, 5_000);
+		try {
+			await firstSignal;
+			await Promise.race([
+				secondSignal,
+				new Promise<never>((_, reject) => setTimeout(() => reject(new Error('second job did not start concurrently')), 500))
+			]);
+		} finally {
+			releaseFirst();
+		}
+		expect(await batch).toBe(2);
+		const rows = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}slow-batch`));
+		expect(rows.every((row) => row.status === 'completed')).toBe(true);
+	});
 
 	it('a live heartbeat keeps the lease alive — no duplicate execution', async () => {
 		await jobsApi.enqueue(`${TEST_PREFIX}heartbeat`, { n: 1 });

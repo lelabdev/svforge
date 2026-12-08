@@ -70,7 +70,7 @@ export const jobsApi = {
 	},
 
 	/** Progress update (0–100). With `leaseMs`, also renews the claim lease. */
-	async progress(jobId: string, value: number, leaseMs?: number) {
+	async progress(jobId: string, value: number, leaseMs?: number, attempt?: number) {
 		await db
 			.update(jobs)
 			.set({
@@ -78,15 +78,15 @@ export const jobsApi = {
 				updatedAt: new Date(),
 				...(leaseMs ? { leaseUntil: new Date(Date.now() + leaseMs) } : {})
 			})
-			.where(eq(jobs.id, jobId));
+			.where(attempt === undefined ? eq(jobs.id, jobId) : and(eq(jobs.id, jobId), eq(jobs.status, 'running'), eq(jobs.attempts, attempt)));
 	},
 
 	/** Renew the claim lease (long handlers, #328). */
-	async heartbeat(jobId: string, leaseMs = DEFAULT_LEASE_MS) {
+	async heartbeat(jobId: string, leaseMs = DEFAULT_LEASE_MS, attempt?: number) {
 		await db
 			.update(jobs)
 			.set({ leaseUntil: new Date(Date.now() + leaseMs), updatedAt: new Date() })
-			.where(eq(jobs.id, jobId));
+			.where(attempt === undefined ? eq(jobs.id, jobId) : and(eq(jobs.id, jobId), eq(jobs.status, 'running'), eq(jobs.attempts, attempt)));
 	},
 
 	/** Get a job by id (diagnostics). */
@@ -105,13 +105,15 @@ export const jobsApi = {
 	async claimBatch(batchSize: number, leaseMs = DEFAULT_LEASE_MS) {
 		const now = new Date();
 		return db.transaction(async (tx) => {
+			await tx.update(jobs).set({ status: 'failed', error: 'Job lease expired after maximum attempts', finishedAt: now, updatedAt: now })
+				.where(and(eq(jobs.status, 'running'), lt(jobs.leaseUntil, now), sql`${jobs.attempts} >= ${jobs.maxAttempts}`));
 			const claimable = await tx
 				.select()
 				.from(jobs)
 				.where(
 					or(
 						and(eq(jobs.status, 'queued'), or(isNull(jobs.runAfter), lte(jobs.runAfter, now))),
-						and(eq(jobs.status, 'running'), lt(jobs.leaseUntil, now))
+						and(eq(jobs.status, 'running'), lt(jobs.leaseUntil, now), sql`${jobs.attempts} < ${jobs.maxAttempts}`)
 					)
 				)
 				.orderBy(asc(jobs.createdAt))
@@ -145,20 +147,23 @@ export const jobsApi = {
 	 */
 	async processNextBatch(batchSize = 10, leaseMs = DEFAULT_LEASE_MS): Promise<number> {
 		const claimed = await this.claimBatch(batchSize, leaseMs);
-		let processed = 0;
-		for (const job of claimed) {
+		const results = await Promise.allSettled(claimed.map(async (job) => {
 			const handler = handlers.get(job.type);
 			if (!handler) {
 				await db
 					.update(jobs)
 					.set({ status: 'failed', error: 'Unknown handler', updatedAt: new Date(), finishedAt: new Date() })
-					.where(eq(jobs.id, job.id));
-				continue;
+					.where(and(eq(jobs.id, job.id), eq(jobs.status, 'running'), eq(jobs.attempts, job.attempts)));
+				return false;
 			}
 			await this.runClaimed(job.id, job.payload as Record<string, unknown>, job.attempts, job.maxAttempts, handler, leaseMs);
-			processed++;
+			return true;
+		}));
+		const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
+		if (failures.length > 0) {
+			throw new AggregateError(failures.map(({ reason }) => reason), 'One or more jobs in the batch failed');
 		}
-		return processed;
+		return results.filter((result) => result.status === 'fulfilled' && result.value).length;
 	},
 
 	/** Execute a claimed job (already `running`, attempts already incremented). */
@@ -172,8 +177,8 @@ export const jobsApi = {
 	) {
 		const context: JobHandlerContext = {
 			jobId,
-			progress: (value) => this.progress(jobId, value, leaseMs),
-			heartbeat: () => this.heartbeat(jobId, leaseMs)
+			progress: (value) => this.progress(jobId, value, leaseMs, attempts),
+			heartbeat: () => this.heartbeat(jobId, leaseMs, attempts)
 		};
 		try {
 			const result = await handler(payload, context);
@@ -187,7 +192,7 @@ export const jobsApi = {
 					finishedAt: new Date(),
 					updatedAt: new Date()
 				})
-				.where(eq(jobs.id, jobId));
+				.where(and(eq(jobs.id, jobId), eq(jobs.status, 'running'), eq(jobs.attempts, attempts)));
 		} catch (e) {
 			const message = e instanceof Error ? e.message : String(e);
 			const nonRetryable = e instanceof NonRetryableJobError;
@@ -201,7 +206,7 @@ export const jobsApi = {
 					// retryable: exponential backoff before the next attempt (#328)
 					...(failed ? { finishedAt: new Date() } : { runAfter: new Date(Date.now() + computeBackoffMs(attempts)) })
 				})
-				.where(eq(jobs.id, jobId));
+				.where(and(eq(jobs.id, jobId), eq(jobs.status, 'running'), eq(jobs.attempts, attempts)));
 		}
 	}
 };
