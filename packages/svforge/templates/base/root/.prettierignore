@@ -110,6 +110,7 @@ src/routes/(app)/admin/settings/+page.server.ts
 src/routes/(app)/admin/settings/+page.svelte
 src/routes/(app)/admin/users/+page.server.ts
 src/routes/(app)/admin/users/+page.svelte
+src/routes/(app)/admin/users/_components/UserList.svelte
 src/routes/(app)/admin/users/page.server.test.ts
 src/routes/(app)/layout.server.test.ts
 src/routes/+layout.svelte
