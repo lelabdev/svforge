@@ -6,8 +6,9 @@ vi.mock('#lib/server/db/index.js', () => {
 		select: vi.fn(() => mockQuery),
 		from: vi.fn(() => mockQuery),
 		where: vi.fn(() => mockQuery),
-		limit: vi.fn(() => []),
-		orderBy: vi.fn(() => []),
+		limit: vi.fn(() => mockQuery),
+		offset: vi.fn(() => []),
+		orderBy: vi.fn(() => mockQuery),
 		insert: vi.fn(() => ({ values: vi.fn() })),
 		update: vi.fn(() => ({ set: vi.fn(() => ({ where: vi.fn() })) })),
 		delete: vi.fn(() => ({ where: vi.fn() })),
@@ -20,7 +21,7 @@ vi.mock('#lib/server/db/index.js', () => {
 });
 
 vi.mock('#lib/server/db/schema.js', () => ({
-	user: { id: 'id', email: 'email', name: 'name', emailVerified: 'emailVerified', disabled: 'disabled' },
+	user: { id: 'id', email: 'email', name: 'name', emailVerified: 'emailVerified', disabled: 'disabled', createdAt: 'createdAt' },
 	account: { userId: 'userId' },
 	session: { userId: 'userId' }
 }));
@@ -34,8 +35,10 @@ vi.mock('better-auth/crypto', () => ({
 }));
 
 vi.mock('drizzle-orm', () => ({
-	desc: vi.fn(),
+	desc: vi.fn((column: unknown) => ({ direction: 'desc', column })),
 	eq: vi.fn(),
+	ilike: vi.fn((column: unknown, pattern: string) => ({ column, pattern })),
+	or: vi.fn((...conditions: unknown[]) => conditions),
 	sql: vi.fn((strings: TemplateStringsArray, ...values: unknown[]) => ({ strings: [...strings], values }))
 }));
 
@@ -43,6 +46,71 @@ vi.mock('drizzle-orm', () => ({
  * Tests for the admin users page server — authorization, validation,
  * and user management actions.
  */
+describe('admin users +page.server — pagination and search', () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it('returns the second page from a bounded ordered query and detects a next page', async () => {
+		const { isAdmin } = await import('#lib/server/admin.js');
+		vi.mocked(isAdmin).mockResolvedValue(true);
+		const { db } = await import('#lib/server/db/index.js');
+		const { user } = await import('#lib/server/db/schema.js');
+		const { desc } = await import('drizzle-orm');
+		const secondPage = Array.from({ length: 51 }, (_, index) => ({
+			id: `user-${index + 51}`, name: `User ${index + 51}`, email: `user${index + 51}@example.com`
+		}));
+		const offset = vi.fn(() => secondPage);
+		(db.select as any).mockReturnValueOnce({
+			from: vi.fn(() => ({ where: vi.fn(() => ({ orderBy: vi.fn(() => ({ limit: vi.fn(() => ({ offset })) })) })) }))
+		});
+
+		const mod = await import('./+page.server');
+		const result = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users?page=2') } as any);
+
+		expect(result).toMatchObject({ page: 2, search: '', hasNextPage: true });
+		expect(result.users).toHaveLength(50);
+		expect(result.users[0]?.id).toBe('user-51');
+		expect(result.users[49]?.id).toBe('user-100');
+		expect(offset).toHaveBeenCalledWith(50);
+		expect((db.select as any).mock.results[0]?.value.from).toHaveBeenCalledWith(user);
+		expect((db.select as any).mock.results[0]?.value.from.mock.results[0]?.value.where.mock.results[0]?.value.orderBy)
+			.toHaveBeenCalledWith(desc(user.createdAt), desc(user.id));
+	});
+
+	it('searches name and email before pagination, including matches beyond page one', async () => {
+		const { isAdmin } = await import('#lib/server/admin.js');
+		vi.mocked(isAdmin).mockResolvedValue(true);
+		const { db } = await import('#lib/server/db/index.js');
+		const { user } = await import('#lib/server/db/schema.js');
+		const { ilike, or } = await import('drizzle-orm');
+		const match = { id: 'match', name: 'Other', email: 'needle@example.com' };
+		const offset = vi.fn(() => [match]);
+		(db.select as any).mockReturnValueOnce({
+			from: vi.fn(() => ({ where: vi.fn(() => ({ orderBy: vi.fn(() => ({ limit: vi.fn(() => ({ offset })) })) })) }))
+		});
+		const mod = await import('./+page.server');
+		const result = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users?q=needle&page=3') } as any);
+
+		expect(result).toMatchObject({ users: [match], search: 'needle', page: 3, hasNextPage: false });
+		expect(ilike).toHaveBeenCalledWith(user.name, '%needle%');
+		expect(ilike).toHaveBeenCalledWith(user.email, '%needle%');
+		expect(or).toHaveBeenCalled();
+		expect(offset).toHaveBeenCalledWith(100);
+	});
+
+	it('defaults an invalid page to one', async () => {
+		const { isAdmin } = await import('#lib/server/admin.js');
+		vi.mocked(isAdmin).mockResolvedValue(true);
+		const { db } = await import('#lib/server/db/index.js');
+		const offset = vi.fn(() => []);
+		(db.select as any).mockReturnValueOnce({
+			from: vi.fn(() => ({ where: vi.fn(() => ({ orderBy: vi.fn(() => ({ limit: vi.fn(() => ({ offset })) })) })) }))
+		});
+		const mod = await import('./+page.server');
+		const result = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users?page=-1') } as any);
+		expect(result).toMatchObject({ users: [], page: 1, hasNextPage: false });
+		expect(offset).toHaveBeenCalledWith(0);
+	});
+});
 describe('admin users +page.server — authorization', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();

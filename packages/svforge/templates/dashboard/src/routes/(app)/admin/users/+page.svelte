@@ -13,6 +13,11 @@
 	let { data }: { data: PageData } = $props();
 	let currentUserId = $derived(page.data.user?.id);
 
+	function actionHref(action: string) {
+		const query = page.url.searchParams.toString();
+		return `${query ? `?${query}&` : '?'}?/${action}`;
+	}
+
 	let feedback = $state<{ type: 'success' | 'error'; message: string } | null>(null);
 
 	// Modal state
@@ -183,6 +188,10 @@
 
 	<UserList
 		users={data.users}
+		search={data.search}
+		page={data.page}
+		hasNextPage={data.hasNextPage}
+		{actionHref}
 		{currentUserId}
 		onedit={openEdit}
 		onstatus={openStatus}
@@ -203,7 +212,7 @@
 		     use:enhance handles deserialize/applyAction. No fetch().json() anywhere. -->
 		<form
 			method="POST"
-			action={modal === 'create' ? '?/create' : '?/update'}
+			action={actionHref(modal === 'create' ? 'create' : 'update')}
 			use:enhance={submitEnhance}
 			class="space-y-4"
 		>
@@ -243,7 +252,7 @@
 			</div>
 		</form>
 	{:else if modal === 'invite'}
-		<form method="POST" action="?/invite" use:enhance={submitEnhance} class="space-y-4">
+		<form method="POST" action={actionHref('invite')} use:enhance={submitEnhance} class="space-y-4">
 			<Input
 				label={m.users_label_email()}
 				name="email"
@@ -260,7 +269,7 @@
 			</div>
 		</form>
 	{:else if modal === 'status' && statusTarget}
-		<form method="POST" action="?/toggleStatus" use:enhance={submitEnhance}>
+		<form method="POST" action={actionHref('toggleStatus')} use:enhance={submitEnhance}>
 			<input type="hidden" name="id" value={statusTarget.id} />
 			<input type="hidden" name="disabled" value={String(!statusTarget.disabled)} />
 			<div class="flex justify-end gap-2">
