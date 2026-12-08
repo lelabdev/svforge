@@ -2332,11 +2332,11 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/docker-deployment.ts": {
-    "ast_hash": "273db2ba12a705011f4da47afaa19c54",
+    "ast_hash": "459c82cd381c0bbf12705d544ea4eae6",
     "semantic_hash": ""
   },
   "tests/docker-deployment.test.ts": {
-    "ast_hash": "46e1446b8c9748450b94889c9adb639f",
+    "ast_hash": "d63180f3c0b9c3e73eff3290d82e88c1",
     "semantic_hash": ""
   },
   ".changeset/optional-docker-deployment.md": {

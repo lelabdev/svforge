@@ -50,7 +50,20 @@ function configuredAdapter(source: string, kind: 'vite' | 'svelte'): AdapterChec
 		const record = (value: EstreeNode) => {
 			result.count++;
 			result.node = value?.type === 'CallExpression' && value.callee?.type === 'Identifier' && imports.get(value.callee.name) === '@sveltejs/adapter-node';
-			if (value?.type !== 'CallExpression' || value.callee?.type !== 'Identifier') result.ambiguous = true;
+			if (value?.type !== 'CallExpression' || value.callee?.type !== 'Identifier') {
+				result.ambiguous = true;
+				return;
+			}
+			if (!result.node || value.arguments.length === 0) return;
+			const adapterOptions = value.arguments[0];
+			if (adapterOptions?.type !== 'ObjectExpression' || adapterOptions.properties.some((property: EstreeNode) => property.type === 'SpreadElement' || property.computed)) {
+				result.ambiguous = true;
+				return;
+			}
+			const outputDirectories = adapterOptions.properties.filter((property: EstreeNode) => property.type === 'Property' && property.key?.name === 'out');
+			if (outputDirectories.length > 1 || (outputDirectories.length === 1 && (outputDirectories[0].value?.type !== 'Literal' || outputDirectories[0].value.value !== 'build'))) {
+				result.ambiguous = true;
+			}
 		};
 		if (kind === 'vite') {
 			const kitImport = js.imports.find(ast, { name: 'sveltekit', from: '@sveltejs/kit/vite' });

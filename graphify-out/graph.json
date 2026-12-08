@@ -8714,7 +8714,7 @@
       "label": "dockerDeploymentFiles",
       "file_type": "code",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L171",
+      "source_location": "L184",
       "_origin": "ast"
     },
     {
@@ -8776,7 +8776,7 @@
       "label": "assertDockerRuntimeProfile()",
       "file_type": "code",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L131",
+      "source_location": "L144",
       "_callable": true,
       "_origin": "ast"
     },
@@ -8785,7 +8785,7 @@
       "label": "requireAdapterNode()",
       "file_type": "code",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L141",
+      "source_location": "L154",
       "_callable": true,
       "_origin": "ast"
     },
@@ -8794,7 +8794,7 @@
       "label": "yarnRegistrySecrets()",
       "file_type": "code",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L156",
+      "source_location": "L169",
       "_callable": true,
       "_origin": "ast"
     },
@@ -52672,7 +52672,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L131",
+      "source_location": "L144",
       "weight": 1,
       "_origin": "ast"
     },
@@ -52682,7 +52682,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L141",
+      "source_location": "L154",
       "weight": 1,
       "_origin": "ast"
     },
@@ -52692,7 +52692,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L156",
+      "source_location": "L169",
       "weight": 1,
       "_origin": "ast"
     },
@@ -52703,7 +52703,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L148",
+      "source_location": "L161",
       "weight": 1,
       "_origin": "ast"
     },
@@ -52714,7 +52714,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L172",
+      "source_location": "L185",
       "weight": 1,
       "_origin": "ast"
     },
@@ -52725,7 +52725,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L173",
+      "source_location": "L186",
       "weight": 1,
       "_origin": "ast"
     },
@@ -52736,7 +52736,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L194",
+      "source_location": "L207",
       "weight": 1,
       "_origin": "ast"
     },
@@ -112076,7 +112076,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L134",
+      "source_location": "L147",
       "weight": 1,
       "_origin": "ast"
     },
@@ -112087,7 +112087,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L148",
+      "source_location": "L161",
       "weight": 1,
       "_origin": "ast"
     },

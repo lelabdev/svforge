@@ -58,6 +58,13 @@ describe('optional production Docker recipe (#695)', () => {
 		expect(pnpm.Dockerfile).toContain('CMD ["corepack", "pnpm", "exec", "node", "./build/index.js"]');
 	});
 
+	it('rejects adapter-node output directories that the Docker runtime does not copy', () => {
+		fixture('package-lock.json', "import adapter from '@sveltejs/adapter-node';\nimport { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit({ adapter: adapter({ out: 'dist' }) })] };\n");
+		expect(() => dockerDeploymentFiles(root, 'base')).toThrow(/requires an unambiguous active/);
+		writeFileSync(join(root, 'vite.config.ts'), "import adapter from '@sveltejs/adapter-node';\nimport { sveltekit } from '@sveltejs/kit/vite';\nexport default { plugins: [sveltekit({ adapter: adapter({ out: 'build' }) })] };\n");
+		expect(() => dockerDeploymentFiles(root, 'base')).not.toThrow();
+	});
+
 	it('keeps production database provisioning separate for Dashboard and requires adapter-node', () => {
 		fixture('package-lock.json');
 		const files = dockerDeploymentFiles(root, 'dashboard');
