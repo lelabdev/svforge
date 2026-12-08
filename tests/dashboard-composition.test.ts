@@ -89,7 +89,7 @@ export const locales = ['en', 'fr'];`
 	import * as m from './messages.js';
 	import { cn } from './cn.js';
 	import Empty from './Empty.js';
-	const Users = Empty, Gear = Empty, ChartBar = Empty, SignOut = Empty, Menu = Empty, X = Empty, SquaresFour = Empty, CaretDoubleLeft = Empty, CaretDoubleRight = Empty, ThemeToggle = Empty, LocaleSwitcher = Empty, AvatarInitial = Empty, Button = Empty, Portal = Empty;
+	const Users = Empty, Gear = Empty, ChartBar = Empty, SignOut = Empty, Menu = Empty, X = Empty, CaretDoubleLeft = Empty, CaretDoubleRight = Empty, ThemeToggle = Empty, LocaleSwitcher = Empty, AvatarInitial = Empty, Logo = Empty, Button = Empty, Portal = Empty;
 	import { deLocalizeUrl, localizeHref } from './runtime.js';
 	const Dialog = Object.assign(Empty, { Trigger: Empty, Backdrop: Empty, Positioner: Empty, Content: Empty, Title: Empty, CloseTrigger: Empty });`
 		);
