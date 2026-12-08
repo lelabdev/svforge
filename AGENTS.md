@@ -23,6 +23,12 @@ SvelteForge est un boilerplate de démarrage, pas une bibliothèque de composant
 
 Les sources scaffoldées vivent sous `packages/*/templates/`. Le prebuild n’embarque que `templates/*/src/**` et `templates/*/root/**`; les fichiers ailleurs dans un template ne sont pas livrés. Après toute modification de template, exécute le prebuild/build du package pour régénérer les artefacts versionnés. Ne modifie jamais à la main les fichiers marqués AUTO-GENERATED, notamment `packages/*/src/templates.ts`.
 
+### Contexte agent et fichiers générés
+
+Inspecte d’abord les sources canoniques et les tests concernés. N’ouvre pas par défaut les gros payloads générés/embarqués : `packages/*/src/templates.ts` (issu des templates), `packages/svforge/src/module-recipes.ts` (issu des manifests et templates des modules), `packages/svforge/templates/base/src/lib/assets/brand-favicons.ts` (données encodées depuis `packages/svforge/brand/`), ainsi que les petits index générés `packages/svforge/src/{changelog,skeleton-inventory,recipe-version,compat-manifest}.ts`. Pour les recipes, préfère `packages/*/templates/` et `packages/*/package.json`; pour les favicons, `packages/svforge/brand/`; pour les changelogs, les `CHANGELOG.md` des packages. `packages/svforge/scripts/prebuild.ts` décrit la génération.
+
+Ces fichiers restent suivis et peuvent être consultés explicitement pour une tâche qui porte sur le build, la génération, l’artefact livré ou son débogage. Les exclusions de `.graphifyignore` sont une aide à l’indexation Graphify, pas une frontière de sécurité ni une garantie pour tous les agents : conserve visibles les sources, tests, manifests et autres fichiers utiles à la vérification.
+
 ## Workflow
 
 - Pour une issue, travaille dans le worktree dédié, à partir de `origin/main` à jour; ne pousse pas sur `main`.

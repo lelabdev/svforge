@@ -20,6 +20,31 @@ import { seedOfficialFoundation } from './helpers/official-foundation';
  */
 
 describe('AGENTS.md as the sole agent convention (#347)', () => {
+	it('keeps large generated payloads out of routine context without hiding verification sources (#717)', () => {
+		const instructions = readFileSync(join(ROOT, 'AGENTS.md'), 'utf8');
+		const graphifyIgnore = readFileSync(join(ROOT, '.graphifyignore'), 'utf8');
+
+		expect(instructions).toContain('N’ouvre pas par défaut les gros payloads générés/embarqués');
+		expect(instructions).toContain('pas une frontière de sécurité ni une garantie pour tous les agents');
+		expect(instructions).toContain('packages/svforge/scripts/prebuild.ts');
+		expect(instructions).toContain('peuvent être consultés explicitement');
+		for (const generated of [
+			'packages/*/src/templates.ts',
+			'packages/svforge/src/module-recipes.ts',
+			'packages/svforge/templates/base/src/lib/assets/brand-favicons.ts'
+		]) {
+			expect(graphifyIgnore).toContain(generated);
+		}
+		for (const verificationSource of [
+			'packages/*/templates/',
+			'packages/*/package.json',
+			'packages/svforge/scripts/prebuild.ts',
+			'tests/agents-md.test.ts'
+		]) {
+			expect(graphifyIgnore).not.toContain(verificationSource);
+		}
+	});
+
 	it('is the only generated instruction file and carries the conventions', () => {
 		const canonical = scaffoldedAgents('base');
 		expect(canonical).toContain('# AGENTS.md');
