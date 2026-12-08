@@ -164,17 +164,21 @@ export const chat = {
 	},
 
 	/** Mark messages of a conversation as read for a user. */
-	async markRead(conversationId: string, userId: string) {
+	async markRead(conversationId: string, userId: string, messageIds?: string[]) {
 		await assertMember(conversationId, userId);
 		const msgs = await db
 			.select({ id: messages.id })
 			.from(messages)
-			.where(eq(messages.conversationId, conversationId));
-		for (const m of msgs) {
-			await db
-				.insert(messageReads)
-				.values({ messageId: m.id, userId, readAt: new Date() })
-				.onConflictDoNothing();
-		}
+			.where(
+				and(
+					eq(messages.conversationId, conversationId),
+					...(messageIds ? [inArray(messages.id, messageIds)] : [])
+				)
+			);
+		if (msgs.length === 0) return;
+		await db
+			.insert(messageReads)
+			.values(msgs.map((message) => ({ messageId: message.id, userId, readAt: new Date() })))
+			.onConflictDoNothing();
 	}
 };

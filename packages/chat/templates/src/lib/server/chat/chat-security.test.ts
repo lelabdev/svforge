@@ -128,6 +128,25 @@ describe('chat membership & per-user read state (#281)', () => {
 	});
 
 	describe('#401 — bounded queries & pagination', () => {
+		it('marks only loaded messages read in one idempotent batch (#704)', async () => {
+			await db.delete(conversations);
+			const conv = await chat.createConversation({ participantIds: [A, B], type: 'direct' });
+			for (let i = 0; i < 55; i++) {
+				await chat.sendMessage({ conversationId: conv.id, authorId: B, content: `message ${i}` });
+			}
+
+			for (let visit = 0; visit < 2; visit++) {
+				const loaded = await chat.listMessages(conv.id, A, { limit: 50 });
+				// Simulate a message arriving after the page query but before markRead.
+				const late = await chat.sendMessage({ conversationId: conv.id, authorId: B, content: 'late' });
+				await chat.markRead(conv.id, A, loaded.map((message) => message.id));
+				const unread = await chat.listConversations(A);
+				expect(unread.find((item) => item.id === conv.id)?.unreadCount).toBe(6);
+				if (visit === 0) expect(loaded.some((message) => message.id === late.id)).toBe(false);
+			}
+			expect((await chat.listConversations(B)).find((item) => item.id === conv.id)?.unreadCount).toBe(57);
+		});
+
 		it('listConversations is bounded-query and paginated (#401)', async () => {
 			// Clean slate — cascade wipes participants/messages/reads left by
 			// the tests above.
