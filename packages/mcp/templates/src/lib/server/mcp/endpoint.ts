@@ -236,6 +236,7 @@ export function createMcpPostHandler(
 			}, validated.requestTimeoutMs);
 		});
 		let operationPromise: Promise<Response> | undefined;
+		let concurrencyTransferredToStream = false;
 		try {
 			const timedRequest = new Request(request, {
 				signal: AbortSignal.any([request.signal, controller.signal]),
@@ -277,20 +278,69 @@ export function createMcpPostHandler(
 				return handler.fetch(timedRequest, { authInfo: auth });
 			};
 			operationPromise = operation();
-			return await Promise.race([operationPromise, timeoutResponse]);
+			const response = await Promise.race([operationPromise, timeoutResponse]);
+			if (!timedOut && response.body) {
+				const trackedResponse = trackResponseConcurrency(response, () => {
+					activeRequests -= 1;
+				});
+				concurrencyTransferredToStream = true;
+				return trackedResponse;
+			}
+			return response;
 		} finally {
 			clearTimeout(timeout!);
-			if (timedOut && operationPromise) {
+			if (!concurrencyTransferredToStream && timedOut && operationPromise) {
 				void operationPromise
 					.finally(() => {
 						activeRequests -= 1;
 					})
 					.catch(() => {});
-			} else {
+			} else if (!concurrencyTransferredToStream) {
 				activeRequests -= 1;
 			}
 		}
 	};
+}
+
+/** Keep the concurrency slot until a streaming response is fully delivered or cancelled. */
+function trackResponseConcurrency(response: Response, release: () => void): Response {
+	const reader = response.body!.getReader();
+	let released = false;
+	const releaseOnce = () => {
+		if (released) return;
+		released = true;
+		release();
+	};
+	const body = new ReadableStream<Uint8Array>({
+		async pull(controller) {
+			try {
+				const { done, value } = await reader.read();
+				if (done) {
+					try {
+						controller.close();
+					} finally {
+						releaseOnce();
+					}
+				} else {
+					controller.enqueue(value);
+				}
+			} catch (error) {
+				try {
+					controller.error(error);
+				} finally {
+					releaseOnce();
+				}
+			}
+		},
+		async cancel(reason) {
+			try {
+				await reader.cancel(reason);
+			} finally {
+				releaseOnce();
+			}
+		}
+	});
+	return new Response(body, response);
 }
 
 /** Return either RFC 9728 resource metadata or RFC 8414 AS metadata, when validly configured. */
@@ -301,7 +351,7 @@ export function getMcpOAuthMetadataResponse(
 	if (!config.oauthMetadata) return undefined;
 	const resource = resourceUrl(
 		config.resourceUrl,
-		config.nodeEnv === 'development',
+		config.nodeEnv === 'production',
 	);
 	const requiredScopes = scopes(config.requiredScopes);
 	if (!resource || requiredScopes.length === 0) return undefined;

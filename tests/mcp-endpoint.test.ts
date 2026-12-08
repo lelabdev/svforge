@@ -216,6 +216,24 @@ describe('generated MCP endpoint composition with official SDK client', () => {
 		releaseSlowVerifier();
 	});
 
+	it('holds its concurrency slot until the SDK response stream is consumed', async () => {
+		const streamConfig = { ...config(), maxConcurrentRequests: '1' };
+		const streamHandler = createMcpPostHandler(makeServer, () => streamConfig);
+		const body = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
+		const first = await rawRequest('valid', body, streamConfig, streamHandler);
+		expect(first.status).toBe(200);
+		expect(first.body).not.toBeNull();
+		expect((await rawRequest('valid', { ...body, id: 2 }, streamConfig, streamHandler)).status).toBe(503);
+
+		await first.arrayBuffer();
+		const next = await rawRequest('valid', { ...body, id: 3 }, streamConfig, streamHandler);
+		expect(next.status).toBe(200);
+		await next.body!.cancel();
+		const afterCancel = await rawRequest('valid', { ...body, id: 4 }, streamConfig, streamHandler);
+		expect(afterCancel.status).toBe(200);
+		await afterCancel.arrayBuffer();
+	});
+
 	it('rejects invalid rate, concurrency and timeout settings', async () => {
 		const body = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
 		for (const override of [
@@ -236,5 +254,14 @@ describe('generated MCP endpoint composition with official SDK client', () => {
 			new Request('https://mcp.example.test/.well-known/oauth-authorization-server'), config()
 		);
 		expect(authorizationServer?.status).toBe(200);
+
+		const developmentConfig = {
+			...config(), nodeEnv: 'development', allowedHosts: 'localhost', allowedOrigins: 'localhost',
+			resourceUrl: 'http://localhost/mcp'
+		};
+		const developmentMetadata = getMcpOAuthMetadataResponse(
+			new Request('http://localhost/.well-known/oauth-protected-resource/mcp'), developmentConfig
+		);
+		expect(developmentMetadata?.status).toBe(200);
 	});
 });
