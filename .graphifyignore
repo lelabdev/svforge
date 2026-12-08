@@ -2,3 +2,9 @@
 **/dist/
 .worktrees/
 
+# Large generated payloads duplicate canonical sources and overwhelm routine context.
+# Keep source templates, package manifests, build scripts and tests indexed.
+packages/*/src/templates.ts
+packages/svforge/src/module-recipes.ts
+packages/svforge/templates/base/src/lib/assets/brand-favicons.ts
+
