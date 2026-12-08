@@ -1,0 +1,15 @@
+{
+	"name": "@svforge/mcp",
+	"version": "0.1.0",
+	"type": "module",
+	"description": "SVForge server-side Model Context Protocol addon",
+	"author": "Ludo (https://lelab.dev)",
+	"repository": { "type": "git", "url": "git+https://github.com/lelabdev/svforge.git", "directory": "packages/mcp" },
+	"exports": { ".": { "types": "./dist/index.d.ts", "default": "./dist/index.js" } },
+	"files": ["dist/"],
+	"license": "MIT",
+	"peerDependencies": { "sv": "^1.7.0" },
+	"devDependencies": { "@modelcontextprotocol/server": "2.4.0", "@svforge/addon-kit": "workspace:*", "sv": "^1.7.0", "tsdown": "0.23.8", "typescript": "6.0.3", "zod": "^4.2.0" },
+	"scripts": { "prebuild": "bun scripts/prebuild.ts", "build": "bun run prebuild && bunx tsdown", "prepublishOnly": "bun run build" },
+	"keywords": ["sv-add", "svforge", "mcp", "model-context-protocol", "sveltekit"]
+}

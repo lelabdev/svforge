@@ -155,7 +155,10 @@ if [ "$TEMPLATE" = "dashboard-foundations" ]; then
 		"file:$REPO_ROOT/packages/jobs" \
 		"file:$REPO_ROOT/packages/chat" \
 		"file:$REPO_ROOT/packages/realtime" \
+		"file:$REPO_ROOT/packages/mcp" \
 		--install "$SF_PM" --no-download-check
+	test -f src/routes/mcp/+server.ts || { echo "❌ MCP endpoint missing on Dashboard"; exit 1; }
+	test -f src/routes/.well-known/'[...path]'/+server.ts || { echo "❌ OAuth metadata route missing on Dashboard"; exit 1; }
 elif [ "$TEMPLATE" = "dashboard-playwright" ]; then
 	ADD_SPEC="file:$REPO_ROOT/packages/svforge=template:dashboard+testing:playwright+hooks:none"
 elif [ "$TEMPLATE" = "dashboard" ]; then
@@ -191,10 +194,10 @@ if [ "$TEMPLATE" = "base-blog" ]; then
 	grep -q "loadPostComponent" src/hooks.ts || { echo "❌ loadPostComponent missing in hooks.ts (#293)"; exit 1; }
 fi
 
-# base-ui-modules (#284): historical UI modules composed on a real base
-# scaffold — dnd, tiptap (with the pure renderer), graph, ui_toast.
+# base-ui-modules (#284): UI modules and optional server-side MCP composed
+# on a real base scaffold.
 if [ "$TEMPLATE" = "base-ui-modules" ]; then
-	for mod in dnd tiptap graph ui_toast; do
+	for mod in dnd tiptap graph ui_toast mcp; do
 		$SV_CMD add "file:$REPO_ROOT/packages/$mod" --install "$SF_PM" --no-download-check
 	done
 	# delivered components
@@ -202,6 +205,8 @@ if [ "$TEMPLATE" = "base-ui-modules" ]; then
 	test -f src/lib/components/svforge/tiptap/TiptapEditor.svelte || { echo "❌ tiptap TiptapEditor.svelte missing (#284)"; exit 1; }
 	test -f src/lib/components/svforge/tiptap/render-tiptap.ts || { echo "❌ tiptap render-tiptap.ts missing (#284)"; exit 1; }
 	test -f src/lib/components/svforge/graph/KnowledgeGraph.svelte || { echo "❌ graph KnowledgeGraph.svelte missing (#284)"; exit 1; }
+	test -f src/routes/mcp/+server.ts || { echo "❌ MCP endpoint missing"; exit 1; }
+	test -f src/routes/.well-known/'[...path]'/+server.ts || { echo "❌ OAuth metadata route missing"; exit 1; }
 	test -f src/lib/components/svforge/ui/Toaster.svelte || { echo "❌ ui_toast Toaster.svelte missing (#284)"; exit 1; }
 	grep -q "skeleton-svelte" package.json || { echo "❌ skeleton-svelte not declared (#284)"; exit 1; }
 	# #586: the module's showcase demo route ships with localized copy.

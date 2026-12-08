@@ -23,6 +23,7 @@ export const COMPAT_MANIFEST: CompatManifest = {
     "@svforge/email": "2.2.1",
     "@svforge/graph": "2.3.0",
     "@svforge/jobs": "2.2.1",
+    "@svforge/mcp": "0.1.0",
     "@svforge/notifications": "2.2.2",
     "@svforge/oauth": "2.2.1",
     "@svforge/realtime": "2.2.1",

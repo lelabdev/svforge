@@ -1,7 +1,7 @@
 /**
  * SVForge Upgrade — the diffable upgrade engine entry (#327).
  *
- * One protocol for base, dashboard AND the 13 standalone modules:
+ * One protocol for base, dashboard AND the standalone modules:
  *
  *   1. PLAN    — planUpgrade() reads the project and produces a complete
  *                operation list (add / modify / delete / move / dependency /
@@ -18,7 +18,7 @@
  * derived from the package (#283, #330): release notes between the installed
  * and target versions are attached to every result.
  *
- * The engine itself lives in @svforge/addon-kit so the 13 standalone modules
+ * The engine itself lives in @svforge/addon-kit so standalone modules
  * share the exact same protocol (extraction at prebuild → module-recipes.ts).
  */
 
@@ -191,7 +191,7 @@ function hasMdsvexDeclaration(projectRoot: string): boolean {
 }
 
 /**
- * Upgrade an SVForge recipe (base, dashboard or one of the 13 modules) in a
+ * Upgrade an SVForge recipe (base, dashboard or one of the standalone modules) in a
  * project. Plans first, prints nothing, writes only after the plan succeeds.
  *
  * @param moduleName - Recipe id (e.g. "base", "dashboard", "blog").

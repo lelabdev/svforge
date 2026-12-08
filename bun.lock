@@ -11,6 +11,7 @@
         "@fontsource-variable/fira-code": "^5.3.1",
         "@fontsource-variable/inter": "^5.3.1",
         "@fontsource-variable/space-grotesk": "^5.3.1",
+        "@modelcontextprotocol/server": "2.4.0",
         "@skeletonlabs/skeleton": "^5.0.7",
         "@skeletonlabs/skeleton-svelte": "^5.0.7",
         "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -33,6 +34,7 @@
         "typescript-eslint": "^8.74.0",
         "vitest": "^5.1.2",
         "ws": "^8.23.1",
+        "zod": "^4.2.0",
       },
     },
     "packages/addon-kit": {
@@ -131,6 +133,21 @@
         "sv": "^1.7.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
+      },
+      "peerDependencies": {
+        "sv": "^1.7.0",
+      },
+    },
+    "packages/mcp": {
+      "name": "@svforge/mcp",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@modelcontextprotocol/server": "2.4.0",
+        "@svforge/addon-kit": "workspace:*",
+        "sv": "^1.7.0",
+        "tsdown": "0.23.8",
+        "typescript": "6.0.3",
+        "zod": "^4.2.0",
       },
       "peerDependencies": {
         "sv": "^1.7.0",
@@ -358,6 +375,10 @@
 
     "@manypkg/tools": ["@manypkg/tools@2.1.2", "", { "dependencies": { "jju": "^1.4.0", "tinyglobby": "^0.2.13", "yaml": "^2.9.0" } }, "sha512-6QEf6yqFbETdwGITKq57aYoPfX/3K8XFNwsAlx0C1M7o8cb79sv1M3w+tWuWvIcSbNqrLF7OD7YpZMVVz335hQ=="],
 
+    "@modelcontextprotocol/core": ["@modelcontextprotocol/core@2.4.0", "", { "dependencies": { "zod": "^4.2.0" } }, "sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q=="],
+
+    "@modelcontextprotocol/server": ["@modelcontextprotocol/server@2.4.0", "", { "dependencies": { "@modelcontextprotocol/core": "2.4.0", "zod": "^4.2.0" } }, "sha512-rgR9yxSaAJ+bcsi/XroT/S2AfPiIWloXAnrdfYSCms9ivVju0ishu/wW0J21Ho6+ZOR1r7RyeRbjiRuF87ix5Q=="],
+
     "@oxc-project/types": ["@oxc-project/types@0.160.0", "", {}, "sha512-gw4k9syEmnckbOgw2A2FU1TBDdX9hfwV9jEn/uio65pguPzwWiXQS3OIJDMEhv9m06tj9XiEe6RoD0YA+LgreA=="],
 
     "@pkgr/core": ["@pkgr/core@0.3.6", "", {}, "sha512-SEeaJLb3qBNF/OaXnaR1NmmBbFYk1zC0ZH/52fATcRPLFg/p791YrcyFFy44Bo9sLaGuSuLp5Q6axbb/O+v/RA=="],
@@ -427,6 +448,8 @@
     "@svforge/graph": ["@svforge/graph@workspace:packages/graph"],
 
     "@svforge/jobs": ["@svforge/jobs@workspace:packages/jobs"],
+
+    "@svforge/mcp": ["@svforge/mcp@workspace:packages/mcp"],
 
     "@svforge/notifications": ["@svforge/notifications@workspace:packages/notifications"],
 
@@ -1031,6 +1054,8 @@
     "yuku": ["yuku@0.30.0", "", { "optionalDependencies": { "@yuku-toolchain/darwin-arm64": "0.30.0", "@yuku-toolchain/darwin-x64": "0.30.0", "@yuku-toolchain/linux-arm64": "0.30.0", "@yuku-toolchain/linux-x64": "0.30.0", "@yuku-toolchain/win32-arm64": "0.30.0", "@yuku-toolchain/win32-x64": "0.30.0" }, "peerDependencies": { "@yuku-toolchain/wasm": "0.30.0" }, "optionalPeers": ["@yuku-toolchain/wasm"] }, "sha512-Ju0YO76JwjXPLh2/EQVjnavs3cAzJk2MkB71D+KPw51yRuqLJioczIAW9cnrjjq8Th7BEGgNeF4hATI5j0m4+w=="],
 
     "zimmerframe": ["zimmerframe@1.1.5", "", {}, "sha512-msJxIvYDYcoNL+PJsu+7qmpDWsYmAxTY+2TNYXXF0hzBzBk0BMecOqDOG/EckUoKCuKwObfbugIl8QpqHDXeFA=="],
+
+    "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
 
     "@eslint-community/eslint-utils/eslint-visitor-keys": ["eslint-visitor-keys@3.4.3", "", {}, "sha512-wpc+LXeiyiisxPlEkUzU6svyS1frIO3Mgxj1fdy7Pm8Ygzguax2N3Fa/D/ag1WqbOprdI+uY6wMUl8/a2G+iag=="],
 

@@ -49,7 +49,7 @@ L'upgrade est un moteur diffable : plan → diff → apply (`--dry-run`, `--json
 baseline SHA-256 écrite à l'install (`.svforge-versions.json`), sauvegardes
 versionnées `.svforge-backup/<recipe>/<timestamp>-<version>/`, rollback
 atomique. Le moteur vit dans `@svforge/addon-kit` (`src/upgrade.ts`) et est
-partagé par base, dashboard ET les 13 modules (recettes extraites au prebuild →
+partagé par base, dashboard ET les modules (recettes extraites au prebuild →
 `src/module-recipes.ts` — NE PAS éditer à la main). Le resolver de destination
 canonique (src vs racine) vit dans `src/destinations.ts`, utilisé à la fois par
 les modes de scaffold et par l'upgrade.

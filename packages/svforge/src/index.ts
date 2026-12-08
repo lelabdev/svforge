@@ -68,7 +68,7 @@ export { syncAgentLocaleContext } from './scaffolded-agents';
 export type { AgentLocaleSettings } from './scaffolded-agents';
 
 // Export upgrade command for programmatic use (#327): one diffable protocol
-// for base, dashboard and the 13 standalone modules.
+// for base, dashboard and standalone modules.
 export {
 	upgrade,
 	printUpgradeResult,

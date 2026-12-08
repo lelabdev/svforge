@@ -112,13 +112,14 @@ Add only the capabilities your application needs. **Requires** names the templat
 <!-- MODULES-TABLE:START -->
 | Package | What it adds | Requires | Optional integrations |
 |---------|--------------|----------|----------------------|
-| `@svforge/ui_toast` | Toast notifications (Skeleton Toast) | ui.skeleton | — |
-| `@svforge/dnd` | Drag & drop sortable lists |  | — |
-| `@svforge/tiptap` | Rich text editor (Tiptap, toolbar + preview) | ui.skeleton, i18n.messages | — |
-| `@svforge/graph` | Knowledge graph visualization (force-graph) | ui.svforge | — |
+| `@svforge/ui_toast` | Toast notifications (Skeleton Toast) | ui.skeleton, ui.svforge, i18n.messages | — |
+| `@svforge/dnd` | Drag & drop sortable lists | ui.svforge, i18n.messages | — |
+| `@svforge/tiptap` | Rich text editor (Tiptap, toolbar + preview) | ui.skeleton, ui.svforge, i18n.messages | — |
+| `@svforge/graph` | Knowledge graph visualization (force-graph) | ui.svforge, i18n.messages | — |
 | `@svforge/email` | Transactional emails (Resend) |  | — |
+| `@svforge/mcp` | Server-side Model Context Protocol endpoint |  | — |
 | `@svforge/oauth` | Social auth buttons (Google, GitHub) | auth.currentUser | ui.skeleton |
-| `@svforge/uploads` | File uploads (S3-compatible POST hard limit, PUT best-effort fallback) | auth.currentUser, i18n.messages | ui.skeleton |
+| `@svforge/uploads` | File uploads (S3-compatible POST hard limit, PUT best-effort fallback) | auth.currentUser, i18n.messages, ui.svforge | ui.skeleton |
 | `@svforge/blog` | MDsveX blog (posts + list + detail) | ui.svforge, i18n.messages | — |
 | `@svforge/realtime` | WebSocket transport (publish/subscribe, channels isolés) | runtime.websocket | — |
 | `@svforge/audit` | Business action audit trail (append-only) | database.drizzle.postgres, auth.currentUser, auth.admin, i18n.messages, ui.svforge | — |

@@ -44,6 +44,7 @@ The generated `.svforge.json` and `llms.txt` list supported and unsupported prof
 - `realtime` supports `long-lived-node` or `separate-worker`; its `ws` server is not compatible with serverless or edge adapters.
 - `jobs` supports `long-lived-node` or `separate-worker`. The runner is never auto-started in the web runtime: production deployments run the dedicated worker (`bun run jobs:worker`), claims are atomic (`FOR UPDATE SKIP LOCKED`) and lease-guarded, so several worker processes split the queue without duplicate execution (#328). In serverless, enqueue only and run the worker elsewhere.
 - dashboard, audit, notifications, and chat use PostgreSQL and support Node/serverless, not edge.
+- `mcp` uses a request-scoped Fetch handler on Node/serverless and has no process-local session state. The addon requires an OAuth resource-server verifier, exact Host/Origin allowlists and HTTPS in production; enforce platform rate/concurrency/time limits at the ingress and verify adapter behavior before declaring a hosting target supported.
 - uploads supports Node/serverless. A presigned PUT's `ContentLength` is metadata, not a portable storage-level limit: enforce a bucket POST policy where available, record per-user quotas before signing, and trigger a malware/content scan callback before serving the object.
 
 ## Dashboard PostgreSQL migrations

@@ -232,7 +232,7 @@ export const COMPAT_MANIFEST: CompatManifest = ${JSON.stringify(compatManifest, 
 );
 
 // ── Module upgrade recipes (#327) ───────────────────────────────────────
-// The 13 standalone modules participate in the SAME upgrade protocol as
+// The standalone modules participate in the SAME upgrade protocol as
 // base/dashboard: their owned files + dependency migrations are extracted
 // here by mock-running each addon's real run() against a capability-complete
 // fixture project, then embedded into src/module-recipes.ts. The extraction
@@ -240,7 +240,7 @@ export const COMPAT_MANIFEST: CompatManifest = ${JSON.stringify(compatManifest, 
 // from what `sv add` actually delivers.
 const MODULE_DIRS = [
 	'audit', 'blog', 'chat', 'dnd', 'email', 'graph',
-	'jobs', 'notifications', 'oauth', 'realtime', 'tiptap', 'ui_toast', 'uploads'
+	'jobs', 'mcp', 'notifications', 'oauth', 'realtime', 'tiptap', 'ui_toast', 'uploads'
 ];
 
 function makeExtractionFixture(): string {
@@ -352,7 +352,7 @@ writeFileSync(
 	join(__dirname, '../src/module-recipes.ts'),
 	`// AUTO-GENERATED - DO NOT EDIT
 // Extracted from the real @svforge/* addon run() implementations (#327):
-// owned files, dependency migrations and package versions of the 13 standalone
+// owned files, dependency migrations and package versions of the standalone
 // modules — the same upgrade protocol as base/dashboard. Run bun run prebuild
 // to regenerate.
 
