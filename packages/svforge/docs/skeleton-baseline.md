@@ -27,7 +27,7 @@ Every scaffolded `.svelte` file is listed with its disposition. Legend:
 - **Corrected** — a real affordance or policy defect was fixed.
 - **Specialised** — an intentional implementation whose behaviour cannot be expressed by a Skeleton primitive.
 
-The audit originally counted 43 files. The scan is now **46**: `layout/PageHeader.svelte` (#601), `ui/AppDialog.svelte` and `ui/PasswordInput.svelte` (#603) were added after the issue was written and are audited here.
+The audit originally counted 43 files. The scan is now **47**: `layout/PageHeader.svelte` (#601), `ui/AppDialog.svelte` and `ui/PasswordInput.svelte` (#603), and the feature-local users list are audited here.
 
 ### Base template (20)
 
@@ -68,7 +68,8 @@ The audit originally counted 43 files. The scan is now **46**: `layout/PageHeade
 | `packages/svforge/templates/dashboard/src/routes/(app)/+layout.svelte` | Already native — delegates to `AdminLayout`; holds no styling. |
 | `packages/svforge/templates/dashboard/src/routes/(app)/admin/+page.svelte` | Already native — `Card`/`Badge`/`Button`; the metric list is derived because it mixes data with locale-reactive labels. |
 | `packages/svforge/templates/dashboard/src/routes/(app)/admin/settings/+page.svelte` | Already native — `PageHeader`/`Card`/`Feedback`/`Input`/`Button`; the hand-rolled error strip was already replaced by `Feedback`. |
-| `packages/svforge/templates/dashboard/src/routes/(app)/admin/users/+page.svelte` | Already native — `Table`/`AppDialog`/shared primitives; the self-targeted status action is disabled and reads `cursor-not-allowed`; multi-use derived state kept. |
+| `packages/svforge/templates/dashboard/src/routes/(app)/admin/users/+page.svelte` | Already native — `AppDialog`/shared primitives; the route composes the feature list and owns action/dialog state. |
+| `packages/svforge/templates/dashboard/src/routes/(app)/admin/users/_components/UserList.svelte` | Already native — `Table`/`AvatarInitial`/`Badge`/shared controls; filtering, status and row actions are scoped to the users feature. |
 | `packages/svforge/templates/dashboard/src/routes/login/+page.svelte` | Already native — `AuthLayout` + `Input`/`PasswordInput`/`Button`/`Feedback`, real SvelteKit form. |
 | `packages/svforge/templates/dashboard/src/routes/setup/+page.svelte` | Already native — same composition as login, with its own action and localized copy. |
 

@@ -9,6 +9,10 @@ const USERS_PAGE = join(
 	ROOT,
 	'packages/svforge/templates/dashboard/src/routes/(app)/admin/users/+page.svelte'
 );
+const USERS_LIST = join(
+	ROOT,
+	'packages/svforge/templates/dashboard/src/routes/(app)/admin/users/_components/UserList.svelte'
+);
 const USERS_SERVER = join(
 	ROOT,
 	'packages/svforge/templates/dashboard/src/routes/(app)/admin/users/+page.server.ts'
@@ -54,8 +58,9 @@ describe('admin action feedback (#188)', () => {
 	});
 
 	it('toggleVerify is a real form action with hidden inputs (#295)', () => {
-		expect(page).toMatch(/action="\?\/toggleVerify"/);
-		expect(page).toMatch(/name="verified"/);
+		const list = readFileSync(USERS_LIST, 'utf-8');
+		expect(list).toMatch(/action="\?\/toggleVerify"/);
+		expect(list).toMatch(/name="verified"/);
 	});
 
 	it('the server returns stable codes, never English copy (#295)', () => {
