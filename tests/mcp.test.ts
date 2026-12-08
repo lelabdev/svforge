@@ -20,18 +20,25 @@ describe('@svforge/mcp addon contract', () => {
 		const route = template('routes/mcp/+server.ts');
 		expect(route).toContain('createMcpPostHandler');
 		const endpoint = template('lib/server/mcp/endpoint.ts');
-		expect(endpoint).toContain("config.enabled !== 'true'");
-		expect(endpoint).toContain('!config.tokenVerifier || !config.oauthMetadata');
+		expect(endpoint).toMatch(/config\.enabled !== ["']true["']/);
+		expect(endpoint).toMatch(/!config\.tokenVerifier\s*\|\|\s*!config\.oauthMetadata/);
 		expect(endpoint).toContain('hostHeaderValidationResponse');
 		expect(endpoint).toContain('originValidationResponse');
 		expect(endpoint).toContain('requireBearerAuth');
 		expect(endpoint).toContain('maxRequestBodySize: 64 * 1024');
+		expect(endpoint).toContain('config.rateLimitPerMinute');
+		expect(endpoint).toContain('config.maxConcurrentRequests');
+		expect(endpoint).toContain('config.requestTimeoutMs');
+		expect(route).toContain('env.MCP_RATE_LIMIT_PER_MINUTE');
+		expect(route).toContain('env.MCP_MAX_CONCURRENT_REQUESTS');
+		expect(route).toContain('env.MCP_REQUEST_TIMEOUT_MS');
 		expect(route).not.toContain('console.log');
 	});
 
 	it('keeps example tools opt-in and places consumer authorization in tool callbacks', () => {
 		const tools = template('lib/server/mcp/tools.ts');
-		expect(tools).toContain("env.MCP_ENABLE_EXAMPLE_TOOL !== 'true'");
+		expect(tools).toContain('if (!enabled) return;');
+		expect(template('lib/server/mcp/index.ts')).toContain('createAppMcpServer(enableExampleTool = false)');
 		expect(tools).toContain('authInfo.scopes');
 		expect(template('lib/server/mcp/auth.ts')).toContain('OAuthTokenVerifier');
 	});
@@ -39,7 +46,8 @@ describe('@svforge/mcp addon contract', () => {
 	it('uses a fresh official server factory and stateless 2025 fallback', () => {
 		expect(template('lib/server/mcp/index.ts')).toContain('new McpServer');
 		const route = template('routes/mcp/+server.ts');
-		expect(route).toContain('createMcpPostHandler(createAppMcpServer');
+		expect(route).toMatch(/createAppMcpServer\(env\.MCP_ENABLE_EXAMPLE_TOOL === ["']true["']\)/);
+		expect(route).toContain('createMcpPostHandler(');
 		expect(route).not.toContain('sessionIdGenerator');
 		expect(template('routes/.well-known/oauth-protected-resource/mcp/+server.ts')).toContain('getMcpOAuthMetadataResponse');
 		expect(template('routes/.well-known/oauth-authorization-server/+server.ts')).toContain('getMcpOAuthMetadataResponse');

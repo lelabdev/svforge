@@ -10,9 +10,16 @@ export const GET: RequestHandler = ({ request }) => {
 		allowedOrigins: env.MCP_ALLOWED_ORIGINS,
 		resourceUrl: env.MCP_RESOURCE_URL,
 		requiredScopes: env.MCP_REQUIRED_SCOPES,
-		nodeEnv: process.env.NODE_ENV === 'development' ? 'development' : 'production',
+		rateLimitPerMinute: env.MCP_RATE_LIMIT_PER_MINUTE,
+		maxConcurrentRequests: env.MCP_MAX_CONCURRENT_REQUESTS,
+		requestTimeoutMs: env.MCP_REQUEST_TIMEOUT_MS,
+		nodeEnv:
+			process.env.NODE_ENV === 'development' ? 'development' : 'production',
 		tokenVerifier: undefined,
-		oauthMetadata
+		oauthMetadata,
 	});
-	return response ?? new Response('OAuth resource metadata is not configured', { status: 404 });
+	return (
+		response ??
+		new Response('OAuth resource metadata is not configured', { status: 404 })
+	);
 };

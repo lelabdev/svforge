@@ -10,6 +10,9 @@ const ENV_EXAMPLE = {
 	MCP_ALLOWED_ORIGINS: { description: 'Comma-separated allowed origin hostnames for browser clients', placeholder: 'your_mcp_hostname' },
 	MCP_RESOURCE_URL: { description: 'Canonical HTTPS resource URL (must be https://<allowed-host>/mcp in production)', placeholder: 'https://your_mcp_hostname/mcp' },
 	MCP_REQUIRED_SCOPES: { description: 'Space-separated scopes required for all MCP requests (defaults to mcp)', placeholder: '<space-separated-scopes>' },
+	MCP_RATE_LIMIT_PER_MINUTE: { description: 'Per-client requests allowed per rolling minute per server process (default 60; set ingress-wide limits for multiple replicas)', placeholder: '' },
+	MCP_MAX_CONCURRENT_REQUESTS: { description: 'Maximum MCP requests being verified/dispatched per server process (default 16)', placeholder: '' },
+	MCP_REQUEST_TIMEOUT_MS: { description: 'Timeout for MCP token verification and handler response production (default 30000 ms)', placeholder: '' },
 	MCP_ENABLE_EXAMPLE_TOOL: { description: 'Explicitly enable the harmless public example tool', placeholder: '' }
 };
 const ENV_DECLARATIONS = Object.fromEntries(Object.entries(ENV_EXAMPLE).map(([name, entry]) => [name, entry.description]));

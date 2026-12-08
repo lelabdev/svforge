@@ -2,12 +2,12 @@
 
 Set `deployment.profile` in `.svforge.json` before selecting an adapter or adding runtime modules. For example: `{ "deployment": { "profile": "long-lived-node" } }`. `svforge doctor` warns only when an installed runtime module is incompatible with that declared target.
 
-| Profile | Use it for | Do not assume |
-| --- | --- | --- |
-| `long-lived-node` | `@sveltejs/adapter-node` 6.x (SvelteKit 3), containers, a persistent Node process | horizontal WebSocket fan-out without a shared broker |
-| `serverless` | request-scoped Node functions | process-local pools, polling workers, or a WebSocket server |
-| `edge` | Cloudflare Workers or edge functions | Node APIs, TCP PostgreSQL drivers, or `ws` |
-| `separate-worker` | a dedicated Node process for jobs or WebSockets | that it replaces the web adapter; it complements it |
+| Profile           | Use it for                                                                        | Do not assume                                               |
+| ----------------- | --------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `long-lived-node` | `@sveltejs/adapter-node` 6.x (SvelteKit 3), containers, a persistent Node process | horizontal WebSocket fan-out without a shared broker        |
+| `serverless`      | request-scoped Node functions                                                     | process-local pools, polling workers, or a WebSocket server |
+| `edge`            | Cloudflare Workers or edge functions                                              | Node APIs, TCP PostgreSQL drivers, or `ws`                  |
+| `separate-worker` | a dedicated Node process for jobs or WebSockets                                   | that it replaces the web adapter; it complements it         |
 
 ## Minimal examples
 
@@ -17,7 +17,8 @@ Use `@sveltejs/adapter-node` 6.x (the SvelteKit 3 line), declare `long-lived-nod
 
 ```ts
 const hub = createRealtimeHub({
-	authorize: (userId, channel) => userId !== undefined && channel === `user:${userId}`
+  authorize: (userId, channel) =>
+    userId !== undefined && channel === `user:${userId}`,
 });
 hub.attach(server); // the long-lived Node HTTP server you own
 ```
@@ -27,11 +28,14 @@ hub.attach(server); // the long-lived Node HTTP server you own
 Declare `serverless` for the web application. Use the dashboard DB factory with a small request-scoped pool and close it when the request finishes:
 
 ```ts
-const connection = createDb(env.DATABASE_URL, { maxConnections: 1, idleTimeout: 20 });
+const connection = createDb(env.DATABASE_URL, {
+  maxConnections: 1,
+  idleTimeout: 20,
+});
 try {
-	return await loadData(connection.db);
+  return await loadData(connection.db);
 } finally {
-	await connection.close();
+  await connection.close();
 }
 ```
 
@@ -44,7 +48,7 @@ The generated `.svforge.json` and `llms.txt` list supported and unsupported prof
 - `realtime` supports `long-lived-node` or `separate-worker`; its `ws` server is not compatible with serverless or edge adapters.
 - `jobs` supports `long-lived-node` or `separate-worker`. The runner is never auto-started in the web runtime: production deployments run the dedicated worker (`bun run jobs:worker`), claims are atomic (`FOR UPDATE SKIP LOCKED`) and lease-guarded, so several worker processes split the queue without duplicate execution (#328). In serverless, enqueue only and run the worker elsewhere.
 - dashboard, audit, notifications, and chat use PostgreSQL and support Node/serverless, not edge.
-- `mcp` uses a request-scoped Fetch handler with no process-local session state. The generated scaffold builds with adapter-auto; no production adapter deployment was exercised. The catalog currently lists long-lived Node as supported and serverless/edge as unvalidated/unsupported. The addon requires an OAuth resource-server verifier, exact Host/Origin allowlists and HTTPS in production; enforce platform rate/concurrency/time limits at ingress and verify adapter behavior before using another target.
+- `mcp` uses the official stateless Fetch handler. Its configurable rolling-window per-client rate cap, active-request cap and verifier/handler timeout (`MCP_RATE_LIMIT_PER_MINUTE`, `MCP_MAX_CONCURRENT_REQUESTS`, `MCP_REQUEST_TIMEOUT_MS`) are enforced per Node process; they do not coordinate across replicas. Use a shared ingress policy for global limits and verify adapter streaming behavior. Generated scaffolds build with adapter-auto; no production adapter deployment was exercised. The catalog lists long-lived Node as supported and serverless/edge as unvalidated/unsupported. MCP also requires an OAuth resource-server verifier, exact Host/Origin allowlists and HTTPS in production.
 - uploads supports Node/serverless. A presigned PUT's `ContentLength` is metadata, not a portable storage-level limit: enforce a bucket POST policy where available, record per-user quotas before signing, and trigger a malware/content scan callback before serving the object.
 
 ## Dashboard PostgreSQL migrations

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { Client, StreamableHTTPClientTransport } from '@modelcontextprotocol/client';
 import { McpServer, OAuthError, OAuthErrorCode, requireScopes } from '@modelcontextprotocol/server';
 import { z } from 'zod/v4';
+import { createAppMcpServer } from '../packages/mcp/templates/src/lib/server/mcp';
 import { createMcpPostHandler, getMcpOAuthMetadataResponse, type McpRuntimeConfig } from '../packages/mcp/templates/src/lib/server/mcp/endpoint';
 
 const resource = new URL('https://mcp.example.test/mcp');
@@ -19,13 +20,16 @@ function config(): McpRuntimeConfig {
 		allowedOrigins: 'mcp.example.test',
 		resourceUrl: resource.href,
 		requiredScopes: 'mcp',
+		rateLimitPerMinute: undefined,
+		maxConcurrentRequests: undefined,
+		requestTimeoutMs: undefined,
 		nodeEnv: 'production',
 		tokenVerifier: {
 			async verifyAccessToken(value) {
 				if (value === 'bad-issuer') throw new OAuthError(OAuthErrorCode.InvalidToken, 'Invalid token');
 				return {
 					token: value,
-					clientId: value === 'denied' ? 'unprivileged-client' : 'trusted-client',
+					clientId: value === 'denied' ? 'unprivileged-client' : value.startsWith('client-') ? value : 'trusted-client',
 					scopes: value === 'no-tool-scope' ? ['mcp'] : ['mcp', 'data:read'],
 					expiresAt: value === 'expired' ? 1 : Math.floor(Date.now() / 1000) + 60,
 					resource: value === 'wrong-audience' ? new URL('https://other.example.test/mcp') : resource
@@ -52,8 +56,7 @@ function makeServer() {
 	return server;
 }
 
-async function sdkClient(token = 'valid') {
-	const post = createMcpPostHandler(makeServer, config);
+async function sdkClient(token = 'valid', post = createMcpPostHandler(makeServer, config)) {
 	const transport = new StreamableHTTPClientTransport(resource, {
 		authProvider: { token: async () => token },
 		fetch: async (input, init) => {
@@ -67,8 +70,7 @@ async function sdkClient(token = 'valid') {
 	return { client, transport };
 }
 
-async function rawRequest(token: string | undefined, body: unknown, cfg = config()) {
-	const post = createMcpPostHandler(makeServer, () => cfg);
+async function rawRequest(token: string | undefined, body: unknown, cfg = config(), post = createMcpPostHandler(makeServer, () => cfg)) {
 	return post(new Request(resource, {
 		method: 'POST',
 		headers: {
@@ -93,6 +95,32 @@ describe('generated MCP endpoint composition with official SDK client', () => {
 		} finally {
 			await client.close();
 			await transport.close();
+		}
+	});
+
+	it('serves the shipped get_app_info tool and isolates concurrent clients through one factory handler', async () => {
+		const post = createMcpPostHandler(() => {
+			const server = createAppMcpServer(true);
+			server.registerTool('who_am_i', { description: 'Returns the verified caller', inputSchema: z.object({}) }, async (_args, ctx) => ({
+				content: [{ type: 'text', text: ctx.http?.authInfo?.clientId ?? 'missing' }]
+			}));
+			return server;
+		}, config);
+		const [one, two] = await Promise.all([sdkClient('client-one', post), sdkClient('client-two', post)]);
+		try {
+			const [info, [oneIdentity, twoIdentity]] = await Promise.all([
+				one.client.callTool({ name: 'get_app_info', arguments: {} }),
+				Promise.all([
+					one.client.callTool({ name: 'who_am_i', arguments: {} }),
+					two.client.callTool({ name: 'who_am_i', arguments: {} })
+				])
+			]);
+			expect(info.content).toMatchObject([{ text: 'This application exposes explicitly registered MCP tools.' }]);
+			expect(oneIdentity.content).toMatchObject([{ text: 'client-one' }]);
+			expect(twoIdentity.content).toMatchObject([{ text: 'client-two' }]);
+		} finally {
+			await Promise.all([one.client.close(), two.client.close()]);
+			await Promise.all([one.transport.close(), two.transport.close()]);
 		}
 	});
 
@@ -145,6 +173,55 @@ describe('generated MCP endpoint composition with official SDK client', () => {
 			body: JSON.stringify(body)
 		}));
 		expect(hostileOrigin.status).toBe(403);
+	});
+
+	it('enforces effective rate, concurrency and request-time configuration', async () => {
+		const rateConfig = { ...config(), rateLimitPerMinute: '1' };
+		const rateHandler = createMcpPostHandler(makeServer, () => rateConfig);
+		const body = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
+		expect((await rawRequest('same-client', body, rateConfig, rateHandler)).status).toBe(200);
+		const limited = await rawRequest('same-client', { ...body, id: 2 }, rateConfig, rateHandler);
+		expect(limited.status).toBe(429);
+		expect(limited.headers.get('retry-after')).toBe('60');
+
+		let releaseVerifier!: () => void;
+		let verifierStarted!: () => void;
+		const blocked = new Promise<void>((resolve) => { releaseVerifier = resolve; });
+		const started = new Promise<void>((resolve) => { verifierStarted = resolve; });
+		const concurrentConfig = {
+			...config(), maxConcurrentRequests: '1',
+			tokenVerifier: { async verifyAccessToken(token: string) {
+				if (token === 'slow') { verifierStarted(); await blocked; }
+				return { token, clientId: token, scopes: ['mcp'], expiresAt: Math.floor(Date.now() / 1000) + 60, resource };
+			} }
+		};
+		const concurrentHandler = createMcpPostHandler(makeServer, () => concurrentConfig);
+		const pending = rawRequest('slow', body, concurrentConfig, concurrentHandler);
+		await started;
+		expect((await rawRequest('other', { ...body, id: 2 }, concurrentConfig, concurrentHandler)).status).toBe(503);
+		releaseVerifier();
+		expect((await pending).status).toBe(200);
+
+		let releaseSlowVerifier!: () => void;
+		const slowConfig = {
+			...config(), requestTimeoutMs: '100',
+			tokenVerifier: { async verifyAccessToken(token: string) {
+				await new Promise<void>((resolve) => { releaseSlowVerifier = resolve; });
+				return { token, clientId: token, scopes: ['mcp'], expiresAt: Math.floor(Date.now() / 1000) + 60, resource };
+			} }
+		};
+		const slowHandler = createMcpPostHandler(makeServer, () => slowConfig);
+		const timedOut = await rawRequest('slow', body, slowConfig, slowHandler);
+		expect(timedOut.status).toBe(504);
+		releaseSlowVerifier();
+	});
+
+	it('rejects invalid rate, concurrency and timeout settings', async () => {
+		const body = { jsonrpc: '2.0', id: 1, method: 'tools/list' };
+		for (const override of [
+			{ rateLimitPerMinute: '0' }, { rateLimitPerMinute: '1.5' },
+			{ maxConcurrentRequests: '1001' }, { requestTimeoutMs: '99' }, { requestTimeoutMs: 'invalid' }
+		]) expect((await rawRequest('valid', body, { ...config(), ...override })).status).toBe(404);
 	});
 
 	it('serves matching OAuth metadata and refuses a missing or invalid provider configuration', async () => {
