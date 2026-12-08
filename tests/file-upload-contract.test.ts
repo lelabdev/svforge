@@ -56,6 +56,15 @@ function attachFile(container: HTMLElement, file: File) {
 }
 
 describe('FileUpload ↔ /api/upload contract (#279)', () => {
+	it('uses Skeleton native input styling in production and showcase controls', () => {
+		const showcase = readFileSync(
+			join(ROOT, 'packages/uploads/templates/src/routes/showcase/uploads/+page.svelte'),
+			'utf8'
+		);
+		expect(readFileSync(FILE_UPLOAD, 'utf8')).toMatch(/type="file" class="input [^"]*"/);
+		expect(showcase).toMatch(/type="file"[\s\S]*?class="input [^"]*"/);
+	});
+
 	it('sends filename, contentType AND size to the presign endpoint', async () => {
 		const fetchMock = vi
 			.fn()
@@ -240,7 +249,10 @@ describe('FileUpload ↔ /api/upload contract (#279)', () => {
 		mount(Component, { target });
 		const input = attachFile(target, makeFile());
 
+		expect(input.classList.contains('input')).toBe(true);
 		expect(input.classList.contains('cursor-pointer')).toBe(true);
+		expect(input.labels).toHaveLength(1);
+		expect(input.labels?.[0].textContent).toContain('Choose a file or drop it here');
 
 		input.dispatchEvent(new Event('change', { bubbles: true }));
 		await vi.waitFor(() => expect(input.disabled).toBe(true));
