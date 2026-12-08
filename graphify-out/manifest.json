@@ -256,7 +256,7 @@
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts": {
-    "ast_hash": "1f0719018df1fb040ae09ec7d428a1d2",
+    "ast_hash": "c92b8c9406b01e862758aa936b78ebec",
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/leases.ts": {
@@ -360,7 +360,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/bin/svforge.mjs": {
-    "ast_hash": "96be03ecb814a01cbb661108aac2cd58",
+    "ast_hash": "13f75686b55c0a42bbb5d5a4e6cc8602",
     "semantic_hash": ""
   },
   "packages/svforge/package.json": {
@@ -440,7 +440,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/upgrade.ts": {
-    "ast_hash": "98c095034f0651a0c3bbe2aaa5c73ceb",
+    "ast_hash": "d20cdd4169e69792d4124c68e42d061c",
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/.vscode/extensions.json": {
@@ -1268,7 +1268,7 @@
     "semantic_hash": ""
   },
   "tests/upgrade-behavioral.test.ts": {
-    "ast_hash": "43379586ca17db850711a023171494e3",
+    "ast_hash": "72c1963af4bd748fece3f05b893d11d3",
     "semantic_hash": ""
   },
   "tests/upgrade-engine.test.ts": {
@@ -1392,7 +1392,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/docs/deployment-profiles.md": {
-    "ast_hash": "58c8c18510b84cf6bdaef7ea41b3de45",
+    "ast_hash": "5fc9ab41ba8af6265a3b6c75e0d867e5",
     "semantic_hash": ""
   },
   "packages/svforge/docs/llms-skeleton.txt": {
@@ -1452,7 +1452,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/src/cli/create.ts": {
-    "ast_hash": "eba1c0e71a955a5f1fff738c9c648827",
+    "ast_hash": "40ea315c2f371801ba203f06387d225c",
     "semantic_hash": ""
   },
   "tests/cli-add.test.ts": {
@@ -1460,7 +1460,7 @@
     "semantic_hash": ""
   },
   "tests/cli-create.test.ts": {
-    "ast_hash": "3ac9a7d32fc4961f9e70f36a7b0362ae",
+    "ast_hash": "761b938893f08e37c192410a3e11ea1e",
     "semantic_hash": ""
   },
   "tests/module-resolver.test.ts": {
@@ -1808,7 +1808,7 @@
     "semantic_hash": ""
   },
   "tests/cli-prompts.test.ts": {
-    "ast_hash": "26f08b0072e1e5a97af5f9d14334a90b",
+    "ast_hash": "8580b6c93d9b5aa8ecf7afedc54d3fac",
     "semantic_hash": ""
   },
   "tests/dashboard-trigger-affordance.test.ts": {
@@ -2329,6 +2329,18 @@
   },
   ".changeset/tidy-users-list.md": {
     "ast_hash": "8b239ff1978ce97af751bb9584c564fd",
+    "semantic_hash": ""
+  },
+  "packages/svforge/src/docker-deployment.ts": {
+    "ast_hash": "459c82cd381c0bbf12705d544ea4eae6",
+    "semantic_hash": ""
+  },
+  "tests/docker-deployment.test.ts": {
+    "ast_hash": "d63180f3c0b9c3e73eff3290d82e88c1",
+    "semantic_hash": ""
+  },
+  ".changeset/optional-docker-deployment.md": {
+    "ast_hash": "b52fd85e33682c816893bd52cb9fd96a",
     "semantic_hash": ""
   }
 }

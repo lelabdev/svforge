@@ -41,6 +41,7 @@ describe('shipped CLI interactive prompt choices (#578)', () => {
 				{ marker: 'Choose [1]: ', answer: '1\n' }, // No hooks
 				{ marker: 'Comma-separated numbers (empty = none): ', answer: '\n' },
 				{ marker: 'Initialize a Git repository? [y/N] ', answer: 'n\n' },
+				{ marker: 'Generate an optional production deployment recipe?', answer: '1\n' }, // No deployment files
 				{ marker: 'Create the project with this plan?', answer: 'n\n' }
 			];
 			const result = await new Promise<{ code: number | null; stdout: string; stderr: string; steps: number }>((resolve, reject) => {
@@ -70,7 +71,7 @@ describe('shipped CLI interactive prompt choices (#578)', () => {
 					resolve({ code, stdout, stderr, steps: step });
 				});
 			});
-			expect(result.steps).toBe(5);
+			expect(result.steps).toBe(6);
 			expect(result.code).toBe(0);
 			expect(result.stderr).toBe('');
 			expect(result.stdout).toContain('  1. Vitest — unit and server behavior tests');
