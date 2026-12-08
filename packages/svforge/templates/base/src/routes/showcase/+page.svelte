@@ -56,14 +56,12 @@
 				{#each moduleDemos as demo (demo.href)}
 					<a
 						href={localizeHref(demo.href)}
-						class="block rounded-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700-300"
+						class="card preset-filled-surface-50-950 preset-outlined-surface-600-400 p-4 block h-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700-300"
 					>
-						<Card variant="outlined" class="h-full">
-							<h3 class="h4">{demo.title()}</h3>
-							{#if demo.description}
-								<p class="mt-1 text-surface-700-300">{demo.description()}</p>
-							{/if}
-						</Card>
+						<h3 class="h4">{demo.title()}</h3>
+						{#if demo.description}
+							<p class="mt-1 text-surface-700-300">{demo.description}</p>
+						{/if}
 					</a>
 				{/each}
 			</div>
