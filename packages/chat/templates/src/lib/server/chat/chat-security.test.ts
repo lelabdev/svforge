@@ -148,6 +148,7 @@ describe('chat membership & per-user read state (#281)', () => {
 				expect(readInsert?.sql).toMatch(/insert into .*message_reads.*select/i);
 				expect(readInsert?.sql).toMatch(/where .*conversation_id/i);
 				expect(readInsert?.sql).toMatch(/on conflict do nothing/i);
+				expect(readInsert?.sql).toMatch(/now\(\)/i);
 				const unread = await chat.listConversations(A);
 				expect(unread.find((item) => item.id === conv.id)?.unreadCount).toBe(6);
 				if (visit === 0) expect(loaded.some((message) => message.id === late.id)).toBe(false);
