@@ -628,7 +628,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/e2e/navigation.test.ts": {
-    "ast_hash": "9454398c4ce230d02e5411fe0cd619be",
+    "ast_hash": "55ffd4d55d7b27c6c97a5e5883e13298",
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/e2e/user-crud.test.ts": {
@@ -640,7 +640,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/lib/components/svforge/layout/AdminLayout.svelte": {
-    "ast_hash": "402391c3bf9f47fe06c21dae4be78fc3",
+    "ast_hash": "f256790b823dcdc8588d435ac44aa206",
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/lib/components/svforge/ui/AvatarInitial.svelte": {
@@ -872,7 +872,7 @@
     "semantic_hash": ""
   },
   "packages/uploads/templates/src/lib/components/svforge/uploads/FileUpload.svelte": {
-    "ast_hash": "0bf885acd1bf08da4762dfc9ed54b4a4",
+    "ast_hash": "64308a0a2323d462ee29d96fc21b16ba",
     "semantic_hash": ""
   },
   "packages/uploads/templates/src/lib/server/s3.ts": {
@@ -1036,7 +1036,7 @@
     "semantic_hash": ""
   },
   "tests/dashboard-composition.test.ts": {
-    "ast_hash": "7a75731a602507c21ad553d251e846c4",
+    "ast_hash": "1bd3f8b1c3789b2a9e89eb7b11496e33",
     "semantic_hash": ""
   },
   "tests/dashboard-mode.test.ts": {
@@ -1072,7 +1072,7 @@
     "semantic_hash": ""
   },
   "tests/file-upload-contract.test.ts": {
-    "ast_hash": "c577ae8cdd473d5cc191569e40add4c9",
+    "ast_hash": "f9a7fc8b57c8180bd21cb95bdf156cf9",
     "semantic_hash": ""
   },
   "tests/fixtures/CheckboxHarness.svelte": {
@@ -1924,19 +1924,19 @@
     "semantic_hash": ""
   },
   "packages/svforge/brand/README.md": {
-    "ast_hash": "5dca97e7c705794b0786bdff3130267d",
+    "ast_hash": "50c7a1f4fd9cf91a9488909fb31e0a09",
     "semantic_hash": ""
   },
   "packages/svforge/brand/apple-touch-icon.png": {
-    "ast_hash": "3acabe7cc25ab46571b357096a32653d",
+    "ast_hash": "7546f021c002360edd8bbf833f2df4c1",
     "semantic_hash": ""
   },
   "packages/svforge/brand/favicon-16x16.png": {
-    "ast_hash": "034c2e13d5dd51bae72689d1b8be7916",
+    "ast_hash": "42be46a5f9dc621c9f572dfadd9722e0",
     "semantic_hash": ""
   },
   "packages/svforge/brand/favicon-32x32.png": {
-    "ast_hash": "1d739b478b79aea80389f4520c760eff",
+    "ast_hash": "3bc44bbf49e7ac508824b5c6004f7fdd",
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/src/routes/favicon/android-chrome-192x192.png/+server.ts": {
@@ -1948,11 +1948,11 @@
     "semantic_hash": ""
   },
   "packages/svforge/brand/android-chrome-192x192.png": {
-    "ast_hash": "485ca9be5c333f556fce302abbc8ad81",
+    "ast_hash": "ea2a771a5bdeee9e36175bbbea0c7129",
     "semantic_hash": ""
   },
   "packages/svforge/brand/android-chrome-512x512.png": {
-    "ast_hash": "bc37e60eb4ce8207eb5034b453987b90",
+    "ast_hash": "63bb4f1d2f1bb47df5589d54bdfd36a7",
     "semantic_hash": ""
   },
   "tests/docs-current-contract.test.ts": {
@@ -2168,7 +2168,7 @@
     "semantic_hash": ""
   },
   "packages/uploads/templates/src/routes/showcase/uploads/+page.svelte": {
-    "ast_hash": "21a353845f11483166163ccb7d8befcf",
+    "ast_hash": "900e8c9501aac7be6381864bded713b9",
     "semantic_hash": ""
   },
   "packages/uploads/templates/src/routes/showcase/uploads/meta.ts": {
@@ -2301,6 +2301,18 @@
   },
   ".changeset/tidy-vite-scaffold-lint.md": {
     "ast_hash": "3528290d18ca1ef8e6a4c7746de33628",
+    "semantic_hash": ""
+  },
+  ".changeset/tidy-favicons-shrink.md": {
+    "ast_hash": "a1c08f674f6e62d210f401f03fadee72",
+    "semantic_hash": ""
+  },
+  ".changeset/tidy-keys-upload-input.md": {
+    "ast_hash": "dd5f182bfa28ad2fba4db875d3d1519f",
+    "semantic_hash": ""
+  },
+  ".changeset/tidy-logos-dashboard-nav.md": {
+    "ast_hash": "cd91b5b363af57fb683a0fd4fcdc32d8",
     "semantic_hash": ""
   }
 }
