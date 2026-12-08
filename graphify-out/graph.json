@@ -17470,7 +17470,7 @@
       "label": "findValidInvitation()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/invitations.ts",
-      "source_location": "L69",
+      "source_location": "L78",
       "_callable": true,
       "_origin": "ast"
     },
@@ -17479,7 +17479,7 @@
       "label": "acceptInvitation()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/invitations.ts",
-      "source_location": "L89",
+      "source_location": "L98",
       "_callable": true,
       "_origin": "ast"
     },
@@ -17612,7 +17612,7 @@
       "label": "RUN_DOMAIN",
       "file_type": "code",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L68",
+      "source_location": "L66",
       "_origin": "ast"
     },
     {
@@ -17620,7 +17620,7 @@
       "label": "uniqueEmail()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L69",
+      "source_location": "L67",
       "_callable": true,
       "_origin": "ast"
     },
@@ -17629,7 +17629,7 @@
       "label": "authWithMode()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L72",
+      "source_location": "L70",
       "_callable": true,
       "_origin": "ast"
     },
@@ -17638,7 +17638,7 @@
       "label": "postSignUp()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L80",
+      "source_location": "L78",
       "_callable": true,
       "_origin": "ast"
     },
@@ -17647,7 +17647,7 @@
       "label": "userRow()",
       "file_type": "code",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L93",
+      "source_location": "L91",
       "_callable": true,
       "_origin": "ast"
     },
@@ -29573,6 +29573,15 @@
       "file_type": "document",
       "node_kind": "page",
       "source_file": ".changeset/tidy-favicons-shrink.md",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "changeset_tidy_invitation_renewal",
+      "label": "tidy-invitation-renewal.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "source_file": ".changeset/tidy-invitation-renewal.md",
       "source_location": "L1",
       "_origin": "ast"
     },
@@ -69971,7 +69980,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/invitations.ts",
-      "source_location": "L69",
+      "source_location": "L78",
       "weight": 1,
       "_origin": "ast"
     },
@@ -69981,7 +69990,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/invitations.ts",
-      "source_location": "L89",
+      "source_location": "L98",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70003,7 +70012,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/invitations.ts",
-      "source_location": "L50",
+      "source_location": "L72",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70014,7 +70023,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/invitations.ts",
-      "source_location": "L75",
+      "source_location": "L84",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70025,7 +70034,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/invitations.ts",
-      "source_location": "L95",
+      "source_location": "L104",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70238,6 +70247,17 @@
     },
     {
       "source": "packages_svforge_templates_dashboard_src_lib_server_signup_mode_test",
+      "target": "packages_svforge_templates_dashboard_src_lib_server_db_schema_invitation",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
+      "source_location": "L55",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_templates_dashboard_src_lib_server_signup_mode_test",
       "target": "packages_svforge_templates_dashboard_src_lib_server_db_schema_user",
       "relation": "imports",
       "context": "import",
@@ -70286,7 +70306,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L68",
+      "source_location": "L66",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70296,7 +70316,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L69",
+      "source_location": "L67",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70306,7 +70326,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L72",
+      "source_location": "L70",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70316,7 +70336,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L80",
+      "source_location": "L78",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70326,7 +70346,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L93",
+      "source_location": "L91",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70338,7 +70358,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L76",
+      "source_location": "L74",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70350,7 +70370,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L87",
+      "source_location": "L85",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70361,7 +70381,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L104",
+      "source_location": "L102",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70372,7 +70392,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L105",
+      "source_location": "L103",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70383,7 +70403,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L107",
+      "source_location": "L105",
       "weight": 1,
       "_origin": "ast"
     },
@@ -70394,7 +70414,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts",
-      "source_location": "L112",
+      "source_location": "L110",
       "weight": 1,
       "_origin": "ast"
     },

@@ -688,7 +688,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/lib/server/invitations.ts": {
-    "ast_hash": "328ceca7313a78bd797c7ac53ae3cd08",
+    "ast_hash": "581b32b6132eda210810e80d11a16386",
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/lib/server/schemas.ts": {
@@ -696,7 +696,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/lib/server/signup-mode.test.ts": {
-    "ast_hash": "e3aa85bbd70af36f90eb1a3963cd255e",
+    "ast_hash": "fcbb50c97e8fd9fcac7f8e26acaaf1bd",
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/lib/server/signup-mode.ts": {
@@ -2357,6 +2357,10 @@
   },
   ".changeset/bright-emails-reset.md": {
     "ast_hash": "567a98a42037c089ecbe41082efeaa3d",
+    "semantic_hash": ""
+  },
+  ".changeset/tidy-invitation-renewal.md": {
+    "ast_hash": "8d7654d12c8a6ac7761561dd4b788b5b",
     "semantic_hash": ""
   }
 }

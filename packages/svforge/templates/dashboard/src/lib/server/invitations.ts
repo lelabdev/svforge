@@ -1,4 +1,4 @@
-import { and, eq, gt, isNull } from 'drizzle-orm';
+import { and, eq, gt, isNull, lte } from 'drizzle-orm';
 import { db } from '#lib/server/db/index.js';
 import { invitation } from '#lib/server/db/schema.js';
 
@@ -42,25 +42,34 @@ export async function createInvitation({
 	const normalized = normalizeEmail(email);
 	const expiresAt = new Date(Date.now() + expiresInDays * 86_400_000);
 
-	const [existing] = await db
-		.select({ id: invitation.id })
-		.from(invitation)
-		.where(eq(invitation.email, normalized))
-		.limit(1);
-	if (existing) throw new DuplicateInvitationError();
+	// Renew an expired, unused invitation atomically. The expiry predicate
+	// makes concurrent renewals single-winner; a second request then observes
+	// the renewed (valid) row and is reported as a duplicate.
+	const [renewed] = await db
+		.update(invitation)
+		.set({ expiresAt, createdAt: new Date() })
+		.where(
+			and(
+				eq(invitation.email, normalized),
+				isNull(invitation.acceptedAt),
+				lte(invitation.expiresAt, new Date())
+			)
+		)
+		.returning();
+	if (renewed) return renewed;
 
 	try {
 		const [row] = await db.insert(invitation).values({ email: normalized, expiresAt }).returning();
 		return row;
 	} catch {
-		// A concurrent invite for the same email hits the unique index —
-		// re-check to give the caller the precise, expected error.
-		const [raced] = await db
+		// A concurrent invite for the same email hits the unique index, or the
+		// existing invitation is still valid/has already been consumed.
+		const [existing] = await db
 			.select({ id: invitation.id })
 			.from(invitation)
 			.where(eq(invitation.email, normalized))
 			.limit(1);
-		if (raced) throw new DuplicateInvitationError();
+		if (existing) throw new DuplicateInvitationError();
 		throw new Error('failed to create invitation');
 	}
 }
