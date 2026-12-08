@@ -66,6 +66,7 @@ describe('showcase route convention (#586)', () => {
 	it('uses native Skeleton card links for localized module demos', () => {
 		const index = readFileSync(INDEX, 'utf-8');
 		expect(index).toContain('href={localizeHref(demo.href)}');
+		expect(index).toContain('{#if demo.description}\n\t\t\t\t\t\t\t<p class="mt-1 text-surface-700-300">{demo.description()}</p>');
 		expect(index).toContain('card preset-filled-surface-50-950 preset-outlined-surface-600-400 p-4 block h-full focus-visible:outline-2');
 		expect(index).not.toContain('<Card variant="outlined" class="h-full">');
 

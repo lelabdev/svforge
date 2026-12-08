@@ -60,7 +60,7 @@
 					>
 						<h3 class="h4">{demo.title()}</h3>
 						{#if demo.description}
-							<p class="mt-1 text-surface-700-300">{demo.description}</p>
+							<p class="mt-1 text-surface-700-300">{demo.description()}</p>
 						{/if}
 					</a>
 				{/each}
