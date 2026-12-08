@@ -119,8 +119,12 @@ d('jobs claim contract (#328, real PostgreSQL)', () => {
 		await started;
 		await db.update(jobs).set({ leaseUntil: new Date(Date.now() - 1) }).where(eq(jobs.type, `${TEST_PREFIX}fence`));
 		await jobsApi.processNextBatch(1, 1000);
+		const [winnerBeforeStaleWrites] = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}fence`));
 		await staleContext!.heartbeat();
 		await staleContext!.progress(1);
+		const [winnerAfterStaleWrites] = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}fence`));
+		expect(winnerAfterStaleWrites.progress).toBe(winnerBeforeStaleWrites.progress);
+		expect(winnerAfterStaleWrites.leaseUntil).toEqual(winnerBeforeStaleWrites.leaseUntil);
 		rejectFirst(new Error('late failure'));
 		await first;
 		const [row] = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}fence`));
@@ -139,18 +143,60 @@ d('jobs claim contract (#328, real PostgreSQL)', () => {
 		expect(row.attempts).toBe(1);
 	});
 
-	it('a slow first handler does not let later batch reservations expire', async () => {
+	it('a failed database write waits for sibling handlers before rejecting the batch', async () => {
+		await jobsApi.enqueue(`${TEST_PREFIX}write-failure`, { n: 1 });
+		await jobsApi.enqueue(`${TEST_PREFIX}write-failure-slow`, { n: 2 });
+		let releaseSlow!: () => void;
+		let slowStarted!: () => void;
+		const slowGate = new Promise<void>((resolve) => (releaseSlow = resolve));
+		const slowSignal = new Promise<void>((resolve) => (slowStarted = resolve));
+		define(`${TEST_PREFIX}write-failure-slow`, async () => {
+			slowStarted();
+			await slowGate;
+			return { ok: true };
+		});
+		const update = vi.spyOn(db, 'update').mockImplementationOnce(() => {
+			throw new Error('simulated database write failure');
+		});
+		try {
+			const batch = jobsApi.processNextBatch(2);
+			await slowSignal;
+			let settled = false;
+			void batch.finally(() => (settled = true)).catch(() => {});
+			await new Promise((resolve) => setTimeout(resolve, 20));
+			expect(settled).toBe(false);
+			releaseSlow();
+			await expect(batch).rejects.toThrow('simulated database write failure');
+		} finally {
+			releaseSlow();
+			update.mockRestore();
+		}
+	});
+
+	it('a second worker starts another job while the first slow handler is still running', async () => {
 		await jobsApi.enqueue(`${TEST_PREFIX}slow-batch`, { n: 1 });
 		await jobsApi.enqueue(`${TEST_PREFIX}slow-batch`, { n: 2 });
-		const completed: number[] = [];
+		let releaseFirst!: () => void;
+		let firstStarted!: () => void;
+		let secondStarted!: () => void;
+		const firstGate = new Promise<void>((resolve) => (releaseFirst = resolve));
+		const firstSignal = new Promise<void>((resolve) => (firstStarted = resolve));
+		const secondSignal = new Promise<void>((resolve) => (secondStarted = resolve));
 		define(`${TEST_PREFIX}slow-batch`, async (payload) => {
 			const n = (payload as { n: number }).n;
-			if (n === 1) await new Promise((resolve) => setTimeout(resolve, 80));
-			completed.push(n);
+			if (n === 1) {
+				firstStarted();
+				await firstGate;
+			} else secondStarted();
 			return { n };
 		});
-		expect(await jobsApi.processNextBatch(2, 30)).toBe(2);
-		expect(completed.sort()).toEqual([1, 2]);
+		const firstWorker = jobsApi.processNextBatch(1, 5_000);
+		await firstSignal;
+		const secondWorker = jobsApi.processNextBatch(1, 5_000);
+		await secondSignal;
+		releaseFirst();
+		expect(await firstWorker).toBe(1);
+		expect(await secondWorker).toBe(1);
 		const rows = await db.select().from(jobs).where(eq(jobs.type, `${TEST_PREFIX}slow-batch`));
 		expect(rows.every((row) => row.status === 'completed')).toBe(true);
 	});

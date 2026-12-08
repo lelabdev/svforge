@@ -147,7 +147,7 @@ export const jobsApi = {
 	 */
 	async processNextBatch(batchSize = 10, leaseMs = DEFAULT_LEASE_MS): Promise<number> {
 		const claimed = await this.claimBatch(batchSize, leaseMs);
-		const results = await Promise.all(claimed.map(async (job) => {
+		const results = await Promise.allSettled(claimed.map(async (job) => {
 			const handler = handlers.get(job.type);
 			if (!handler) {
 				await db
@@ -159,7 +159,11 @@ export const jobsApi = {
 			await this.runClaimed(job.id, job.payload as Record<string, unknown>, job.attempts, job.maxAttempts, handler, leaseMs);
 			return true;
 		}));
-		return results.filter(Boolean).length;
+		const failures = results.filter((result): result is PromiseRejectedResult => result.status === 'rejected');
+		if (failures.length > 0) {
+			throw new AggregateError(failures.map(({ reason }) => reason), 'One or more jobs in the batch failed');
+		}
+		return results.filter((result) => result.status === 'fulfilled' && result.value).length;
 	},
 
 	/** Execute a claimed job (already `running`, attempts already incremented). */
