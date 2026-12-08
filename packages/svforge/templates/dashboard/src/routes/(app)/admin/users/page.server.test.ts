@@ -35,7 +35,8 @@ vi.mock('better-auth/crypto', () => ({
 
 vi.mock('drizzle-orm', () => ({
 	desc: vi.fn(),
-	eq: vi.fn()
+	eq: vi.fn(),
+	sql: vi.fn((strings: TemplateStringsArray, ...values: unknown[]) => ({ strings: [...strings], values }))
 }));
 
 /**
@@ -103,14 +104,13 @@ describe('admin users +page.server — user management', () => {
 		{ label: 'changed email', currentEmail: 'old@example.com', submittedEmail: 'new@example.com', expectedReset: true },
 		{ label: 'name only', currentEmail: 'user@example.com', submittedEmail: 'user@example.com', expectedReset: false },
 		{ label: 'email casing only', currentEmail: 'User@example.com', submittedEmail: 'USER@EXAMPLE.COM', expectedReset: false }
-	])('resets verification only for a normalized email change ($label)', async ({ currentEmail, submittedEmail, expectedReset }) => {
+	])('preserves verification only when the persisted and normalized emails match ($label)', async ({ currentEmail, submittedEmail, expectedReset }) => {
 		const { isAdmin } = await import('#lib/server/admin.js');
 		vi.mocked(isAdmin).mockResolvedValue(true);
 		const { db } = await import('#lib/server/db/index.js');
-		const setUser = vi.fn(() => ({ where: vi.fn() }));
-		(db.select as any)
-			.mockReturnValueOnce({ from: vi.fn(() => ({ where: vi.fn(() => ({ limit: vi.fn(() => []) })) })) })
-			.mockReturnValueOnce({ from: vi.fn(() => ({ where: vi.fn(() => ({ limit: vi.fn(() => [{ email: currentEmail }]) })) })) });
+		const { user } = await import('#lib/server/db/schema.js');
+		const setUser = vi.fn((_values: Record<string, unknown>) => ({ where: vi.fn() }));
+		(db.select as any).mockReturnValueOnce({ from: vi.fn(() => ({ where: vi.fn(() => ({ limit: vi.fn(() => []) })) })) });
 		(db.update as any).mockReturnValueOnce({ set: setUser });
 
 		const mod = await import('./+page.server');
@@ -124,12 +124,16 @@ describe('admin users +page.server — user management', () => {
 		} as any);
 
 		expect(result).toMatchObject({ success: true, code: 'updated' });
-		expect(setUser.mock.calls[0][0]).toHaveProperty('email', submittedEmail.toLowerCase());
-		if (expectedReset) {
-			expect(setUser.mock.calls[0][0]).toHaveProperty('emailVerified', false);
-		} else {
-			expect(setUser.mock.calls[0][0]).not.toHaveProperty('emailVerified');
-		}
+		const update = setUser.mock.calls[0]?.[0];
+		expect(update).toBeDefined();
+		if (!update) throw new Error('Expected the user update payload');
+		expect(update).toHaveProperty('email', submittedEmail.toLowerCase());
+		expect(db.select).toHaveBeenCalledTimes(1); // only the duplicate-address check, not a stale-current-value read
+		expect(expectedReset).toBe(currentEmail.toLowerCase() !== submittedEmail.toLowerCase());
+
+		const verification = update.emailVerified as { strings: string[]; values: unknown[] };
+		expect(verification.strings.join('?')).toBe('CASE WHEN lower(?) = ? THEN ? ELSE false END');
+		expect(verification.values).toEqual([user.email, submittedEmail.toLowerCase(), user.emailVerified]);
 	});
 
 	it('deactivates a user without deleting their identity and revokes every session', async () => {
@@ -219,6 +223,8 @@ describe('admin users +page.server — user management', () => {
 		vi.mocked(isAdmin).mockResolvedValue(true);
 
 		const { db } = await import('#lib/server/db/index.js');
+		const setUser = vi.fn(() => ({ where: vi.fn() }));
+		(db.update as any).mockReturnValueOnce({ set: setUser });
 		// Mock that user exists
 		(db.select as any).mockReturnValueOnce({
 			from: vi.fn(() => ({
@@ -238,5 +244,6 @@ describe('admin users +page.server — user management', () => {
 		} as any);
 
 		expect(result).toHaveProperty('success', true);
+		expect(setUser).toHaveBeenCalledWith(expect.objectContaining({ emailVerified: true }));
 	});
 });

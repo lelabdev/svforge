@@ -740,7 +740,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/routes/(app)/admin/users/+page.server.ts": {
-    "ast_hash": "76cc48e3ef9128326d48e7ea323167f3",
+    "ast_hash": "0b7e41ecd734ed088e127af31c379fa0",
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/routes/(app)/admin/users/+page.svelte": {
@@ -748,7 +748,7 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/routes/(app)/admin/users/page.server.test.ts": {
-    "ast_hash": "1e534782fac46888616cc80b7acc82dd",
+    "ast_hash": "618e0290fadfd80e589fd598787a5f5c",
     "semantic_hash": ""
   },
   "packages/svforge/templates/dashboard/src/routes/(app)/layout.server.test.ts": {
@@ -2353,6 +2353,10 @@
   },
   ".changeset/fresh-jobs-worker.md": {
     "ast_hash": "ebc4a1d5d477bf0c6f0e73aa1ca6b264",
+    "semantic_hash": ""
+  },
+  ".changeset/bright-emails-reset.md": {
+    "ast_hash": "567a98a42037c089ecbe41082efeaa3d",
     "semantic_hash": ""
   }
 }
