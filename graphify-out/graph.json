@@ -3779,14 +3779,6 @@
       "_origin": "ast"
     },
     {
-      "id": "lib_components_svforge_primitives_index_js_index_js",
-      "label": "#lib/components/svforge/primitives/index.js",
-      "file_type": "code",
-      "source_file": "#lib/components/svforge/primitives/index.js",
-      "confidence": "EXTRACTED",
-      "_origin": "ast"
-    },
-    {
       "id": "post_date_js",
       "label": "#lib/utils/post-date.js",
       "file_type": "code",
@@ -4292,6 +4284,14 @@
       "label": "$app/forms",
       "file_type": "code",
       "source_file": "$app/forms",
+      "confidence": "EXTRACTED",
+      "_origin": "ast"
+    },
+    {
+      "id": "lib_components_svforge_primitives_index_js_index_js",
+      "label": "#lib/components/svforge/primitives/index.js",
+      "file_type": "code",
+      "source_file": "#lib/components/svforge/primitives/index.js",
       "confidence": "EXTRACTED",
       "_origin": "ast"
     },
@@ -27120,7 +27120,7 @@
       "label": "installModule()",
       "file_type": "code",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L120",
+      "source_location": "L107",
       "_callable": true,
       "_origin": "ast"
     },
@@ -27129,7 +27129,7 @@
       "label": "writeJson()",
       "file_type": "code",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L493",
+      "source_location": "L480",
       "_callable": true,
       "_origin": "ast"
     },
@@ -29281,15 +29281,6 @@
       "_origin": "ast"
     },
     {
-      "id": "changeset_bright_cards_link",
-      "label": "bright-cards-link.md",
-      "file_type": "document",
-      "node_kind": "page",
-      "source_file": ".changeset/bright-cards-link.md",
-      "source_location": "L1",
-      "_origin": "ast"
-    },
-    {
       "id": "changeset_focused_design_check",
       "label": "focused-design-check.md",
       "file_type": "document",
@@ -29368,15 +29359,12 @@
       "_origin": "ast"
     },
     {
-      "id": "changeset_tidy_keys_upload_input",
-      "label": "tidy-keys-upload-input.md",
+      "id": "changeset_tidy_jobs_fencing",
+      "label": "tidy-jobs-fencing.md",
       "file_type": "document",
       "node_kind": "page",
-      "source_file": ".changeset/tidy-keys-upload-input.md",
+      "source_file": ".changeset/tidy-jobs-fencing.md",
       "source_location": "L1",
-      "frontmatter": {
-        "svforge": "patch"
-      },
       "_origin": "ast"
     },
     {
@@ -34696,21 +34684,12 @@
       "_origin": "ast"
     },
     {
-      "id": "packages_svforge_docs_deployment_profiles_dashboard_postgresql_migrations",
-      "label": "Dashboard PostgreSQL migrations",
-      "file_type": "document",
-      "node_kind": "heading",
-      "source_file": "packages/svforge/docs/deployment-profiles.md",
-      "source_location": "L49",
-      "_origin": "ast"
-    },
-    {
       "id": "packages_svforge_docs_deployment_profiles_security_and_data_lifecycle",
       "label": "Security and data lifecycle",
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "packages/svforge/docs/deployment-profiles.md",
-      "source_location": "L61",
+      "source_location": "L49",
       "_origin": "ast"
     },
     {
@@ -46853,7 +46832,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L207",
+      "source_location": "L265",
       "weight": 1,
       "_origin": "ast"
     },
@@ -89410,7 +89389,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/file-upload-contract.test.ts",
-      "source_location": "L84",
+      "source_location": "L75",
       "weight": 1,
       "_origin": "ast"
     },
@@ -89421,7 +89400,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/file-upload-contract.test.ts",
-      "source_location": "L85",
+      "source_location": "L76",
       "weight": 1,
       "_origin": "ast"
     },
@@ -95874,7 +95853,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L120",
+      "source_location": "L107",
       "weight": 1,
       "_origin": "ast"
     },
@@ -95884,7 +95863,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L493",
+      "source_location": "L480",
       "weight": 1,
       "_origin": "ast"
     },
@@ -95928,7 +95907,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L159",
+      "source_location": "L146",
       "weight": 1,
       "_origin": "ast"
     },
@@ -95939,7 +95918,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L479",
+      "source_location": "L466",
       "weight": 1,
       "_origin": "ast"
     },
@@ -107382,21 +107361,11 @@
     },
     {
       "source": "packages_svforge_docs_deployment_profiles_deployment_profiles",
-      "target": "packages_svforge_docs_deployment_profiles_dashboard_postgresql_migrations",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/docs/deployment-profiles.md",
-      "source_location": "L49",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_docs_deployment_profiles_deployment_profiles",
       "target": "packages_svforge_docs_deployment_profiles_security_and_data_lifecycle",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/docs/deployment-profiles.md",
-      "source_location": "L61",
+      "source_location": "L49",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111948,7 +111917,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L121",
+      "source_location": "L108",
       "weight": 1,
       "_origin": "ast"
     },
