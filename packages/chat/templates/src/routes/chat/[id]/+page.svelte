@@ -29,7 +29,11 @@
 		</Card>
 	{/if}
 
-	{#if form?.error}
+	{#if form?.code === 'CHAT_ACCESS_DENIED'}
+		<p class="text-error-700-300 text-sm">{m.chat_access_denied()}</p>
+	{:else if form?.code === 'CHAT_SERVER_ERROR'}
+		<p class="text-error-700-300 text-sm">{m.chat_server_error()}</p>
+	{:else if form?.error}
 		<p class="text-error-700-300 text-sm">{form.error}</p>
 	{/if}
 

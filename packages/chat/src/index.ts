@@ -37,7 +37,9 @@ export default defineAddon({
 					chat_no_messages: 'Aucun message',
 					chat_message: 'Message',
 					chat_placeholder: 'Écrivez votre message…',
-					chat_send: 'Envoyer'
+					chat_send: 'Envoyer',
+					chat_access_denied: 'Vous n’avez pas accès à cette conversation.',
+					chat_server_error: 'Une erreur est survenue. Veuillez réessayer.'
 				}
 			},
 			{
@@ -49,7 +51,9 @@ export default defineAddon({
 					chat_no_messages: 'No messages',
 					chat_message: 'Message',
 					chat_placeholder: 'Write your message…',
-					chat_send: 'Send'
+					chat_send: 'Send',
+					chat_access_denied: 'You do not have access to this conversation.',
+					chat_server_error: 'Something went wrong. Please try again.'
 				}
 			}
 		]);

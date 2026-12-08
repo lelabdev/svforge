@@ -25,6 +25,13 @@ import { desc, eq, and, inArray, sql } from 'drizzle-orm';
 
 // ── private helpers (NOT part of the public API) ───────────────────────────
 
+export class ChatAccessDeniedError extends Error {
+	constructor() {
+		super('Access denied');
+		this.name = 'ChatAccessDeniedError';
+	}
+}
+
 /** Server-side membership check — throws if the user cannot access. */
 async function assertMember(conversationId: string, userId: string): Promise<void> {
 	const rows = await db
@@ -37,7 +44,7 @@ async function assertMember(conversationId: string, userId: string): Promise<voi
 			)
 		);
 	if (rows.length === 0) {
-		throw new Error('Forbidden: you are not a participant of this conversation');
+		throw new ChatAccessDeniedError();
 	}
 }
 
