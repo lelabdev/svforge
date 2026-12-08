@@ -34687,12 +34687,21 @@
       "_origin": "ast"
     },
     {
+      "id": "packages_svforge_docs_deployment_profiles_dashboard_postgresql_migrations",
+      "label": "Dashboard PostgreSQL migrations",
+      "file_type": "document",
+      "node_kind": "heading",
+      "source_file": "packages/svforge/docs/deployment-profiles.md",
+      "source_location": "L49",
+      "_origin": "ast"
+    },
+    {
       "id": "packages_svforge_docs_deployment_profiles_security_and_data_lifecycle",
       "label": "Security and data lifecycle",
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "packages/svforge/docs/deployment-profiles.md",
-      "source_location": "L49",
+      "source_location": "L61",
       "_origin": "ast"
     },
     {
@@ -107364,11 +107373,21 @@
     },
     {
       "source": "packages_svforge_docs_deployment_profiles_deployment_profiles",
-      "target": "packages_svforge_docs_deployment_profiles_security_and_data_lifecycle",
+      "target": "packages_svforge_docs_deployment_profiles_dashboard_postgresql_migrations",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/docs/deployment-profiles.md",
       "source_location": "L49",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_docs_deployment_profiles_deployment_profiles",
+      "target": "packages_svforge_docs_deployment_profiles_security_and_data_lifecycle",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/docs/deployment-profiles.md",
+      "source_location": "L61",
       "weight": 1,
       "_origin": "ast"
     },
