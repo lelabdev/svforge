@@ -151,7 +151,8 @@
 			"files": [
 				"src/lib/server/mcp/",
 				"src/routes/mcp/",
-				"src/routes/.well-known/"
+				"src/routes/.well-known/oauth-protected-resource/mcp/",
+				"src/routes/.well-known/oauth-authorization-server/"
 			]
 		},
 		"oauth": {

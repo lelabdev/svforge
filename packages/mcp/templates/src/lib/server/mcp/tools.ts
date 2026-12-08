@@ -1,9 +1,10 @@
 import { z } from 'zod/v4';
+import * as env from '$app/env/private';
 import type { McpServer } from '@modelcontextprotocol/server';
 
 /** Harmless public example; opt-in is additionally required in the environment. */
 export function registerExampleTools(server: McpServer) {
-	if (process.env.MCP_ENABLE_EXAMPLE_TOOL !== 'true') return;
+	if (env.MCP_ENABLE_EXAMPLE_TOOL !== 'true') return;
 	server.registerTool('get_app_info', {
 		description: 'Returns a generic, non-sensitive application description.',
 		inputSchema: z.object({})

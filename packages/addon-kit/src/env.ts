@@ -18,7 +18,7 @@ export function mergeSvelteKitEnvVars(content: string | undefined, declarations:
 			"import { defineEnvVars } from '@sveltejs/kit/env';",
 			'',
 			'export const variables = defineEnvVars({',
-			...additions,
+			additions.join(',\n'),
 			'});',
 			''
 		].join('\n');

@@ -1,0 +1,18 @@
+import * as env from '$app/env/private';
+import { getMcpOAuthMetadataResponse } from '#lib/server/mcp/endpoint.js';
+import { oauthMetadata } from '#lib/server/mcp/auth.js';
+import type { RequestHandler } from './$types';
+
+export const GET: RequestHandler = ({ request }) => {
+	const response = getMcpOAuthMetadataResponse(request, {
+		enabled: env.MCP_ENABLED,
+		allowedHosts: env.MCP_ALLOWED_HOSTS,
+		allowedOrigins: env.MCP_ALLOWED_ORIGINS,
+		resourceUrl: env.MCP_RESOURCE_URL,
+		requiredScopes: env.MCP_REQUIRED_SCOPES,
+		nodeEnv: process.env.NODE_ENV === 'development' ? 'development' : 'production',
+		tokenVerifier: undefined,
+		oauthMetadata
+	});
+	return response ?? new Response('OAuth resource metadata is not configured', { status: 404 });
+};
