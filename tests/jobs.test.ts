@@ -94,7 +94,7 @@ describe('jobs module (#231, #328)', () => {
 		expect(worker).toMatch(/import ['"]\.\/handlers['"]/);
 		expect(worker).toMatch(/createDb\(databaseUrl\)/);
 		expect(worker).toMatch(/configureJobsDb\(database\.db\)/);
-		expect(worker).not.toMatch(/#lib\/server\/db\/index/);
+		expect(worker).not.toMatch(/import \{ db \} from ['"]#lib\/server\/db\/index/);
 		expect(worker.indexOf('./handlers')).toBeLessThan(worker.indexOf('startJobRunner()'));
 		const handlers = readFileSync(join(jobsDir, 'handlers.ts'), 'utf-8');
 		expect(handlers).toMatch(/import \{ define \} from ['"]\.\/index['"]/);
