@@ -16,18 +16,19 @@ vi.mock('$app/env/private', async () => {
 // tests then replay a captured query raw (db.$client.unsafe) to prove facts
 // about the SQL itself (row volume, DISTINCT ON) that results alone cannot.
 const recorded = vi.hoisted(() => [] as { sql: string; params: unknown[] }[]);
+const recordedInserts = vi.hoisted(() => [] as { sql: string; params: unknown[] }[]);
 
 vi.mock('#lib/server/db/index.js', async (importOriginal) => {
 	const actual = await importOriginal<typeof import('#lib/server/db/index.js')>();
 	// Wraps a drizzle query builder: chained builders (objects returned by
 	// .from()/.where()/…) get wrapped too; awaiting (`then`) snapshots the
 	// fully built query first, then delegates to the real execution.
-	const recordBuilder = (builder: object): object =>
+	const recordBuilder = (builder: object, records = recorded): object =>
 		new Proxy(builder, {
 			get(target, prop) {
 				if (prop === 'then') {
 					const query = (target as { toSQL(): { sql: string; params: unknown[] } }).toSQL();
-					recorded.push(query);
+					records.push(query);
 					return (target as { then: (...args: unknown[]) => unknown }).then.bind(target);
 				}
 				const value = Reflect.get(target, prop, target);
@@ -46,9 +47,11 @@ vi.mock('#lib/server/db/index.js', async (importOriginal) => {
 		...actual,
 		db: new Proxy(actual.db, {
 			get(target, prop) {
-				if (prop === 'select') {
-					return (...args: unknown[]) =>
-						recordBuilder((target as { select: (...a: unknown[]) => object }).select(...args));
+				if (prop === 'select' || prop === 'insert') {
+					return (...args: unknown[]) => {
+						const builder = (target as Record<string, (...a: unknown[]) => object>)[prop as string](...args);
+						return recordBuilder(builder, prop === 'insert' ? recordedInserts : recorded);
+					};
 				}
 				return Reflect.get(target, prop, target);
 			}
@@ -139,7 +142,12 @@ describe('chat membership & per-user read state (#281)', () => {
 				const loaded = await chat.listMessages(conv.id, A, { limit: 50 });
 				// Simulate a message arriving after the page query but before markRead.
 				const late = await chat.sendMessage({ conversationId: conv.id, authorId: B, content: 'late' });
+				recordedInserts.length = 0;
 				await chat.markRead(conv.id, A, loaded.map((message) => message.id));
+				const readInsert = recordedInserts.at(-1);
+				expect(readInsert?.sql).toMatch(/insert into .*message_reads.*select/i);
+				expect(readInsert?.sql).toMatch(/where .*conversation_id/i);
+				expect(readInsert?.sql).toMatch(/on conflict do nothing/i);
 				const unread = await chat.listConversations(A);
 				expect(unread.find((item) => item.id === conv.id)?.unreadCount).toBe(6);
 				if (visit === 0) expect(loaded.some((message) => message.id === late.id)).toBe(false);
