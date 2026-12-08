@@ -1,5 +1,12 @@
 import './handlers';
+import { createDb } from '../db/client';
+import { configureJobsDb } from './database';
 import { startJobRunner, stopJobRunner } from './runner';
+
+const databaseUrl = process.env.DATABASE_URL;
+if (!databaseUrl) throw new Error('DATABASE_URL is not set');
+const database = createDb(databaseUrl);
+configureJobsDb(database.db);
 
 /**
  * Dedicated jobs worker (#328) — the documented production deployment mode
@@ -24,6 +31,7 @@ async function shutdown(signal: string): Promise<void> {
 	shuttingDown = true;
 	console.log(`[jobs] ${signal} received — draining the active batch…`);
 	await stopJobRunner();
+	await database.close();
 	console.log('[jobs] worker stopped cleanly');
 	process.exit(0);
 }

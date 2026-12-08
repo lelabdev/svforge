@@ -1,4 +1,4 @@
-import { db } from '#lib/server/db/index.js';
+import { getJobsDb } from './database';
 import { jobs } from './schema';
 import { eq, and, or, lt, lte, isNull, inArray, sql, asc } from 'drizzle-orm';
 import { DEFAULT_LEASE_MS, computeBackoffMs } from './leases';
@@ -55,6 +55,7 @@ export function define<T = Record<string, unknown>>(type: string, handler: JobHa
 export const jobsApi = {
 	/** Enqueue a job. Returns immediately (processing happens in background). */
 	async enqueue(type: string, payload: Record<string, unknown> = {}, maxAttempts = 3) {
+		const db = await getJobsDb();
 		const [row] = await db
 			.insert(jobs)
 			.values({
@@ -71,6 +72,7 @@ export const jobsApi = {
 
 	/** Progress update (0–100). With `leaseMs`, also renews the claim lease. */
 	async progress(jobId: string, value: number, leaseMs?: number, attempt?: number) {
+		const db = await getJobsDb();
 		await db
 			.update(jobs)
 			.set({
@@ -83,6 +85,7 @@ export const jobsApi = {
 
 	/** Renew the claim lease (long handlers, #328). */
 	async heartbeat(jobId: string, leaseMs = DEFAULT_LEASE_MS, attempt?: number) {
+		const db = await getJobsDb();
 		await db
 			.update(jobs)
 			.set({ leaseUntil: new Date(Date.now() + leaseMs), updatedAt: new Date() })
@@ -91,6 +94,7 @@ export const jobsApi = {
 
 	/** Get a job by id (diagnostics). */
 	async get(jobId: string) {
+		const db = await getJobsDb();
 		const [row] = await db.select().from(jobs).where(eq(jobs.id, jobId));
 		return row;
 	},
@@ -103,6 +107,7 @@ export const jobsApi = {
 	 * until this transaction commits (the row is `running` by then).
 	 */
 	async claimBatch(batchSize: number, leaseMs = DEFAULT_LEASE_MS) {
+		const db = await getJobsDb();
 		const now = new Date();
 		return db.transaction(async (tx) => {
 			await tx.update(jobs).set({ status: 'failed', error: 'Job lease expired after maximum attempts', finishedAt: now, updatedAt: now })
@@ -146,6 +151,7 @@ export const jobsApi = {
 	 * claim stays exclusive without a heartbeat.
 	 */
 	async processNextBatch(batchSize = 10, leaseMs = DEFAULT_LEASE_MS): Promise<number> {
+		const db = await getJobsDb();
 		const claimed = await this.claimBatch(batchSize, leaseMs);
 		const results = await Promise.allSettled(claimed.map(async (job) => {
 			const handler = handlers.get(job.type);
@@ -175,6 +181,7 @@ export const jobsApi = {
 		handler: JobHandler,
 		leaseMs: number
 	) {
+		const db = await getJobsDb();
 		const context: JobHandlerContext = {
 			jobId,
 			progress: (value) => this.progress(jobId, value, leaseMs, attempts),

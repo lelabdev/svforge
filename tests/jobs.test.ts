@@ -19,6 +19,7 @@ describe('jobs module (#231, #328)', () => {
 		expect(existsSync(join(jobsDir, 'runner.ts'))).toBe(true);
 		// #328: dedicated worker entrypoint — the documented deployment mode.
 		expect(existsSync(join(jobsDir, 'worker.ts'))).toBe(true);
+		expect(existsSync(join(jobsDir, 'database.ts'))).toBe(true);
 		expect(existsSync(join(jobsDir, 'handlers.ts'))).toBe(true);
 		expect(existsSync(join(jobsDir, 'leases.ts'))).toBe(true);
 	});
@@ -78,7 +79,7 @@ describe('jobs module (#231, #328)', () => {
 		expect(runner).toMatch(/Promise/);
 		// overlap guard stays (per-process: no overlapping batches)
 		expect(runner).toMatch(/if \(inFlight\) return/);
-		expect(runner).toMatch(/unref/);
+		expect(runner).not.toMatch(/unref/);
 	});
 
 	it('bounded retries (maxAttempts, no infinite retry)', () => {
@@ -91,6 +92,9 @@ describe('jobs module (#231, #328)', () => {
 	it('dedicated worker loads application handlers before starting the runner', () => {
 		const worker = readFileSync(join(jobsDir, 'worker.ts'), 'utf-8');
 		expect(worker).toMatch(/import ['"]\.\/handlers['"]/);
+		expect(worker).toMatch(/createDb\(databaseUrl\)/);
+		expect(worker).toMatch(/configureJobsDb\(database\.db\)/);
+		expect(worker).not.toMatch(/#lib\/server\/db\/index/);
 		expect(worker.indexOf('./handlers')).toBeLessThan(worker.indexOf('startJobRunner()'));
 		const handlers = readFileSync(join(jobsDir, 'handlers.ts'), 'utf-8');
 		expect(handlers).toMatch(/import \{ define \} from ['"]\.\/index['"]/);

@@ -32,7 +32,7 @@ Jobs execute where a runner is explicitly started:
 bun run jobs:worker
 ```
 
-`jobs:worker` runs the dedicated worker process (`src/lib/server/jobs/worker.ts`). It imports `src/lib/server/jobs/handlers.ts` before polling, so registrations are available in this independent process. Add each application handler to that module (or import it there). The worker polls every 5s, drains the in-flight batch on SIGTERM/SIGINT, and exits cleanly under systemd/Docker stop sequences.
+`jobs:worker` runs the dedicated worker process (`src/lib/server/jobs/worker.ts`). It imports `src/lib/server/jobs/handlers.ts` before polling, so registrations are available in this independent process. Add each application handler to that module (or import it there). The worker reuses the dashboard's SvelteKit-independent `createDb()` factory and `DATABASE_URL`; it does not load SvelteKit virtual modules. It polls every 5s, keeps the process alive while idle, drains the in-flight batch on SIGTERM/SIGINT, closes its database connection, and exits cleanly under systemd/Docker stop sequences.
 
 ### Deployment profiles
 

@@ -34,8 +34,7 @@ export function startJobRunner(intervalMs = 5000, batchSize = 10, options: { lea
 				inFlight = null;
 			});
 	}, intervalMs);
-	// Don't keep the process alive just for the runner — the host owns it.
-	if (timer.unref) timer.unref();
+	// The dedicated worker must remain alive while it waits for new work.
 }
 
 /**
