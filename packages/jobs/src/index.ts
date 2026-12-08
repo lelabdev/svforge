@@ -59,8 +59,8 @@ export default defineAddon({
 		const steps = [
 			'@svforge/jobs installed!',
 			'Define a handler: import { define } from "#lib/server/jobs/index.js";',
-			'  define("payroll.export", async (payload, ctx) => { await ctx.progress(10); ... return { fileId }; });',
-			'Enqueue: await jobs.enqueue("payroll.export", { organizationId });',
+			'  Add handlers to src/lib/server/jobs/handlers.ts; the dedicated worker imports this module before polling.',
+			'Enqueue: await jobsApi.enqueue("payroll.export", { organizationId });',
 			'Worker: `bun run jobs:worker` — the web runtime never starts a poller (#328).',
 			'Guarantees: at-least-once → handlers must be idempotent; claims are atomic + lease-guarded; retries back off; throw NonRetryableJobError to skip retries.'
 		];

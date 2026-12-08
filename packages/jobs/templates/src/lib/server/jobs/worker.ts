@@ -1,3 +1,4 @@
+import './handlers';
 import { startJobRunner, stopJobRunner } from './runner';
 
 /**
