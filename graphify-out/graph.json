@@ -5688,6 +5688,50 @@
       "_origin": "ast"
     },
     {
+      "id": "packages_jobs_templates_src_lib_server_jobs_database",
+      "label": "database.ts",
+      "file_type": "code",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/database.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_jobs_templates_src_lib_server_jobs_database_database",
+      "label": "Database",
+      "file_type": "code",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/database.ts",
+      "source_location": "L1",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_jobs_templates_src_lib_server_jobs_database_configurejobsdb",
+      "label": "configureJobsDb()",
+      "file_type": "code",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/database.ts",
+      "source_location": "L6",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_jobs_templates_src_lib_server_jobs_database_getjobsdb",
+      "label": "getJobsDb()",
+      "file_type": "code",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/database.ts",
+      "source_location": "L11",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_jobs_templates_src_lib_server_jobs_handlers",
+      "label": "handlers.ts",
+      "file_type": "code",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/handlers.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
       "id": "packages_jobs_templates_src_lib_server_jobs_index",
       "label": "jobs/index.ts",
       "file_type": "code",
@@ -5859,7 +5903,7 @@
       "label": "stopJobRunner()",
       "file_type": "code",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/runner.ts",
-      "source_location": "L45",
+      "source_location": "L44",
       "_callable": true,
       "_origin": "ast"
     },
@@ -5868,7 +5912,7 @@
       "label": "runnerState()",
       "file_type": "code",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/runner.ts",
-      "source_location": "L55",
+      "source_location": "L54",
       "_callable": true,
       "_origin": "ast"
     },
@@ -5897,11 +5941,19 @@
       "_origin": "ast"
     },
     {
+      "id": "packages_jobs_templates_src_lib_server_jobs_worker_database",
+      "label": "database",
+      "file_type": "code",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
+      "source_location": "L8",
+      "_origin": "ast"
+    },
+    {
       "id": "packages_jobs_templates_src_lib_server_jobs_worker_shutdown",
       "label": "shutdown()",
       "file_type": "code",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
-      "source_location": "L21",
+      "source_location": "L29",
       "_callable": true,
       "_origin": "ast"
     },
@@ -29429,6 +29481,15 @@
       "_origin": "ast"
     },
     {
+      "id": "changeset_fresh_jobs_worker",
+      "label": "fresh-jobs-worker.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "source_file": ".changeset/fresh-jobs-worker.md",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
       "id": "changeset_friendly_pigs_exclude_showcase",
       "label": "friendly-pigs-exclude-showcase.md",
       "file_type": "document",
@@ -29525,6 +29586,9 @@
       "node_kind": "page",
       "source_file": ".changeset/tidy-keys-upload-input.md",
       "source_location": "L1",
+      "frontmatter": {
+        "svforge": "patch"
+      },
       "_origin": "ast"
     },
     {
@@ -33436,7 +33500,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "packages/jobs/README.md",
-      "source_location": "L23",
+      "source_location": "L25",
       "_origin": "ast"
     },
     {
@@ -33445,7 +33509,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "packages/jobs/README.md",
-      "source_location": "L35",
+      "source_location": "L37",
       "_origin": "ast"
     },
     {
@@ -33454,7 +33518,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "packages/jobs/README.md",
-      "source_location": "L45",
+      "source_location": "L47",
       "_origin": "ast"
     },
     {
@@ -33463,7 +33527,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "packages/jobs/README.md",
-      "source_location": "L54",
+      "source_location": "L56",
       "_origin": "ast"
     },
     {
@@ -37731,6 +37795,22 @@
       "external": true,
       "source_file": "",
       "_origin": "semantic"
+    },
+    {
+      "id": "ref_test_db",
+      "label": "ref_test_db",
+      "file_type": "concept",
+      "type": "external",
+      "external": true,
+      "source_file": ""
+    },
+    {
+      "id": "ref_db_client",
+      "label": "ref_db_client",
+      "file_type": "concept",
+      "type": "external",
+      "external": true,
+      "source_file": ""
     }
   ],
   "links": [
@@ -46709,9 +46789,92 @@
       "_origin": "ast"
     },
     {
-      "source": "packages_jobs_templates_src_lib_server_jobs_index",
+      "source": "packages_jobs_templates_src_lib_server_jobs_database",
+      "target": "packages_jobs_templates_src_lib_server_jobs_database_database",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/database.ts",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_database",
+      "target": "packages_jobs_templates_src_lib_server_jobs_database_configurejobsdb",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/database.ts",
+      "source_location": "L6",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_database",
+      "target": "packages_jobs_templates_src_lib_server_jobs_database_getjobsdb",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/database.ts",
+      "source_location": "L11",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_database_getjobsdb",
       "target": "ref_lib",
       "relation": "imports_from",
+      "context": "import",
+      "deferred": true,
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/database.ts",
+      "source_location": "L13",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_database",
+      "target": "index_js",
+      "relation": "dynamic_import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/database.ts",
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_handlers",
+      "target": "packages_jobs_templates_src_lib_server_jobs_index",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/handlers.ts",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_handlers",
+      "target": "packages_jobs_templates_src_lib_server_jobs_index_define",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/handlers.ts",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_index",
+      "target": "packages_jobs_templates_src_lib_server_jobs_database",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/index.ts",
+      "source_location": "L1",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_index",
+      "target": "packages_jobs_templates_src_lib_server_jobs_database_getjobsdb",
+      "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/index.ts",
@@ -46878,12 +47041,34 @@
     },
     {
       "source": "packages_jobs_templates_src_lib_server_jobs_jobs_claim_test",
+      "target": "ref_node_child_process",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_jobs_claim_test",
+      "target": "ref_node_fs",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
+      "source_location": "L3",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_jobs_claim_test",
       "target": "ref_lib",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L19",
+      "source_location": "L21",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46894,7 +47079,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L20",
+      "source_location": "L22",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46905,7 +47090,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L20",
+      "source_location": "L22",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46916,7 +47101,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46927,7 +47112,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46938,7 +47123,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46949,7 +47134,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L21",
+      "source_location": "L23",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46960,7 +47145,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46971,7 +47156,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46982,7 +47167,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1,
       "_origin": "ast"
     },
@@ -46993,7 +47178,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L22",
+      "source_location": "L24",
       "weight": 1,
       "_origin": "ast"
     },
@@ -47004,7 +47189,18 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L23",
+      "source_location": "L25",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_jobs_claim_test",
+      "target": "ref_test_db",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
+      "source_location": "L26",
       "weight": 1,
       "_origin": "ast"
     },
@@ -47016,19 +47212,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L10",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_jobs_templates_src_lib_server_jobs_jobs_claim_test",
-      "target": "ref_node_fs",
-      "relation": "imports_from",
-      "context": "import",
-      "deferred": true,
-      "confidence": "EXTRACTED",
-      "source_file": "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts",
-      "source_location": "L334",
+      "source_location": "L12",
       "weight": 1,
       "_origin": "ast"
     },
@@ -47152,7 +47336,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/runner.ts",
-      "source_location": "L45",
+      "source_location": "L44",
       "weight": 1,
       "_origin": "ast"
     },
@@ -47162,7 +47346,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/runner.ts",
-      "source_location": "L55",
+      "source_location": "L54",
       "weight": 1,
       "_origin": "ast"
     },
@@ -47189,7 +47373,7 @@
     },
     {
       "source": "packages_jobs_templates_src_lib_server_jobs_worker",
-      "target": "packages_jobs_templates_src_lib_server_jobs_runner",
+      "target": "packages_jobs_templates_src_lib_server_jobs_handlers",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -47200,12 +47384,56 @@
     },
     {
       "source": "packages_jobs_templates_src_lib_server_jobs_worker",
+      "target": "ref_db_client",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
+      "source_location": "L2",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_worker",
+      "target": "packages_jobs_templates_src_lib_server_jobs_database",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
+      "source_location": "L3",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_worker",
+      "target": "packages_jobs_templates_src_lib_server_jobs_database_configurejobsdb",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
+      "source_location": "L3",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_worker",
+      "target": "packages_jobs_templates_src_lib_server_jobs_runner",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
+      "source_location": "L4",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_worker",
       "target": "packages_jobs_templates_src_lib_server_jobs_runner_startjobrunner",
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
-      "source_location": "L1",
+      "source_location": "L4",
       "weight": 1,
       "_origin": "ast"
     },
@@ -47216,7 +47444,17 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
-      "source_location": "L1",
+      "source_location": "L4",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_templates_src_lib_server_jobs_worker",
+      "target": "packages_jobs_templates_src_lib_server_jobs_worker_database",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
+      "source_location": "L8",
       "weight": 1,
       "_origin": "ast"
     },
@@ -47226,7 +47464,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
-      "source_location": "L21",
+      "source_location": "L29",
       "weight": 1,
       "_origin": "ast"
     },
@@ -47237,7 +47475,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
-      "source_location": "L30",
+      "source_location": "L39",
       "weight": 1,
       "_origin": "ast"
     },
@@ -106661,7 +106899,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/README.md",
-      "source_location": "L23",
+      "source_location": "L25",
       "weight": 1,
       "_origin": "ast"
     },
@@ -106671,7 +106909,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/README.md",
-      "source_location": "L35",
+      "source_location": "L37",
       "weight": 1,
       "_origin": "ast"
     },
@@ -106681,7 +106919,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/README.md",
-      "source_location": "L45",
+      "source_location": "L47",
       "weight": 1,
       "_origin": "ast"
     },
@@ -106691,7 +106929,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/README.md",
-      "source_location": "L54",
+      "source_location": "L56",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111768,7 +112006,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/jobs/templates/src/lib/server/jobs/worker.ts",
-      "source_location": "L25",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -114147,6 +114385,30 @@
       "_origin": "ast"
     },
     {
+      "source": "packages_jobs_readme_running_the_worker_the_only_place_jobs_execute",
+      "target": "packages_svforge_templates_dashboard_src_lib_server_db_client_createdb",
+      "relation": "references",
+      "context": "createDb()",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "packages/jobs/README.md",
+      "source_location": "L35",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_jobs_readme_running_the_worker_the_only_place_jobs_execute",
+      "target": "packages_svforge_templates_dashboard_src_lib_server_signup_mode_test_database_url",
+      "relation": "references",
+      "context": "DATABASE_URL",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "packages/jobs/README.md",
+      "source_location": "L35",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
       "source": "packages_jobs_readme_deployment_profiles",
       "target": "packages_jobs_templates_src_lib_server_jobs_runner_startjobrunner",
       "relation": "references",
@@ -114154,7 +114416,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.95,
       "source_file": "packages/jobs/README.md",
-      "source_location": "L39",
+      "source_location": "L41",
       "weight": 1,
       "_origin": "ast"
     },
@@ -114166,7 +114428,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.95,
       "source_file": "packages/jobs/README.md",
-      "source_location": "L51",
+      "source_location": "L53",
       "weight": 1,
       "_origin": "ast"
     },
@@ -114178,7 +114440,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.95,
       "source_file": "packages/jobs/README.md",
-      "source_location": "L63",
+      "source_location": "L65",
       "weight": 1,
       "_origin": "ast"
     },
@@ -114190,7 +114452,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.95,
       "source_file": "packages/jobs/README.md",
-      "source_location": "L64",
+      "source_location": "L66",
       "weight": 1,
       "_origin": "ast"
     },

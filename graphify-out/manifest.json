@@ -248,15 +248,15 @@
     "semantic_hash": ""
   },
   "packages/jobs/src/index.ts": {
-    "ast_hash": "cdcf9165ca4da68b16943e48368c6dd7",
+    "ast_hash": "07c637a19b30a52e8ac8cd6a415928eb",
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/index.ts": {
-    "ast_hash": "6304e5f524d0e9dc5371e6d974c57f6c",
+    "ast_hash": "a09e82e7d923c1ef695fdd16c5e39dd9",
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/jobs-claim.test.ts": {
-    "ast_hash": "c92b8c9406b01e862758aa936b78ebec",
+    "ast_hash": "d1802e0aca4f9d432147835b0fcce2ec",
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/leases.ts": {
@@ -264,7 +264,7 @@
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/runner.ts": {
-    "ast_hash": "492e57241d11d616211bb2788f64770b",
+    "ast_hash": "467ae5d9f973df3d8490a79baffffb15",
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/schema.ts": {
@@ -272,7 +272,7 @@
     "semantic_hash": ""
   },
   "packages/jobs/templates/src/lib/server/jobs/worker.ts": {
-    "ast_hash": "2604ab93bed0242f05f39df65d75b6df",
+    "ast_hash": "26dd42401165137836e313ea675311c0",
     "semantic_hash": ""
   },
   "packages/jobs/tsdown.config.ts": {
@@ -1112,7 +1112,7 @@
     "semantic_hash": ""
   },
   "tests/jobs.test.ts": {
-    "ast_hash": "a8f1d30713770ae7cc3ca4d160379974",
+    "ast_hash": "f79ee44836c6d85a93d946fddf969be9",
     "semantic_hash": ""
   },
   "tests/llms-docs-freshness.test.ts": {
@@ -1368,7 +1368,7 @@
     "semantic_hash": ""
   },
   "packages/jobs/README.md": {
-    "ast_hash": "628ab924b52e3b7a116d738603ac3db7",
+    "ast_hash": "2ab9fa2f07e25cef6bf22c14f49c179e",
     "semantic_hash": ""
   },
   "packages/notifications/README.md": {
@@ -2341,6 +2341,18 @@
   },
   ".changeset/optional-docker-deployment.md": {
     "ast_hash": "b52fd85e33682c816893bd52cb9fd96a",
+    "semantic_hash": ""
+  },
+  "packages/jobs/templates/src/lib/server/jobs/database.ts": {
+    "ast_hash": "93b9bd9b30769132b332b3e9a8a3d81b",
+    "semantic_hash": ""
+  },
+  "packages/jobs/templates/src/lib/server/jobs/handlers.ts": {
+    "ast_hash": "e0821053fdbff51cc2537f68b21c0d62",
+    "semantic_hash": ""
+  },
+  ".changeset/fresh-jobs-worker.md": {
+    "ast_hash": "ebc4a1d5d477bf0c6f0e73aa1ca6b264",
     "semantic_hash": ""
   }
 }
