@@ -36,7 +36,7 @@ vi.mock('#lib/server/db/index.js', async (importOriginal) => {
 					return (...args: unknown[]) => {
 						const result = (value as (...a: unknown[]) => unknown).apply(target, args);
 						return result !== null && typeof result === 'object'
-							? recordBuilder(result as object)
+							? recordBuilder(result as object, records)
 							: result;
 					};
 				}
