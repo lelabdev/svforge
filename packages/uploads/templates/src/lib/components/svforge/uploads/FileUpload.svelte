@@ -100,7 +100,10 @@
 </script>
 
 <div>
-	<input type="file" class="cursor-pointer disabled:cursor-not-allowed" onchange={handleFile} disabled={uploading} />
+	<label>
+		<span class="sr-only">{m.showcase_uploads_choose()}</span>
+		<input type="file" class="input cursor-pointer disabled:cursor-not-allowed" onchange={handleFile} disabled={uploading} />
+	</label>
 	{#if uploading}<span>{m.uploads_uploading()}</span>{/if}
 	{#if error}<p class="text-error-700-300 mt-1 text-sm" role="alert">{error}</p>{/if}
 </div>

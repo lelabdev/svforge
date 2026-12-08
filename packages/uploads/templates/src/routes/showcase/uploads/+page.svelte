@@ -126,7 +126,7 @@
 					bind:this={input}
 					type="file"
 					accept={ALLOWED_MIME_TYPES.join(',')}
-					class="cursor-pointer text-sm"
+					class="input cursor-pointer text-sm"
 					onchange={onSelect}
 					aria-label={m.showcase_uploads_choose()}
 				/>
