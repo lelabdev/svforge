@@ -90,7 +90,7 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 		);
 		// Each module recipe mirrors its own package version (extraction at prebuild).
 		for (const [id, recipe] of Object.entries(MODULE_RECIPES)) {
-			if (id === 'base' || id === 'dashboard') continue;
+			if (id === 'base' || id === 'dashboard' || id === 'docker') continue;
 			const pkg = JSON.parse(readFileSync(join(process.cwd(), `packages/${id}/package.json`), 'utf-8'));
 			expect(recipe.version, `module ${id}`).toBe(pkg.version);
 		}
@@ -445,6 +445,10 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 	it('every module recipe is deliverable: files resolve, deps are well-formed', () => {
 		for (const [id, recipe] of Object.entries(MODULE_RECIPES)) {
 			if (id === 'base' || id === 'dashboard') continue;
+			if (id === 'docker') {
+				expect(recipe.version).toBe('1.0.0');
+				continue; // Files are generated from the consumer's actual package manager/lockfile.
+			}
 			expect(Object.keys(recipe.files).length, `${id} files`).toBeGreaterThan(0);
 			for (const dependency of recipe.dependencies ?? []) {
 				expect(dependency.name, `${id} dep`).toMatch(/^[@a-z]/);

@@ -101,7 +101,7 @@ describe('template-aware interactive module picker (#585)', () => {
 				gitInit: false, interactive: true,
 				prompt: {
 					text: async () => 'app',
-					select: async () => 'base',
+					select: async (message) => message.includes('deployment') ? 'none' : 'base',
 					multiselect: async (_question, choices) => {
 						values = choices.map((item) => item.value);
 						return ['dnd'];
@@ -133,7 +133,7 @@ describe('template-aware interactive module picker (#585)', () => {
 				gitInit: false, interactive: true,
 				prompt: {
 					text: async () => 'app',
-					select: async () => 'dashboard',
+					select: async (message) => message.includes('deployment') ? 'none' : 'dashboard',
 					multiselect: async (_question, choices) => {
 						values = choices.map((item) => item.value);
 						return ['__all__'];
@@ -700,10 +700,51 @@ describe('value-aware flag parsing (#419 review applies to create too)', () => {
 	it('parses the git choice and the runtime flag', () => {
 		const declined = parseCreateArgs(['app', '--no-git-init']);
 		expect(declined.gitInit).toBe(false);
+		expect(parseCreateArgs(['app', '--deploy', 'docker']).deploy).toBe('docker');
+		expect(parseCreateArgs(['app', '--deploy', 'nix']).deploy).toBe('nix');
 		const forced = parseCreateArgs(['app', '--git-init', '--runtime', 'long-lived-node', '--sv-cmd', '/bin/sv']);
 		expect(forced.gitInit).toBe(true);
 		expect(forced.runtime).toBe('long-lived-node');
 		expect(forced.svCmd).toBe('/bin/sv');
+	});
+});
+
+describe('optional Docker deployment plan (#695)', () => {
+	it('includes the official Node adapter command in a side-effect-free plan', async () => {
+		const cwd = mkdtempSync(join(tmpdir(), 'sf-docker-plan-'));
+		try {
+			const result = await runCreateCommand(cwd, flagsToOptions({ dir: 'app', template: 'base', pm: 'bun', modules: [] }, { deploy: 'docker' }));
+			expect(result.code).toBe(0);
+			expect(result.plan?.deploy).toBe('docker');
+			expect(result.plan?.runtime).toBe('long-lived-node');
+			expect(result.plan?.commands.some((command) => command.args.includes('sveltekit-adapter=adapter:node'))).toBe(true);
+			expect(existsSync(join(cwd, 'app'))).toBe(false);
+		} finally { rmSync(cwd, { recursive: true, force: true }); }
+	});
+
+	it('writes the opted-in files only after successful scaffold commands', async () => {
+		const cwd = mkdtempSync(join(tmpdir(), 'sf-docker-create-'));
+		try {
+			const calls: string[][] = [];
+			const spawn: SpawnPort = async (_command, args, { cwd: target }) => {
+				calls.push(args);
+				if (args[1] === 'add') {
+					mkdirSync(target, { recursive: true });
+					writeFileSync(join(target, '.svforge.json'), JSON.stringify(manifestFromAddArgs(args)));
+					if (args.some((arg) => arg.includes('template:base'))) {
+						writeFileSync(join(target, 'vite.config.ts'), "import adapter from '@sveltejs/adapter-node';");
+						writeFileSync(join(target, 'bun.lock'), 'lock');
+					}
+				}
+				return 0;
+			};
+			const result = await runCreateCommand(cwd, flagsToOptions({ dir: 'app', template: 'base', pm: 'bun', modules: [] }, { deploy: 'docker', spawn, validate: async () => 0 }));
+			expect(result.code, result.message).toBe(0);
+			expect(calls.some((args) => args.includes('sveltekit-adapter=adapter:node'))).toBe(true);
+			expect(existsSync(join(cwd, 'app', 'Dockerfile'))).toBe(true);
+			expect(existsSync(join(cwd, 'app', '.dockerignore'))).toBe(true);
+			expect(existsSync(join(cwd, 'app', '.svforge-deployment.json'))).toBe(true);
+		} finally { rmSync(cwd, { recursive: true, force: true }); }
 	});
 });
 
@@ -774,7 +815,7 @@ describe('optional local environment preparation (#589)', () => {
 		const answers = [...confirmAnswers];
 		return {
 			text: async () => '',
-			select: async () => selectChoice,
+			select: async (message) => message.includes('deployment') ? 'none' : selectChoice,
 			multiselect: async () => [],
 			// First confirmation approves the create plan; later ones answer setup questions.
 			confirm: async () => answers.shift() ?? false

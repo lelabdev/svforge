@@ -274,7 +274,8 @@ async function main() {
 						gitInit: createPlan?.gitInit ?? parsed.gitInit ?? true,
 						graphify: createPlan?.graphify ?? parsed.graphify ?? false,
 						setup: createPlan?.setup ?? parsed.setup ?? null,
-						initSchema: createPlan?.initSchema ?? parsed.initSchema ?? false
+						initSchema: createPlan?.initSchema ?? parsed.initSchema ?? false,
+						deploy: createPlan?.deploy ?? parsed.deploy ?? 'none'
 					},
 					workingDirectory: projectRoot,
 					directory: createPlan?.dir ?? (parsed.dir ? path.resolve(projectRoot, parsed.dir) : undefined),

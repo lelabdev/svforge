@@ -22,9 +22,12 @@
  * share the exact same protocol (extraction at prebuild → module-recipes.ts).
  */
 
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { baseFiles, dashboardFiles, baseRootFiles, dashboardRootFiles } from './templates';
 import { BASE_ROOT_PATHS, DASHBOARD_ROOT_PATHS } from './destinations';
 import { MODULE_RECIPE_DATA } from './module-recipes';
+import { dockerDeploymentFiles } from './docker-deployment';
 import { SDFORGE_RECIPE_VERSION } from './recipe-version';
 import { RELEASE_NOTES, entriesBetween } from './changelog';
 import type { ChangelogEntry } from './changelog';
@@ -147,13 +150,14 @@ export const DASHBOARD_RECIPE: UpgradeRecipe = {
 };
 
 /**
- * Known recipes: base + dashboard + the 13 standalone modules (#327).
+ * Known recipes: Base, Dashboard, optional Docker deployment, and standalone modules.
  * Recipe versions are derived at prebuild time (#283) and cannot drift from
  * the actually shipped packages.
  */
 export const MODULE_RECIPES: Record<string, UpgradeRecipe> = {
 	base: BASE_RECIPE,
 	dashboard: DASHBOARD_RECIPE,
+	docker: { id: 'docker', version: '1.0.0', files: {}, rootPaths: [] },
 	...Object.fromEntries(
 		Object.values(MODULE_RECIPE_DATA).map((data) => [
 			data.id,
@@ -170,7 +174,7 @@ export const MODULE_RECIPES: Record<string, UpgradeRecipe> = {
 
 /** Changelog package name of a recipe (#348: 'svforge' | '@svforge/<module>'). */
 export function changelogPackageOf(moduleName: string): string {
-	return moduleName === 'base' || moduleName === 'dashboard' ? 'svforge' : `@svforge/${moduleName}`;
+	return moduleName === 'base' || moduleName === 'dashboard' || moduleName === 'docker' ? 'svforge' : `@svforge/${moduleName}`;
 }
 
 /** Manifest paths of the dashboard playwright profile (#181, known broken on vitest projects — #186). */
@@ -201,11 +205,26 @@ export async function upgrade(
 	projectRoot: string = process.cwd(),
 	options: { force?: boolean; targetVersion?: string; dryRun?: boolean } = {}
 ): Promise<UpgradeResult> {
-	const recipe = MODULE_RECIPES[moduleName];
+	let recipe = MODULE_RECIPES[moduleName];
 	if (!recipe) {
 		throw new Error(
 			`Unknown module: "${moduleName}". Available: ${Object.keys(MODULE_RECIPES).join(', ')}`
 		);
+	}
+
+	if (moduleName === 'docker') {
+		const markerPath = join(projectRoot, '.svforge-deployment.json');
+		if (!existsSync(markerPath)) throw new Error('This project has no SVForge Docker deployment recipe to upgrade.');
+		const marker = JSON.parse(readFileSync(markerPath, 'utf8')) as { schema?: number; recipe?: string; template?: 'base' | 'dashboard' };
+		if (marker.schema !== 1 || marker.recipe !== 'docker' || (marker.template !== 'base' && marker.template !== 'dashboard')) {
+			throw new Error('The SVForge Docker deployment marker is invalid; refusing to upgrade unowned files.');
+		}
+		const files = dockerDeploymentFiles(projectRoot, marker.template);
+		recipe = {
+			...recipe,
+			files: Object.fromEntries(Object.entries(files).map(([file, contents]) => [`/${file}`, contents])),
+			rootPaths: Object.keys(files).map((file) => `/${file}`)
+		};
 	}
 
 	const targetVersion = options.targetVersion ?? recipe.version;

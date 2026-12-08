@@ -7,6 +7,8 @@ import { addonSpec, svRunner, type SpawnPort } from './add';
 import { COMPAT_MANIFEST, assertCompatManifest, loadCompatManifest, type CompatManifest } from '../compat';
 import { plannedPackage, type PlannedCommand, type PlannedPackage } from './plan';
 import { PARAGLIDE_ADD_SPEC } from '../i18n';
+import { dockerDeploymentFiles } from '../docker-deployment';
+import { initTrackingJson } from '@svforge/addon-kit';
 
 /**
  * `svforge create <dir>` — the one-command project creator (#417).
@@ -38,6 +40,8 @@ export interface CreateCommandOptions {
 	graphify?: boolean;
 	/** Explicit local environment preparation for Dashboard projects (#589). */
 	setup?: 'compose' | 'existing' | 'later';
+	/** Optional production deployment recipe. */
+	deploy?: 'none' | 'docker';
 	/** Explicit consent to initialize the local schema (Dashboard, #589). */
 	initSchema?: boolean;
 	yes?: boolean;
@@ -91,6 +95,8 @@ export interface CreatePlan {
 	graphify: boolean;
 	/** Local environment choice recorded in the plan (#589). */
 	setup?: 'compose' | 'existing' | 'later';
+	/** Optional production deployment recipe. */
+	deploy: 'none' | 'docker';
 	/** Whether the plan carries explicit schema-initialization consent (#589). */
 	initSchema: boolean;
 	plan: ResolutionPlan;
@@ -172,7 +178,8 @@ export function parseCreateArgs(args: string[]): CreateCommandOptions & { dir?: 
 		'--addon-version': (v) => (parsed.addonVersion = v),
 		'--compat-manifest': (v) => (parsed.compatManifestPath = v),
 		'--modules': (v) => (parsed.modules = v === 'all' ? 'all' : v.split(',').map((m) => m.trim())),
-		'--setup': (v) => (parsed.setup = v as 'compose' | 'existing' | 'later')
+		'--setup': (v) => (parsed.setup = v as 'compose' | 'existing' | 'later'),
+		'--deploy': (v) => (parsed.deploy = v as 'none' | 'docker')
 	};
 	for (let i = 0; i < args.length; i++) {
 		const arg = args[i];
@@ -254,6 +261,11 @@ function createExecutionPlan(
 	// template. It runs FIRST so the Better Auth add-on composes its handle
 	// after `handleParaglide`.
 	const officialCommands = [
+		...(options.deploy === 'docker' ? [{
+			executable: sv.command,
+			args: [...sv.prefix, 'add', 'sveltekit-adapter=adapter:node', '--no-install', '--no-download-check', '--no-git-check'],
+			cwd: target
+		}] : []),
 		{
 			executable: sv.command,
 			args: [
@@ -315,6 +327,7 @@ export async function runCreateCommand(
 	let testing = options.testing ?? 'vitest';
 	let hooks = options.hooks ?? 'none';
 	const graphify = options.graphify ?? false;
+	let deploy = options.deploy;
 	let modulesChoice = options.modules;
 	// #417: Git initialization is a product choice (default true).
 	let gitInit = options.gitInit ?? true;
@@ -365,9 +378,18 @@ export async function runCreateCommand(
 		if (options.gitInit === undefined) {
 			gitInit = await prompt.confirm('Initialize a Git repository?');
 		}
+		if (deploy === undefined) {
+			deploy = (await prompt.select('Generate an optional production deployment recipe?', [
+				{ value: 'none', label: 'None — no deployment files' },
+				{ value: 'docker', label: 'Docker — production Node container recipe' }
+			])) as 'none' | 'docker';
+		}
 	}
 
 	// ── 2. Non-interactive completeness: never pause for a hidden prompt ──
+	if (deploy !== undefined && deploy !== 'none' && deploy !== 'docker') {
+		return { code: 1, aborted: 'invalid', message: `Unsupported deployment recipe "${deploy}". Choose --deploy none or --deploy docker.` };
+	}
 	const missing: string[] = [];
 	if (!dir) missing.push('--dir (positional)');
 	if (!pm) missing.push('--pm');
@@ -403,7 +425,7 @@ export async function runCreateCommand(
 
 	// ── 4. Runtime honesty: realtime/jobs cannot live on serverless (#417) ──
 	const runtimeCaps = runtimeRequiringModules(requestedModules);
-	let runtime: 'long-lived-node' | undefined = options.runtime;
+	let runtime: 'long-lived-node' | undefined = options.runtime ?? (deploy === 'docker' ? 'long-lived-node' : undefined);
 	if (runtimeCaps.length > 0) {
 		if (!runtime && interactive && prompt) {
 			const approved = await prompt.confirm(
@@ -489,7 +511,7 @@ export async function runCreateCommand(
 	}
 
 	const executionPlan = createExecutionPlan(
-		cwd, target, dir!, effectiveTemplate, pm!, testing, hooks, resolution, options, compatVersions
+		cwd, target, dir!, effectiveTemplate, pm!, testing, hooks, resolution, { ...options, deploy: deploy ?? 'none' }, compatVersions
 	);
 	const createPlan: CreatePlan = {
 		dir: target,
@@ -504,6 +526,7 @@ export async function runCreateCommand(
 		graphify,
 		setup: options.setup,
 		initSchema: options.initSchema === true,
+		deploy: deploy ?? 'none',
 		plan: resolution,
 		...executionPlan
 	};
@@ -521,6 +544,7 @@ export async function runCreateCommand(
 		effectiveTemplate === 'dashboard'
 			? `Local setup:      ${options.setup ?? (interactive && prompt && !options.yes ? 'ask after creation' : 'not requested (run bash scripts/setup.sh)')}`
 			: undefined,
+		`Deployment:       ${deploy ?? 'none'}`,
 		`Graphify:         ${graphify ? 'initialize if installed' : 'skip (opt-in)'}`
 	].filter(Boolean) as string[];
 	if (interactive && prompt && !options.yes) {
@@ -614,6 +638,25 @@ export async function runCreateCommand(
 				message: `Installed template "${installedManifest.template}" does not match the requested "${effectiveTemplate}". The project is NOT ready.`
 			};
 		}
+	}
+
+	if (createPlan.deploy === 'docker') {
+		let deploymentFiles: Record<string, string>;
+		try {
+			deploymentFiles = dockerDeploymentFiles(target, effectiveTemplate);
+		} catch (error) {
+			return { code: 1, plan: createPlan, failedStage: 'validate', message: error instanceof Error ? error.message : String(error) };
+		}
+		const conflicts = Object.keys(deploymentFiles).filter((file) => existsSync(join(target, file)));
+		if (conflicts.length) {
+			return { code: 1, plan: createPlan, failedStage: 'validate', message: `Docker recipe refused to overwrite existing file(s): ${conflicts.join(', ')}.` };
+		}
+		for (const [file, contents] of Object.entries(deploymentFiles)) writeFileSync(join(target, file), contents, { flag: 'wx' });
+		writeFileSync(join(target, '.svforge-deployment.json'), `${JSON.stringify({ schema: 1, recipe: 'docker', template: effectiveTemplate, files: Object.keys(deploymentFiles).sort() }, null, '\t')}\n`, { flag: 'wx' });
+		const trackingPath = join(target, '.svforge-versions.json');
+		const tracking = existsSync(trackingPath) ? JSON.parse(readFileSync(trackingPath, 'utf8')) as Record<string, unknown> : {};
+		Object.assign(tracking, JSON.parse(initTrackingJson('docker', '1.0.0', Object.fromEntries(Object.entries(deploymentFiles).map(([file, contents]) => [`/${file}`, contents])), Object.keys(deploymentFiles).map((file) => `/${file}`))));
+		writeFileSync(trackingPath, `${JSON.stringify(tracking, null, '\t')}\n`);
 	}
 
 	// ── 8b. Git initialization choice (#417) ──
