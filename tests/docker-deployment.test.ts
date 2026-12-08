@@ -22,6 +22,7 @@ describe('optional production Docker recipe (#695)', () => {
 		expect(base.Dockerfile).toContain('COPY package.json pnpm-lock.yaml');
 		expect(base.Dockerfile).toContain('corepack pnpm install --frozen-lockfile');
 		expect(base.Dockerfile).toContain('USER 1000:1000');
+		expect(base.Dockerfile).not.toContain('build-placeholder');
 		expect(base['.dockerignore']).toContain('.env');
 	});
 
@@ -29,6 +30,8 @@ describe('optional production Docker recipe (#695)', () => {
 		fixture('package-lock.json');
 		const files = dockerDeploymentFiles(root, 'dashboard');
 		expect(files['docker-compose.production.yml']).toContain('${DATABASE_URL:?');
+		expect(files['docker-compose.production.yml']).toContain('${ORIGIN:?');
+		expect(files.Dockerfile).toContain('svforge-build-placeholder-not-a-secret');
 		expect(files['docker-compose.production.yml']).not.toContain('postgres:');
 		expect(() => dockerDeploymentFiles(root, 'base')).not.toThrow();
 	});
