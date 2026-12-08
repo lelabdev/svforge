@@ -10,12 +10,12 @@
 		SignOut,
 		Menu,
 		X,
-		SquaresFour,
 		CaretDoubleLeft,
 		CaretDoubleRight
 	} from '#lib/icons/index.js';
 	import { Button } from '#lib/components/svforge/primitives/index.js';
 	import AvatarInitial from '#lib/components/svforge/ui/AvatarInitial.svelte';
+	import Logo from '#lib/components/svforge/ui/Logo.svelte';
 	import LocaleSwitcher from '#lib/components/svforge/ui/LocaleSwitcher.svelte';
 	import ThemeToggle from '#lib/components/svforge/ui/ThemeToggle.svelte';
 	import { deLocalizeUrl, localizeHref } from '#lib/paraglide/runtime.js';
@@ -105,17 +105,13 @@
 				<h1 class="min-w-0">
 					<a
 						href={localizeHref('/admin')}
-						class="flex items-center gap-3 rounded-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700-300"
+						class="rounded-container focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-700-300"
+						aria-label={collapsed ? m.layout_admin() : undefined}
 					>
-						<span
-							class="grid size-9 shrink-0 place-items-center rounded-container preset-tonal-primary"
-							aria-hidden="true"
-						>
-							<SquaresFour size={20} weight="fill" />
-						</span>
-						{#if !collapsed}
-							<span class="truncate text-base font-bold tracking-tight">{m.layout_admin()}</span>
-						{/if}
+						<Logo
+							brandName={collapsed ? '' : m.layout_admin()}
+							class="text-base font-bold tracking-tight"
+						/>
 					</a>
 				</h1>
 			</div>
@@ -226,14 +222,8 @@
 				<header
 					class="mb-3 flex shrink-0 items-center justify-between gap-3 border-b border-surface-200-800 pb-3"
 				>
-					<Dialog.Title class="flex min-w-0 items-center gap-3">
-						<span
-							class="grid size-9 shrink-0 place-items-center rounded-container preset-tonal-primary"
-							aria-hidden="true"
-						>
-							<SquaresFour size={20} weight="fill" />
-						</span>
-						<span class="truncate text-base font-bold tracking-tight">{m.layout_admin()}</span>
+					<Dialog.Title class="min-w-0">
+						<Logo brandName={m.layout_admin()} class="truncate text-base font-bold tracking-tight" />
 					</Dialog.Title>
 					<Dialog.CloseTrigger
 						type="button"

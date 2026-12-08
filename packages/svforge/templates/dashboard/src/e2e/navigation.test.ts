@@ -73,6 +73,27 @@ test.describe('dashboard navigation (authenticated)', () => {
 		await expect(drawer).toBeHidden();
 	});
 
+	test('reuses the shared logo in expanded, collapsed, and mobile navigation', async ({ page }) => {
+		await page.setViewportSize({ width: 1280, height: 900 });
+		await page.goto('/admin');
+
+		const sidebar = page.locator('#admin-sidebar');
+		const brand = sidebar.getByRole('link', { name: 'Admin' });
+		await expect(brand).toBeVisible();
+		await expect(brand.locator('svg')).toBeVisible();
+
+		await page.getByTestId('admin-sidebar-toggle').click();
+		await expect(sidebar.getByRole('link', { name: 'Admin' })).toBeVisible();
+		await expect(sidebar.getByRole('link', { name: 'Admin' }).locator('svg')).toBeVisible();
+
+		await page.setViewportSize({ width: 390, height: 844 });
+		await page.goto('/admin');
+		await page.getByTestId('admin-mobile-menu-trigger').click();
+		const drawer = page.getByRole('dialog');
+		await expect(drawer.getByRole('heading', { name: 'Admin' })).toBeVisible();
+		await expect(drawer.getByRole('heading', { name: 'Admin' }).locator('svg')).toBeVisible();
+	});
+
 	test('desktop sidebar collapse announces its state and changes the width', async ({ page }) => {
 		await page.setViewportSize({ width: 1280, height: 900 });
 		await page.goto('/admin');
