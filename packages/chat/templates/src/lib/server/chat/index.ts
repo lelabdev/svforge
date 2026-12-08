@@ -167,7 +167,11 @@ export const chat = {
 	async markRead(conversationId: string, userId: string, messageIds?: string[]) {
 		await assertMember(conversationId, userId);
 		const matchingMessages = db
-			.select({ messageId: messages.id, userId: conversationParticipants.userId })
+			.select({
+				messageId: messages.id,
+				userId: conversationParticipants.userId,
+				readAt: sql<Date>`now()`.as('readAt')
+			})
 			.from(messages)
 			.innerJoin(
 				conversationParticipants,
