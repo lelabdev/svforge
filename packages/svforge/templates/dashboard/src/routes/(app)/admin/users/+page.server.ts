@@ -123,11 +123,17 @@ export const actions: Actions = {
 		}
 
 		try {
+			const [current] = await db
+				.select({ email: user.email })
+				.from(user)
+				.where(eq(user.id, id))
+				.limit(1);
 			await db
 				.update(user)
 				.set({
 					name,
 					email: normalizedEmail,
+					...(current && current.email !== normalizedEmail ? { emailVerified: false } : {}),
 					updatedAt: new Date()
 				})
 				.where(eq(user.id, id));

@@ -20,7 +20,7 @@ vi.mock('#lib/server/db/index.js', () => {
 });
 
 vi.mock('#lib/server/db/schema.js', () => ({
-	user: { id: 'id', email: 'email', name: 'name', disabled: 'disabled' },
+	user: { id: 'id', email: 'email', name: 'name', emailVerified: 'emailVerified', disabled: 'disabled' },
 	account: { userId: 'userId' },
 	session: { userId: 'userId' }
 }));
@@ -97,6 +97,39 @@ describe('admin users +page.server — validation', () => {
 describe('admin users +page.server — user management', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
+	});
+
+	it.each([
+		{ label: 'changed email', currentEmail: 'old@example.com', submittedEmail: 'new@example.com', expectedReset: true },
+		{ label: 'name only', currentEmail: 'user@example.com', submittedEmail: 'user@example.com', expectedReset: false },
+		{ label: 'email casing only', currentEmail: 'User@example.com', submittedEmail: 'USER@EXAMPLE.COM', expectedReset: false }
+	])('resets verification only for a normalized email change ($label)', async ({ currentEmail, submittedEmail, expectedReset }) => {
+		const { isAdmin } = await import('#lib/server/admin.js');
+		vi.mocked(isAdmin).mockResolvedValue(true);
+		const { db } = await import('#lib/server/db/index.js');
+		const setUser = vi.fn(() => ({ where: vi.fn() }));
+		(db.select as any)
+			.mockReturnValueOnce({ from: vi.fn(() => ({ where: vi.fn(() => ({ limit: vi.fn(() => []) })) })) })
+			.mockReturnValueOnce({ from: vi.fn(() => ({ where: vi.fn(() => ({ limit: vi.fn(() => [{ email: currentEmail }]) })) })) });
+		(db.update as any).mockReturnValueOnce({ set: setUser });
+
+		const mod = await import('./+page.server');
+		const formData = new FormData();
+		formData.set('id', 'user-1');
+		formData.set('name', 'Updated name');
+		formData.set('email', submittedEmail);
+		const result = await mod.actions.update({
+			locals: { user: { id: 'admin1' } },
+			request: { formData: async () => formData }
+		} as any);
+
+		expect(result).toMatchObject({ success: true, code: 'updated' });
+		expect(setUser.mock.calls[0][0]).toHaveProperty('email', submittedEmail.toLowerCase());
+		if (expectedReset) {
+			expect(setUser.mock.calls[0][0]).toHaveProperty('emailVerified', false);
+		} else {
+			expect(setUser.mock.calls[0][0]).not.toHaveProperty('emailVerified');
+		}
 	});
 
 	it('deactivates a user without deleting their identity and revokes every session', async () => {
