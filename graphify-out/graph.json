@@ -3779,6 +3779,14 @@
       "_origin": "ast"
     },
     {
+      "id": "lib_components_svforge_primitives_index_js_index_js",
+      "label": "#lib/components/svforge/primitives/index.js",
+      "file_type": "code",
+      "source_file": "#lib/components/svforge/primitives/index.js",
+      "confidence": "EXTRACTED",
+      "_origin": "ast"
+    },
+    {
       "id": "post_date_js",
       "label": "#lib/utils/post-date.js",
       "file_type": "code",
@@ -4284,14 +4292,6 @@
       "label": "$app/forms",
       "file_type": "code",
       "source_file": "$app/forms",
-      "confidence": "EXTRACTED",
-      "_origin": "ast"
-    },
-    {
-      "id": "lib_components_svforge_primitives_index_js_index_js",
-      "label": "#lib/components/svforge/primitives/index.js",
-      "file_type": "code",
-      "source_file": "#lib/components/svforge/primitives/index.js",
       "confidence": "EXTRACTED",
       "_origin": "ast"
     },
@@ -27120,7 +27120,7 @@
       "label": "installModule()",
       "file_type": "code",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L107",
+      "source_location": "L120",
       "_callable": true,
       "_origin": "ast"
     },
@@ -27129,7 +27129,7 @@
       "label": "writeJson()",
       "file_type": "code",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L480",
+      "source_location": "L493",
       "_callable": true,
       "_origin": "ast"
     },
@@ -29277,6 +29277,15 @@
       "label": "vitest.config.ts",
       "file_type": "code",
       "source_file": "vitest.config.ts",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
+      "id": "changeset_bright_cards_link",
+      "label": "bright-cards-link.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "source_file": ".changeset/bright-cards-link.md",
       "source_location": "L1",
       "_origin": "ast"
     },
@@ -95865,7 +95874,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L107",
+      "source_location": "L120",
       "weight": 1,
       "_origin": "ast"
     },
@@ -95875,7 +95884,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L480",
+      "source_location": "L493",
       "weight": 1,
       "_origin": "ast"
     },
@@ -95919,7 +95928,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L146",
+      "source_location": "L159",
       "weight": 1,
       "_origin": "ast"
     },
@@ -95930,7 +95939,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L466",
+      "source_location": "L479",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111939,7 +111948,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/showcase.test.ts",
-      "source_location": "L108",
+      "source_location": "L121",
       "weight": 1,
       "_origin": "ast"
     },

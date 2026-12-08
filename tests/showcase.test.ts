@@ -63,6 +63,19 @@ describe('showcase route convention (#586)', () => {
 		expect(isReleaseHistory(INDEX)).toBe(false);
 	});
 
+	it('uses native Skeleton card links for localized module demos', () => {
+		const index = readFileSync(INDEX, 'utf-8');
+		expect(index).toContain('href={localizeHref(demo.href)}');
+		expect(index).toContain('{#if demo.description}\n\t\t\t\t\t\t\t<p class="mt-1 text-surface-700-300">{demo.description()}</p>');
+		expect(index).toContain('card preset-filled-surface-50-950 preset-outlined-surface-600-400 p-4 block h-full focus-visible:outline-2');
+		expect(index).not.toContain('<Card variant="outlined" class="h-full">');
+
+		const blog = readFileSync(join(ROOT, 'packages/blog/templates/src/routes/blog/+page.svelte'), 'utf-8');
+		expect(blog).toContain('href={localizeHref(`/blog/${post.slug}`)}');
+		expect(blog).toContain('card preset-filled-surface-50-950 shadow-lg p-4 block h-full focus-visible:outline-2');
+		expect(blog).not.toContain('<Card variant="elevated"');
+	});
+
 	it('keeps the design-system gallery and adds a module-demo section only when demos exist', () => {
 		const index = readFileSync(INDEX, 'utf-8');
 

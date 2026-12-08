@@ -100,7 +100,7 @@
     "semantic_hash": ""
   },
   "packages/blog/templates/src/routes/blog/+page.svelte": {
-    "ast_hash": "18ae7882a641f4fffddb60ed1d5f182a",
+    "ast_hash": "15d1a9cfd6fec68ce1409050be3e1b14",
     "semantic_hash": ""
   },
   "packages/blog/templates/src/routes/blog/[slug]/+page.server.ts": {
@@ -2132,11 +2132,11 @@
     "semantic_hash": ""
   },
   "packages/svforge/templates/base/src/routes/showcase/+page.svelte": {
-    "ast_hash": "f1626858d01c06c82de4add855d43188",
+    "ast_hash": "ec24bfd29f87c41b1bf7f6e926b83b8d",
     "semantic_hash": ""
   },
   "tests/showcase.test.ts": {
-    "ast_hash": "34bc823ab70889eaffd4b70b02f75483",
+    "ast_hash": "1c50fac38b86cccc066e4ca84176cbc5",
     "semantic_hash": ""
   },
   "packages/ui_toast/templates/src/routes/showcase/ui-toast/+page.svelte": {
@@ -2313,6 +2313,10 @@
   },
   ".changeset/tidy-logos-dashboard-nav.md": {
     "ast_hash": "cd91b5b363af57fb683a0fd4fcdc32d8",
+    "semantic_hash": ""
+  },
+  ".changeset/bright-cards-link.md": {
+    "ast_hash": "27c6d5fd8623f451acd9cb1f2509d1ec",
     "semantic_hash": ""
   }
 }
