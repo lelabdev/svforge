@@ -30,10 +30,11 @@ export function createRealtimeClient(url: string, options: ClientOptions = {}) {
 	const { backoffMs = 1000, maxBackoffMs = 30000, resubscribe = true } = options;
 	let ws: WebSocket | null = null;
 	let attempt = 0;
+	let hasOpened = false;
 	let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 	let closed = false;
 
-	const handlers = new Map<string, Set<Handler>>();
+	const handlers = new Map<string, Map<string, Set<Handler>>>();
 	/** Channels with at least one handler — the only ones resubscribed on reconnect. */
 	const channelRefs = new Map<string, number>();
 
@@ -57,7 +58,11 @@ export function createRealtimeClient(url: string, options: ClientOptions = {}) {
 		ws = new WebSocket(url);
 		ws.onopen = () => {
 			attempt = 0;
-			if (resubscribe) {
+			// The initial socket always needs subscriptions registered while it was
+			// connecting. On later sockets, honor the opt-out.
+			const initialConnection = !hasOpened;
+			hasOpened = true;
+			if (resubscribe || initialConnection) {
 				// Only channels that still have handlers (#264): a channel whose
 				// last handler was removed is never resubscribed.
 				for (const channel of channelRefs.keys()) sendSubscribe(channel);
@@ -67,8 +72,7 @@ export function createRealtimeClient(url: string, options: ClientOptions = {}) {
 			try {
 				const msg = JSON.parse(String(e.data));
 				if (msg.type !== 'event' || !msg.channel || !msg.event) return;
-				const key = `${msg.channel}:${msg.event}`;
-				const set = handlers.get(key);
+				const set = handlers.get(msg.channel)?.get(msg.event);
 				if (set) for (const fn of set) fn(msg.payload, msg.event);
 			} catch {
 				// ignore malformed frames
@@ -89,16 +93,19 @@ export function createRealtimeClient(url: string, options: ClientOptions = {}) {
 	 * client stops tracking it and tells the server to unsubscribe (#264).
 	 */
 	function subscribe<T = unknown>(channel: string, event: string, handler: (payload: T, event: string) => void): () => void {
-		const key = `${channel}:${event}`;
-		if (!handlers.has(key)) handlers.set(key, new Set());
-		handlers.get(key)!.add(handler as Handler);
+		if (!handlers.has(channel)) handlers.set(channel, new Map());
+		const events = handlers.get(channel)!;
+		if (!events.has(event)) events.set(event, new Set());
+		events.get(event)!.add(handler as Handler);
 		const refs = channelRefs.get(channel) ?? 0;
 		channelRefs.set(channel, refs + 1);
 		if (refs === 0) sendSubscribe(channel);
 		return () => {
-			const set = handlers.get(key);
+			const events = handlers.get(channel);
+			const set = events?.get(event);
 			if (!set?.delete(handler as Handler)) return;
-			if (set.size === 0) handlers.delete(key);
+			if (set.size === 0) events!.delete(event);
+			if (events?.size === 0) handlers.delete(channel);
 			const remaining = (channelRefs.get(channel) ?? 1) - 1;
 			if (remaining <= 0) {
 				channelRefs.delete(channel);
@@ -112,9 +119,7 @@ export function createRealtimeClient(url: string, options: ClientOptions = {}) {
 	/** Remove every handler of a channel and unsubscribe it from the server. */
 	function unsubscribe(channel: string): void {
 		channelRefs.delete(channel);
-		for (const [key, set] of handlers) {
-			if (key.startsWith(`${channel}:`)) handlers.delete(key);
-		}
+		handlers.delete(channel);
 		sendUnsubscribe(channel);
 	}
 
