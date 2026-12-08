@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it } from 'vitest';
 import { detectDockerPackageManager, dockerDeploymentFiles } from '../packages/svforge/src/docker-deployment';
-import { initTrackingJson } from '@svforge/addon-kit';
+import { initTrackingJson } from '../packages/addon-kit/src/upgrade';
 import { upgrade } from '../packages/svforge/src/upgrade';
 
 let root: string;
