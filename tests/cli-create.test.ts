@@ -11,6 +11,7 @@ import {
 import type { SpawnPort } from '../packages/svforge/src/cli/add';
 import type { CreatePromptPort } from '../packages/svforge/src/cli/create';
 import { COMPAT_MANIFEST } from '../packages/svforge/src/compat';
+import { SDFORGE_RECIPE_VERSION } from '../packages/svforge/src/recipe-version';
 
 /**
  * Tests for `svforge create` (#417): registry-driven all-modules expansion,
@@ -697,6 +698,20 @@ describe('value-aware flag parsing (#419 review applies to create too)', () => {
 		expect(parseCreateArgs(['app']).graphify).toBeUndefined();
 	});
 
+	it('rejects a conflicting Docker runtime before invoking scaffold commands', async () => {
+		const cwd = mkdtempSync(join(tmpdir(), 'sf-docker-runtime-'));
+		try {
+			let spawned = false;
+			const result = await runCreateCommand(cwd, flagsToOptions({ dir: 'app', template: 'base', pm: 'bun', modules: [] }, {
+				deploy: 'docker', runtime: 'edge', spawn: async () => { spawned = true; return 0; }
+			}));
+			expect(result.code).toBe(1);
+			expect(result.message).toMatch(/Docker deployment requires the 'long-lived-node' runtime/);
+			expect(spawned).toBe(false);
+			expect(existsSync(join(cwd, 'app'))).toBe(false);
+		} finally { rmSync(cwd, { recursive: true, force: true }); }
+	});
+
 	it('parses the git choice and the runtime flag', () => {
 		const declined = parseCreateArgs(['app', '--no-git-init']);
 		expect(declined.gitInit).toBe(false);
@@ -732,7 +747,7 @@ describe('optional Docker deployment plan (#695)', () => {
 					mkdirSync(target, { recursive: true });
 					writeFileSync(join(target, '.svforge.json'), JSON.stringify(manifestFromAddArgs(args)));
 					if (args.some((arg) => arg.includes('template:base'))) {
-						writeFileSync(join(target, 'vite.config.ts'), "import adapter from '@sveltejs/adapter-node';");
+						writeFileSync(join(target, 'vite.config.ts'), "import adapter from '@sveltejs/adapter-node';\nimport { sveltekit } from '@sveltejs/kit/vite';\nimport { defineConfig } from 'vite';\nexport default defineConfig({ plugins: [sveltekit({ adapter: adapter() })] });\n");
 						writeFileSync(join(target, 'bun.lock'), 'lock');
 					}
 				}
@@ -743,7 +758,10 @@ describe('optional Docker deployment plan (#695)', () => {
 			expect(calls.some((args) => args.includes('sveltekit-adapter=adapter:node'))).toBe(true);
 			expect(existsSync(join(cwd, 'app', 'Dockerfile'))).toBe(true);
 			expect(existsSync(join(cwd, 'app', '.dockerignore'))).toBe(true);
-			expect(existsSync(join(cwd, 'app', '.svforge-deployment.json'))).toBe(true);
+			expect(existsSync(join(cwd, 'app', '.svforge-deployment.json'))).toBe(false);
+			const tracking = JSON.parse(readFileSync(join(cwd, 'app', '.svforge-versions.json'), 'utf8'));
+			expect(tracking.docker.version).toBe(SDFORGE_RECIPE_VERSION);
+			expect(tracking.docker.fileChecksums.Dockerfile).toMatch(/^[a-f0-9]{64}$/);
 		} finally { rmSync(cwd, { recursive: true, force: true }); }
 	});
 });

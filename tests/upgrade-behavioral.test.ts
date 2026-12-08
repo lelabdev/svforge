@@ -446,7 +446,7 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		for (const [id, recipe] of Object.entries(MODULE_RECIPES)) {
 			if (id === 'base' || id === 'dashboard') continue;
 			if (id === 'docker') {
-				expect(recipe.version).toBe('1.0.0');
+				expect(recipe.version).toBe(SDFORGE_RECIPE_VERSION);
 				continue; // Files are generated from the consumer's actual package manager/lockfile.
 			}
 			expect(Object.keys(recipe.files).length, `${id} files`).toBeGreaterThan(0);

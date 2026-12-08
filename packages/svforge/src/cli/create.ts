@@ -2,13 +2,13 @@ import { accessSync, constants, existsSync, readdirSync, readFileSync, rmSync, w
 import { delimiter, join, resolve } from 'node:path';
 import { MODULES } from '../module-composition';
 import { regenerateLlmstxt } from '../ai-context';
-import { MODULE_CONTRACTS, compositionGaps, resolveModules, type ResolutionPlan } from '@svforge/addon-kit';
+import { MODULE_CONTRACTS, compositionGaps, computeBaseline, loadTrackingFile, resolveModules, saveTrackingFile, type ResolutionPlan } from '@svforge/addon-kit';
 import { addonSpec, svRunner, type SpawnPort } from './add';
 import { COMPAT_MANIFEST, assertCompatManifest, loadCompatManifest, type CompatManifest } from '../compat';
 import { plannedPackage, type PlannedCommand, type PlannedPackage } from './plan';
 import { PARAGLIDE_ADD_SPEC } from '../i18n';
 import { dockerDeploymentFiles } from '../docker-deployment';
-import { initTrackingJson } from '@svforge/addon-kit';
+import { SDFORGE_RECIPE_VERSION } from '../recipe-version';
 
 /**
  * `svforge create <dir>` — the one-command project creator (#417).
@@ -32,8 +32,8 @@ export interface CreateCommandOptions {
 	hooks?: 'none' | 'lefthook';
 	/** Module ids, or 'all' for the complete canonical set. */
 	modules?: string[] | 'all';
-	/** Explicit runtime attestation — currently only 'long-lived-node'. */
-	runtime?: 'long-lived-node';
+	/** Explicit runtime attestation; validated against the selected deployment/modules. */
+	runtime?: string;
 	/** Initialize a Git repository (#417). Default true. */
 	gitInit?: boolean;
 	/** Initialize an already-installed Graphify binary for this project. Opt-in. */
@@ -171,7 +171,7 @@ export function parseCreateArgs(args: string[]): CreateCommandOptions & { dir?: 
 		'--pm': (v) => (parsed.pm = v),
 		'--testing': (v) => (parsed.testing = v as 'vitest' | 'playwright'),
 		'--hooks': (v) => (parsed.hooks = v as 'none' | 'lefthook'),
-		'--runtime': (v) => (parsed.runtime = v as 'long-lived-node'),
+		'--runtime': (v) => (parsed.runtime = v),
 		'--sv-cmd': (v) => (parsed.svCmd = v),
 		'--dev-root': (v) => (parsed.devRoot = v),
 		'--addon-root': (v) => (parsed.addonRoot = v),
@@ -425,7 +425,11 @@ export async function runCreateCommand(
 
 	// ── 4. Runtime honesty: realtime/jobs cannot live on serverless (#417) ──
 	const runtimeCaps = runtimeRequiringModules(requestedModules);
-	let runtime: 'long-lived-node' | undefined = options.runtime ?? (deploy === 'docker' ? 'long-lived-node' : undefined);
+	if (options.runtime && options.runtime !== 'long-lived-node') {
+		const requirement = deploy === 'docker' ? "Docker deployment requires the 'long-lived-node' runtime" : 'Unsupported runtime';
+		return { code: 1, aborted: 'invalid', message: `${requirement}: "${options.runtime}".` };
+	}
+	let runtime: 'long-lived-node' | undefined = options.runtime === 'long-lived-node' ? options.runtime : (deploy === 'docker' ? 'long-lived-node' : undefined);
 	if (runtimeCaps.length > 0) {
 		if (!runtime && interactive && prompt) {
 			const approved = await prompt.confirm(
@@ -647,16 +651,21 @@ export async function runCreateCommand(
 		} catch (error) {
 			return { code: 1, plan: createPlan, failedStage: 'validate', message: error instanceof Error ? error.message : String(error) };
 		}
-		const conflicts = Object.keys(deploymentFiles).filter((file) => existsSync(join(target, file)));
+		const tracking = loadTrackingFile(target);
+		const conflicts = [
+			...Object.keys(deploymentFiles).filter((file) => existsSync(join(target, file))),
+			...(tracking.docker ? ['.svforge-versions.json (Docker recipe already tracked)'] : [])
+		];
 		if (conflicts.length) {
 			return { code: 1, plan: createPlan, failedStage: 'validate', message: `Docker recipe refused to overwrite existing file(s): ${conflicts.join(', ')}.` };
 		}
 		for (const [file, contents] of Object.entries(deploymentFiles)) writeFileSync(join(target, file), contents, { flag: 'wx' });
-		writeFileSync(join(target, '.svforge-deployment.json'), `${JSON.stringify({ schema: 1, recipe: 'docker', template: effectiveTemplate, files: Object.keys(deploymentFiles).sort() }, null, '\t')}\n`, { flag: 'wx' });
-		const trackingPath = join(target, '.svforge-versions.json');
-		const tracking = existsSync(trackingPath) ? JSON.parse(readFileSync(trackingPath, 'utf8')) as Record<string, unknown> : {};
-		Object.assign(tracking, JSON.parse(initTrackingJson('docker', '1.0.0', Object.fromEntries(Object.entries(deploymentFiles).map(([file, contents]) => [`/${file}`, contents])), Object.keys(deploymentFiles).map((file) => `/${file}`))));
-		writeFileSync(trackingPath, `${JSON.stringify(tracking, null, '\t')}\n`);
+		tracking.docker = {
+			version: SDFORGE_RECIPE_VERSION,
+			fileChecksums: computeBaseline(Object.fromEntries(Object.entries(deploymentFiles).map(([file, contents]) => [`/${file}`, contents])), Object.keys(deploymentFiles).map((file) => `/${file}`)),
+			updatedAt: new Date().toISOString()
+		};
+		saveTrackingFile(target, tracking);
 	}
 
 	// ── 8b. Git initialization choice (#417) ──

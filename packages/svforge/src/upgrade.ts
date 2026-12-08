@@ -22,12 +22,11 @@
  * share the exact same protocol (extraction at prebuild → module-recipes.ts).
  */
 
-import { existsSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { readFileSync } from 'node:fs';
 import { baseFiles, dashboardFiles, baseRootFiles, dashboardRootFiles } from './templates';
 import { BASE_ROOT_PATHS, DASHBOARD_ROOT_PATHS } from './destinations';
 import { MODULE_RECIPE_DATA } from './module-recipes';
-import { dockerDeploymentFiles } from './docker-deployment';
+import { assertDockerRuntimeProfile, dockerDeploymentFiles } from './docker-deployment';
 import { SDFORGE_RECIPE_VERSION } from './recipe-version';
 import { RELEASE_NOTES, entriesBetween } from './changelog';
 import type { ChangelogEntry } from './changelog';
@@ -35,7 +34,8 @@ import {
 	applyPlan,
 	loadTrackingFile,
 	planUpgrade,
-	readPackageJson
+	readPackageJson,
+	safeProjectPath
 } from '@svforge/addon-kit';
 import type {
 	ApplyResult,
@@ -157,7 +157,7 @@ export const DASHBOARD_RECIPE: UpgradeRecipe = {
 export const MODULE_RECIPES: Record<string, UpgradeRecipe> = {
 	base: BASE_RECIPE,
 	dashboard: DASHBOARD_RECIPE,
-	docker: { id: 'docker', version: '1.0.0', files: {}, rootPaths: [] },
+	docker: { id: 'docker', version: SDFORGE_RECIPE_VERSION, files: {}, rootPaths: [] },
 	...Object.fromEntries(
 		Object.values(MODULE_RECIPE_DATA).map((data) => [
 			data.id,
@@ -212,14 +212,16 @@ export async function upgrade(
 		);
 	}
 
+	const tracking = loadTrackingFile(projectRoot);
 	if (moduleName === 'docker') {
-		const markerPath = join(projectRoot, '.svforge-deployment.json');
-		if (!existsSync(markerPath)) throw new Error('This project has no SVForge Docker deployment recipe to upgrade.');
-		const marker = JSON.parse(readFileSync(markerPath, 'utf8')) as { schema?: number; recipe?: string; template?: 'base' | 'dashboard' };
-		if (marker.schema !== 1 || marker.recipe !== 'docker' || (marker.template !== 'base' && marker.template !== 'dashboard')) {
-			throw new Error('The SVForge Docker deployment marker is invalid; refusing to upgrade unowned files.');
+		if (!tracking.docker) throw new Error('This project has no tracked SVForge Docker deployment recipe to upgrade.');
+		const manifestPath = safeProjectPath(projectRoot, '.svforge.json', 'SVForge manifest');
+		const manifest = JSON.parse(readFileSync(manifestPath, 'utf8')) as { template?: unknown };
+		if (manifest.template !== 'base' && manifest.template !== 'dashboard') {
+			throw new Error('The SVForge manifest has no supported template; refusing to upgrade the Docker recipe.');
 		}
-		const files = dockerDeploymentFiles(projectRoot, marker.template);
+		assertDockerRuntimeProfile(projectRoot);
+		const files = dockerDeploymentFiles(projectRoot, manifest.template);
 		recipe = {
 			...recipe,
 			files: Object.fromEntries(Object.entries(files).map(([file, contents]) => [`/${file}`, contents])),
@@ -247,7 +249,6 @@ export async function upgrade(
 		}
 	}
 
-	const tracking = loadTrackingFile(projectRoot);
 	const fromVersion = tracking[moduleName]?.version ?? null;
 	const existingBlogMdsvex = moduleName === 'blog' && hasMdsvexDeclaration(projectRoot);
 	const effectiveRecipe = existingBlogMdsvex

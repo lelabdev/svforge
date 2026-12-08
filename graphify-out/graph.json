@@ -8714,7 +8714,7 @@
       "label": "dockerDeploymentFiles",
       "file_type": "code",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L18",
+      "source_location": "L157",
       "_origin": "ast"
     },
     {
@@ -8722,7 +8722,79 @@
       "label": "detectDockerPackageManager()",
       "file_type": "code",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L7",
+      "source_location": "L9",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_docker_deployment_requirefromsv",
+      "label": "requireFromSv",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L19",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_docker_deployment_transforms_svtransforms",
+      "label": "{ transforms: svTransforms }",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L20",
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_docker_deployment_estreenode",
+      "label": "EstreeNode",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L28",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_docker_deployment_adaptercheck",
+      "label": "AdapterCheck",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L30",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_docker_deployment_configuredadapter",
+      "label": "configuredAdapter()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L37",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_docker_deployment_assertdockerruntimeprofile",
+      "label": "assertDockerRuntimeProfile()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L117",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_docker_deployment_requireadapternode",
+      "label": "requireAdapterNode()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L127",
+      "_callable": true,
+      "_origin": "ast"
+    },
+    {
+      "id": "packages_svforge_src_docker_deployment_yarnregistrysecrets",
+      "label": "yarnRegistrySecrets()",
+      "file_type": "code",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L142",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10188,7 +10260,7 @@
       "label": "hasPlaywright()",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L272",
+      "source_location": "L273",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10197,7 +10269,7 @@
       "label": "toResult()",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L286",
+      "source_location": "L287",
       "_callable": true,
       "_origin": "ast"
     },
@@ -10206,7 +10278,7 @@
       "label": "printUpgradeResult()",
       "file_type": "code",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L323",
+      "source_location": "L324",
       "_callable": true,
       "_origin": "ast"
     },
@@ -24517,7 +24589,7 @@
       "label": "manifestFromAddArgs()",
       "file_type": "code",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L24",
+      "source_location": "L25",
       "_callable": true,
       "_origin": "ast"
     },
@@ -24526,7 +24598,7 @@
       "label": "fakeSpawn()",
       "file_type": "code",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L39",
+      "source_location": "L40",
       "_callable": true,
       "_origin": "ast"
     },
@@ -24535,7 +24607,7 @@
       "label": "flagsToOptions()",
       "file_type": "code",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L54",
+      "source_location": "L55",
       "_callable": true,
       "_origin": "ast"
     },
@@ -24544,7 +24616,7 @@
       "label": "dashboardSpawn()",
       "file_type": "code",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L801",
+      "source_location": "L819",
       "_callable": true,
       "_origin": "ast"
     },
@@ -24553,7 +24625,7 @@
       "label": "prompt()",
       "file_type": "code",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L814",
+      "source_location": "L832",
       "_callable": true,
       "_origin": "ast"
     },
@@ -24562,7 +24634,7 @@
       "label": "run()",
       "file_type": "code",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L824",
+      "source_location": "L842",
       "_callable": true,
       "_origin": "ast"
     },
@@ -24952,7 +25024,7 @@
       "label": "fixture()",
       "file_type": "code",
       "source_file": "tests/docker-deployment.test.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "_callable": true,
       "_origin": "ast"
     },
@@ -37647,6 +37719,14 @@
       "external": true,
       "source_file": "",
       "_origin": "semantic"
+    },
+    {
+      "id": "packages_addon_kit_src_index_savetrackingfile",
+      "label": "packages_addon_kit_src_index_savetrackingfile",
+      "file_type": "concept",
+      "type": "external",
+      "external": true,
+      "source_file": ""
     }
   ],
   "links": [
@@ -51075,7 +51155,40 @@
     },
     {
       "source": "packages_svforge_src_cli_create",
+      "target": "packages_addon_kit_src_index_computebaseline",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/cli/create.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_cli_create",
+      "target": "packages_addon_kit_src_index_loadtrackingfile",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/cli/create.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_cli_create",
       "target": "packages_addon_kit_src_index_resolvemodules",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/cli/create.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_cli_create",
+      "target": "packages_addon_kit_src_index_savetrackingfile",
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -51273,7 +51386,18 @@
     },
     {
       "source": "packages_svforge_src_cli_create",
-      "target": "packages_addon_kit_src_index_inittrackingjson",
+      "target": "packages_svforge_src_recipe_version",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/cli/create.ts",
+      "source_location": "L11",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_cli_create",
+      "target": "packages_svforge_src_recipe_version_sdforge_recipe_version",
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -51516,7 +51640,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L513",
+      "source_location": "L517",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51528,7 +51652,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L715",
+      "source_location": "L724",
       "weight": 1,
       "_origin": "ast"
     },
@@ -51539,7 +51663,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L777",
+      "source_location": "L786",
       "weight": 1,
       "_origin": "ast"
     },
@@ -52426,7 +52550,7 @@
     },
     {
       "source": "packages_svforge_src_docker_deployment",
-      "target": "ref_node_path",
+      "target": "ref_node_module",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -52437,11 +52561,44 @@
     },
     {
       "source": "packages_svforge_src_docker_deployment",
+      "target": "ref_node_path",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L3",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_addon_kit_src_index",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L4",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_addon_kit_src_index_safeprojectpath",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L4",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
       "target": "packages_svforge_src_docker_deployment_dockerdeploymentfiles",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L4",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -52451,7 +52608,109 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L7",
+      "source_location": "L9",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_svforge_src_docker_deployment_requirefromsv",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L19",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_svforge_src_docker_deployment_transforms_svtransforms",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L20",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_svforge_src_docker_deployment_estreenode",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L28",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_svforge_src_docker_deployment_adaptercheck",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L30",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_svforge_src_docker_deployment_configuredadapter",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L37",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_svforge_src_docker_deployment_assertdockerruntimeprofile",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L117",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_svforge_src_docker_deployment_requireadapternode",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L127",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_svforge_src_docker_deployment_yarnregistrysecrets",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L142",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment_requireadapternode",
+      "target": "packages_svforge_src_docker_deployment_configuredadapter",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L134",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment_dockerdeploymentfiles",
+      "target": "packages_svforge_src_docker_deployment_requireadapternode",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L158",
       "weight": 1,
       "_origin": "ast"
     },
@@ -52462,7 +52721,18 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/docker-deployment.ts",
-      "source_location": "L25",
+      "source_location": "L159",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment_dockerdeploymentfiles",
+      "target": "packages_svforge_src_docker_deployment_yarnregistrysecrets",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L180",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57276,7 +57546,7 @@
     },
     {
       "source": "packages_svforge_src_upgrade",
-      "target": "ref_node_path",
+      "target": "packages_svforge_src_templates",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -57287,23 +57557,12 @@
     },
     {
       "source": "packages_svforge_src_upgrade",
-      "target": "packages_svforge_src_templates",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L27",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_upgrade",
       "target": "packages_svforge_src_templates_basefiles",
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L27",
+      "source_location": "L26",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57314,7 +57573,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L27",
+      "source_location": "L26",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57325,7 +57584,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L27",
+      "source_location": "L26",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57336,7 +57595,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L27",
+      "source_location": "L26",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57347,7 +57606,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L28",
+      "source_location": "L27",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57358,7 +57617,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L28",
+      "source_location": "L27",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57369,7 +57628,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L28",
+      "source_location": "L27",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57380,7 +57639,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L29",
+      "source_location": "L28",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57391,7 +57650,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L29",
+      "source_location": "L28",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57402,7 +57661,18 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L30",
+      "source_location": "L29",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_upgrade",
+      "target": "packages_svforge_src_docker_deployment_assertdockerruntimeprofile",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/upgrade.ts",
+      "source_location": "L29",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57413,7 +57683,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L30",
+      "source_location": "L29",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57424,7 +57694,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L31",
+      "source_location": "L30",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57435,7 +57705,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L31",
+      "source_location": "L30",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57446,7 +57716,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L32",
+      "source_location": "L31",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57457,7 +57727,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L32",
+      "source_location": "L31",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57468,7 +57738,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L32",
+      "source_location": "L31",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57479,7 +57749,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L33",
+      "source_location": "L32",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57490,7 +57760,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L34",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57501,7 +57771,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L34",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57512,7 +57782,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L34",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57523,7 +57793,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L34",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57534,7 +57804,18 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L34",
+      "source_location": "L33",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_upgrade",
+      "target": "packages_addon_kit_src_index_safeprojectpath",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/upgrade.ts",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57813,7 +58094,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L272",
+      "source_location": "L273",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57823,7 +58104,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L286",
+      "source_location": "L287",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57833,7 +58114,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L323",
+      "source_location": "L324",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57844,7 +58125,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L241",
+      "source_location": "L243",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57855,7 +58136,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L252",
+      "source_location": "L253",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57866,7 +58147,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L257",
+      "source_location": "L258",
       "weight": 1,
       "_origin": "ast"
     },
@@ -57877,7 +58158,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L260",
+      "source_location": "L261",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86848,11 +87129,33 @@
     },
     {
       "source": "tests_cli_create_test",
+      "target": "packages_svforge_src_recipe_version",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/cli-create.test.ts",
+      "source_location": "L14",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_cli_create_test",
+      "target": "packages_svforge_src_recipe_version_sdforge_recipe_version",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/cli-create.test.ts",
+      "source_location": "L14",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_cli_create_test",
       "target": "tests_cli_create_test_manifestfromaddargs",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L24",
+      "source_location": "L25",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86862,7 +87165,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L39",
+      "source_location": "L40",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86872,7 +87175,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L54",
+      "source_location": "L55",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86882,7 +87185,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L801",
+      "source_location": "L819",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86892,7 +87195,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L814",
+      "source_location": "L832",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86902,7 +87205,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L824",
+      "source_location": "L842",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86913,7 +87216,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L47",
+      "source_location": "L48",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86924,7 +87227,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L97",
+      "source_location": "L98",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86935,7 +87238,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L165",
+      "source_location": "L166",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86946,7 +87249,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L337",
+      "source_location": "L338",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86958,7 +87261,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L753",
+      "source_location": "L771",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86970,7 +87273,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L755",
+      "source_location": "L773",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86982,7 +87285,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L756",
+      "source_location": "L774",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86993,7 +87296,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L825",
+      "source_location": "L843",
       "weight": 1,
       "_origin": "ast"
     },
@@ -87004,7 +87307,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L837",
+      "source_location": "L855",
       "weight": 1,
       "_origin": "ast"
     },
@@ -87015,7 +87318,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L853",
+      "source_location": "L871",
       "weight": 1,
       "_origin": "ast"
     },
@@ -87026,7 +87329,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L853",
+      "source_location": "L871",
       "weight": 1,
       "_origin": "ast"
     },
@@ -87135,7 +87438,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-prompts.test.ts",
-      "source_location": "L89",
+      "source_location": "L90",
       "weight": 1,
       "_origin": "ast"
     },
@@ -88967,6 +89270,17 @@
     },
     {
       "source": "tests_docker_deployment_test",
+      "target": "packages_svforge_src_docker_deployment_assertdockerruntimeprofile",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/docker-deployment.test.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_docker_deployment_test",
       "target": "packages_svforge_src_docker_deployment_detectdockerpackagemanager",
       "relation": "imports",
       "context": "import",
@@ -88989,7 +89303,7 @@
     },
     {
       "source": "tests_docker_deployment_test",
-      "target": "packages_addon_kit_src_index",
+      "target": "packages_addon_kit_src_upgrade",
       "relation": "imports_from",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -89000,7 +89314,7 @@
     },
     {
       "source": "tests_docker_deployment_test",
-      "target": "packages_addon_kit_src_index_inittrackingjson",
+      "target": "packages_addon_kit_src_upgrade_inittrackingjson",
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -89033,11 +89347,33 @@
     },
     {
       "source": "tests_docker_deployment_test",
+      "target": "packages_svforge_src_recipe_version",
+      "relation": "imports_from",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/docker-deployment.test.ts",
+      "source_location": "L8",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_docker_deployment_test",
+      "target": "packages_svforge_src_recipe_version_sdforge_recipe_version",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/docker-deployment.test.ts",
+      "source_location": "L8",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_docker_deployment_test",
       "target": "tests_docker_deployment_test_fixture",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/docker-deployment.test.ts",
-      "source_location": "L10",
+      "source_location": "L11",
       "weight": 1,
       "_origin": "ast"
     },
@@ -89048,7 +89384,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/docker-deployment.test.ts",
-      "source_location": "L19",
+      "source_location": "L20",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110499,7 +110835,40 @@
     },
     {
       "source": "packages_svforge_src_cli_create",
+      "target": "packages_addon_kit_src_upgrade_computebaseline",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/cli/create.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_cli_create",
+      "target": "packages_addon_kit_src_upgrade_loadtrackingfile",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/cli/create.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_cli_create",
       "target": "packages_addon_kit_src_resolve_resolvemodules",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/cli/create.ts",
+      "source_location": "L5",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_cli_create",
+      "target": "packages_addon_kit_src_upgrade_savetrackingfile",
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -110538,17 +110907,6 @@
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
       "source_location": "L7",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_cli_create",
-      "target": "packages_addon_kit_src_upgrade_inittrackingjson",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L11",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110593,6 +110951,17 @@
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/plan.ts",
       "source_location": "L3",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment",
+      "target": "packages_addon_kit_src_upgrade_safeprojectpath",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L4",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110724,7 +111093,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L34",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110735,7 +111104,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L34",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110746,7 +111115,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L34",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -110757,7 +111126,18 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L34",
+      "source_location": "L33",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_upgrade",
+      "target": "packages_addon_kit_src_upgrade_safeprojectpath",
+      "relation": "imports",
+      "context": "import",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/upgrade.ts",
+      "source_location": "L33",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111033,17 +111413,6 @@
       "confidence": "EXTRACTED",
       "source_file": "tests/cli-create.test.ts",
       "source_location": "L13",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_docker_deployment_test",
-      "target": "packages_addon_kit_src_upgrade_inittrackingjson",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/docker-deployment.test.ts",
-      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111571,7 +111940,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L452",
+      "source_location": "L456",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111582,7 +111951,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L480",
+      "source_location": "L484",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111593,7 +111962,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L482",
+      "source_location": "L486",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111604,18 +111973,40 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L646",
+      "source_location": "L650",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "packages_svforge_src_cli_create_runcreatecommand",
-      "target": "packages_addon_kit_src_upgrade_inittrackingjson",
+      "target": "packages_addon_kit_src_upgrade_loadtrackingfile",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L658",
+      "source_location": "L654",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_cli_create_runcreatecommand",
+      "target": "packages_addon_kit_src_upgrade_computebaseline",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/cli/create.ts",
+      "source_location": "L665",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_cli_create_runcreatecommand",
+      "target": "packages_addon_kit_src_upgrade_savetrackingfile",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/cli/create.ts",
+      "source_location": "L668",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111626,7 +112017,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/cli/create.ts",
-      "source_location": "L695",
+      "source_location": "L704",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111671,6 +112062,28 @@
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/design-system.ts",
       "source_location": "L274",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment_assertdockerruntimeprofile",
+      "target": "packages_addon_kit_src_upgrade_safeprojectpath",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L120",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_docker_deployment_requireadapternode",
+      "target": "packages_addon_kit_src_upgrade_safeprojectpath",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/docker-deployment.ts",
+      "source_location": "L134",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111896,23 +112309,45 @@
     },
     {
       "source": "packages_svforge_src_upgrade_upgrade",
-      "target": "packages_svforge_src_docker_deployment_dockerdeploymentfiles",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L222",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "packages_svforge_src_upgrade_upgrade",
       "target": "packages_addon_kit_src_upgrade_loadtrackingfile",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L250",
+      "source_location": "L215",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_upgrade_upgrade",
+      "target": "packages_addon_kit_src_upgrade_safeprojectpath",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/upgrade.ts",
+      "source_location": "L218",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_upgrade_upgrade",
+      "target": "packages_svforge_src_docker_deployment_assertdockerruntimeprofile",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/upgrade.ts",
+      "source_location": "L223",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_src_upgrade_upgrade",
+      "target": "packages_svforge_src_docker_deployment_dockerdeploymentfiles",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/svforge/src/upgrade.ts",
+      "source_location": "L224",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111923,7 +112358,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L256",
+      "source_location": "L257",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111934,7 +112369,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L257",
+      "source_location": "L258",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111945,7 +112380,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L263",
+      "source_location": "L264",
       "weight": 1,
       "_origin": "ast"
     },
@@ -111956,7 +112391,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/src/upgrade.ts",
-      "source_location": "L277",
+      "source_location": "L278",
       "weight": 1,
       "_origin": "ast"
     },
@@ -113115,7 +113550,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L762",
+      "source_location": "L780",
       "weight": 1,
       "_origin": "ast"
     },
@@ -113127,7 +113562,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L763",
+      "source_location": "L781",
       "weight": 1,
       "_origin": "ast"
     },
@@ -113139,7 +113574,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1,
       "source_file": "tests/cli-create.test.ts",
-      "source_location": "L826",
+      "source_location": "L844",
       "weight": 1,
       "_origin": "ast"
     },
@@ -113980,6 +114415,18 @@
       "confidence_score": 0.95,
       "source_file": "packages/svforge/docs/dashboard-composition.md",
       "source_location": "L71",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_svforge_docs_deployment_profiles_optional_production_docker_recipe",
+      "target": "packages_svforge_templates_dashboard_src_lib_server_signup_mode_test_origin",
+      "relation": "references",
+      "context": "ORIGIN",
+      "confidence": "INFERRED",
+      "confidence_score": 0.95,
+      "source_file": "packages/svforge/docs/deployment-profiles.md",
+      "source_location": "L63",
       "weight": 1,
       "_origin": "ast"
     },
