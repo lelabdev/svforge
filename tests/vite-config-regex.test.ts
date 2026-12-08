@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { mkdtempSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { importGenerated } from './helpers/generated-module';
 import { pathToFileURL } from 'node:url';
 
 const { patchVitestConfig, patchViteConfig } = await import('../packages/svforge/src/modes/base');
@@ -159,7 +158,7 @@ export default defineConfig({ plugins: [] });`;
 			expect(patched).toContain("import { fileURLToPath } from 'node:url';");
 			expect(patchVitestConfig(patched)).toBe(patched);
 
-			const loaded = await importGenerated(configPath, { bust: true });
+			const loaded = await import(`${pathToFileURL(configPath).href}?test=${Date.now()}`);
 			expect(loaded.default.resolve.alias).toMatchObject({
 				'#lib': expect.any(String),
 				'$lib': expect.any(String)
