@@ -19,6 +19,8 @@ describe('jobs module (#231, #328)', () => {
 		expect(existsSync(join(jobsDir, 'runner.ts'))).toBe(true);
 		// #328: dedicated worker entrypoint — the documented deployment mode.
 		expect(existsSync(join(jobsDir, 'worker.ts'))).toBe(true);
+		expect(existsSync(join(jobsDir, 'database.ts'))).toBe(true);
+		expect(existsSync(join(jobsDir, 'handlers.ts'))).toBe(true);
 		expect(existsSync(join(jobsDir, 'leases.ts'))).toBe(true);
 	});
 
@@ -77,7 +79,7 @@ describe('jobs module (#231, #328)', () => {
 		expect(runner).toMatch(/Promise/);
 		// overlap guard stays (per-process: no overlapping batches)
 		expect(runner).toMatch(/if \(inFlight\) return/);
-		expect(runner).toMatch(/unref/);
+		expect(runner).not.toMatch(/unref/);
 	});
 
 	it('bounded retries (maxAttempts, no infinite retry)', () => {
@@ -85,6 +87,17 @@ describe('jobs module (#231, #328)', () => {
 		expect(api).toMatch(/maxAttempts/);
 		// failed jobs get finishedAt; retryable stay queued with a backoff
 		expect(api).toMatch(/'failed'\s*:\s*'queued'/);
+	});
+
+	it('dedicated worker loads application handlers before starting the runner', () => {
+		const worker = readFileSync(join(jobsDir, 'worker.ts'), 'utf-8');
+		expect(worker).toMatch(/import ['"]\.\/handlers['"]/);
+		expect(worker).toMatch(/createDb\(databaseUrl\)/);
+		expect(worker).toMatch(/configureJobsDb\(database\.db\)/);
+		expect(worker).not.toMatch(/import \{ db \} from ['"]#lib\/server\/db\/index/);
+		expect(worker.indexOf('./handlers')).toBeLessThan(worker.indexOf('startJobRunner()'));
+		const handlers = readFileSync(join(jobsDir, 'handlers.ts'), 'utf-8');
+		expect(handlers).toMatch(/import \{ define \} from ['"]\.\/index['"]/);
 	});
 
 	it('unknown handler → job fails cleanly', () => {
@@ -114,6 +127,13 @@ describe('jobs module (#231, #328)', () => {
 		expect(index).not.toMatch(/startJobRunner/);
 		// #328: the explicit worker entrypoint IS wired instead
 		expect(index).toMatch(/jobs:worker/);
+	});
+
+	it('documents the actual jobs API and dedicated worker handler registration', () => {
+		const readme = readFileSync(join(ROOT, 'packages/jobs/README.md'), 'utf-8');
+		expect(readme).toContain('jobsApi.enqueue');
+		expect(readme).toContain('handlers.ts');
+		expect(readme).not.toContain('jobs.enqueue');
 	});
 
 	it('documents the deployment modes: worker command, serverless warning (#328)', () => {

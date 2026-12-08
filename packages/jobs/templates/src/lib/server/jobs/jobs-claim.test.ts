@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeAll, afterAll, vi } from 'vitest';
+import { spawn } from 'node:child_process';
+import { readFileSync, writeFileSync } from 'node:fs';
 
 // #312 — integration suites NEVER read the application .env: the database
 // comes exclusively from TEST_DATABASE_URL (a dedicated test database,
@@ -21,6 +23,7 @@ import { jobs } from './schema';
 import { jobsApi, define, NonRetryableJobError } from './index';
 import { startJobRunner, stopJobRunner, runnerState } from './runner';
 import { eq, like } from 'drizzle-orm';
+import { resolveTestDbUrl } from '../test-db';
 
 /**
  * #328 — real-PostgreSQL behavioral contract of the jobs foundation:
@@ -329,6 +332,37 @@ d('jobs claim contract (#328, real PostgreSQL)', () => {
 		await new Promise((r) => setTimeout(r, 80));
 		expect(handlerRuns).toBe(after); // no new tick after stop
 	});
+
+	it('the standalone worker loads registered handlers, polls PostgreSQL and drains on SIGTERM', async () => {
+		const handlersPath = 'src/lib/server/jobs/handlers.ts';
+		const originalHandlers = readFileSync(handlersPath, 'utf8');
+		const type = `${TEST_PREFIX}standalone-worker`;
+		writeFileSync(handlersPath, `${originalHandlers}\n\ndefine(${JSON.stringify(type)}, async (payload) => ({ worker: payload.value }));\n`);
+		const queued = await jobsApi.enqueue(type, { value: 'completed by standalone worker' });
+		const unknown = await jobsApi.enqueue(`${TEST_PREFIX}worker-unknown`, {});
+		const child = spawn('bun', ['src/lib/server/jobs/worker.ts'], {
+			cwd: process.cwd(),
+			env: { ...process.env, DATABASE_URL: resolveTestDbUrl() },
+			stdio: 'ignore'
+		});
+		const exited = new Promise<number | null>((resolve) => child.once('exit', (code) => resolve(code)));
+		try {
+			await vi.waitFor(async () => {
+				const completed = await jobsApi.get(queued.id);
+				const failed = await jobsApi.get(unknown.id);
+				expect(completed?.status).toBe('completed');
+				expect(completed?.result).toEqual({ worker: 'completed by standalone worker' });
+				expect(failed?.status).toBe('failed');
+				expect(failed?.error).toBe('Unknown handler');
+			}, { timeout: 15_000 });
+			expect(child.exitCode).toBeNull();
+			child.kill('SIGTERM');
+			expect(await exited).toBe(0);
+		} finally {
+			if (child.exitCode === null) child.kill('SIGKILL');
+			writeFileSync(handlersPath, originalHandlers);
+		}
+	}, 20_000);
 
 	it('the web runtime never auto-starts the poller (#328)', async () => {
 		const { readFileSync: rf } = await import('node:fs');

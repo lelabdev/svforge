@@ -5,8 +5,8 @@ Background job foundation for SvelteKit — retry, progress, atomic claims, and 
 ## Quick start
 
 ```ts
-// src/lib/server/jobs/handlers.ts (or anywhere server-side)
-import { define } from '#lib/server/jobs/index.js';
+// src/lib/server/jobs/handlers.ts — imported by the dedicated worker
+import { define } from './index';
 
 define('payroll.export', async (payload, ctx) => {
 	await ctx.progress(10);
@@ -17,7 +17,9 @@ define('payroll.export', async (payload, ctx) => {
 ```
 
 ```ts
-await jobs.enqueue('payroll.export', { organizationId });
+import { jobsApi } from '#lib/server/jobs/index.js';
+
+await jobsApi.enqueue('payroll.export', { organizationId });
 ```
 
 ## Running the worker (the only place jobs execute)
@@ -30,7 +32,7 @@ Jobs execute where a runner is explicitly started:
 bun run jobs:worker
 ```
 
-`jobs:worker` runs the dedicated worker process (`src/lib/server/jobs/worker.ts`): it polls every 5s, drains the in-flight batch on SIGTERM/SIGINT, and exits cleanly under systemd/Docker stop sequences.
+`jobs:worker` runs the dedicated worker process (`src/lib/server/jobs/worker.ts`). It imports `src/lib/server/jobs/handlers.ts` before polling, so registrations are available in this independent process. Add each application handler to that module (or import it there). The worker reuses the dashboard's SvelteKit-independent `createDb()` factory and `DATABASE_URL`; it does not load SvelteKit virtual modules. It polls every 5s, keeps the process alive while idle, drains the in-flight batch on SIGTERM/SIGINT, closes its database connection, and exits cleanly under systemd/Docker stop sequences.
 
 ### Deployment profiles
 
@@ -56,9 +58,9 @@ See `docs/deployment-profiles.md` in the scaffold for the full matrix.
 | Export | Purpose |
 |---|---|
 | `define(type, handler)` | Register a typed handler. |
-| `jobs.enqueue(type, payload, maxAttempts?)` | Queue a job, returns the row. |
-| `jobs.get(jobId)` | Diagnostics. |
-| `jobs.processNextBatch(batchSize?, leaseMs?)` | Claim + run one batch (used by the runner; also handy in tests). |
+| `jobsApi.enqueue(type, payload, maxAttempts?)` | Queue a job, returns the row. |
+| `jobsApi.get(jobId)` | Diagnostics. |
+| `jobsApi.processNextBatch(batchSize?, leaseMs?)` | Claim + run one batch (used by the runner; also handy in tests). |
 | `startJobRunner(intervalMs?, batchSize?, { leaseMs? })` | Start polling — **explicit opt-in only**. |
 | `stopJobRunner()` | Stop + drain: resolves after the in-flight batch. |
 | `NonRetryableJobError` | Throw from a handler to skip retries. |
