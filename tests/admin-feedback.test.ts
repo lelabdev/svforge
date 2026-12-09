@@ -42,7 +42,7 @@ describe('admin action feedback (#188)', () => {
 		// #295: the golden reference — mutations are <form method="POST"> + use:enhance.
 		expect(page).toMatch(/use:enhance=\{submitEnhance\}/);
 		expect(page).toMatch(/method="POST"/);
-		expect(page).toMatch(/action=\{modal === 'create' \? '\?\/create' : '\?\/update'\}/);
+		expect(page).toMatch(/action=\{actionHref\(modal === 'create' \? 'create' : 'update'\)\}/);
 		expect(page).not.toMatch(/res\.json\(\)/);
 		expect(page).not.toMatch(/fetch\('\?\/create'/);
 	});
@@ -59,7 +59,7 @@ describe('admin action feedback (#188)', () => {
 
 	it('toggleVerify is a real form action with hidden inputs (#295)', () => {
 		const list = readFileSync(USERS_LIST, 'utf-8');
-		expect(list).toMatch(/action="\?\/toggleVerify"/);
+		expect(list).toMatch(/action=\{actionHref\('toggleVerify'\)\}/);
 		expect(list).toMatch(/name="verified"/);
 	});
 
