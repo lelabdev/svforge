@@ -17,10 +17,13 @@ const oauthExample = {
 };
 
 describe('SvelteKit environment declarations for modules', () => {
-	it('creates an optional environment manifest for a project without src/env.ts', () => {
-		expect(mergeSvelteKitEnvVars(undefined, { RESEND_API_KEY: 'Resend API key' })).toContain(
-			"RESEND_API_KEY: { description: \"Resend API key\", schema: (value) => value }"
-		);
+	it('creates valid declarations for multiple variables when src/env.ts is absent', () => {
+		const generated = mergeSvelteKitEnvVars(undefined, {
+			RESEND_API_KEY: 'Resend API key',
+			MCP_ENABLED: 'Enable MCP'
+		});
+		expect(generated).toMatch(/RESEND_API_KEY: .*},\n\s*MCP_ENABLED:/);
+		expect(generated).toContain('MCP_ENABLED: { description: "Enable MCP", schema: (value) => value }');
 	});
 
 	it('adds missing optional variables without losing existing declarations and is idempotent', () => {

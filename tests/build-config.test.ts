@@ -13,7 +13,7 @@ const PACKAGES = readdirSync(join(ROOT, 'packages'), { withFileTypes: true })
  * "Invalid input options ... define". The fix: tsdown ^0.22 (no define
  * injection) + `deps.neverBundle` (replaces deprecated `external`) +
  * `outExtensions` to keep the publishable dist/index.js + dist/index.d.ts
- * filenames stable (#256). These guards keep the 14 packages from drifting
+ * filenames stable (#256). These guards keep every package from drifting
  * back to the warning-emitting configuration.
  */
 describe('build config (#272)', () => {

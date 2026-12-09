@@ -96,6 +96,12 @@ export const MODULES: Record<string, ModuleMeta> = {
 	chat: meta('chat', 'Composable app chat (conversations, messages, read-state)', [
 		'src/lib/server/chat/',
 		'src/routes/chat/'
+	]),
+	mcp: meta('mcp', 'Server-side Model Context Protocol endpoint', [
+		'src/lib/server/mcp/',
+		'src/routes/mcp/',
+		'src/routes/.well-known/oauth-protected-resource/mcp/',
+		'src/routes/.well-known/oauth-authorization-server/'
 	])
 };
 

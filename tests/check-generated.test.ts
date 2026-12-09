@@ -47,8 +47,8 @@ describe('generated-manifest freshness gate (#329)', () => {
 		const packages = discoverPrebuildPackages();
 		const directories = packages.map((pkg: { name: string; directory: string }) => pkg.directory);
 
-		expect(directories).toHaveLength(14);
-		for (const previouslyOmitted of ['realtime', 'audit', 'notifications', 'jobs', 'chat']) {
+		expect(directories).toHaveLength(15);
+		for (const previouslyOmitted of ['realtime', 'audit', 'notifications', 'jobs', 'chat', 'mcp']) {
 			expect(directories).toContain(`packages/${previouslyOmitted}`);
 		}
 	});

@@ -53,7 +53,8 @@ export const MODULE_DEPLOYMENT_SUPPORT: Record<string, ModuleDeploymentSupport> 
 	audit: { supported: ['long-lived-node', 'serverless'], unsupported: ['edge', 'separate-worker'], note: 'PostgreSQL-backed; define retention, PII access, and an optional DB append-only policy.' },
 	notifications: { supported: ['long-lived-node', 'serverless'], unsupported: ['edge', 'separate-worker'], note: 'PostgreSQL-backed notifications.' },
 	jobs: { supported: ['long-lived-node', 'separate-worker'], unsupported: ['serverless', 'edge'], note: 'Polling requires one long-lived owner: run `bun run jobs:worker` (separate-worker) or opt in via startJobRunner() in a single-instance deployment — never auto-started in the web runtime (#328).' },
-	chat: { supported: ['long-lived-node', 'serverless'], unsupported: ['edge', 'separate-worker'], note: 'PostgreSQL-backed; realtime transport is a separate optional integration.' }
+	chat: { supported: ['long-lived-node', 'serverless'], unsupported: ['edge', 'separate-worker'], note: 'PostgreSQL-backed; realtime transport is a separate optional integration.' },
+	mcp: { supported: ['long-lived-node'], unsupported: ['serverless', 'edge', 'separate-worker'], note: 'Request-scoped Fetch handler; generated scaffold build checked with adapter-auto, but no production adapter deployment was exercised. Serverless/edge remain unvalidated. OAuth resource-server verifier and exact host/origin policy are mandatory; configure ingress request limits/timeouts; no persistent session store.' }
 };
 
 export const CAPABILITY_TOKENS = [
@@ -269,6 +270,13 @@ export const MODULE_CONTRACTS: Record<string, ModuleCapabilityContract> = {
 		provides: [],
 		optional: ['runtime.websocket', 'storage.object'],
 		optionalModules: ['realtime', 'uploads', 'notifications']
+	},
+	mcp: {
+		template: 'base',
+		requires: [],
+		provides: [],
+		optional: [],
+		optionalModules: []
 	}
 };
 

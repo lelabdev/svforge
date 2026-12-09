@@ -220,6 +220,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
     "body": "### Breaking changes\n- None.\n\n### Migrations\n- None.\n\n### Fixes\n- Repository metadata republished against the renamed GitHub repo (`lelabdev/svforge`): `repository`, `homepage`, and `bugs` URLs corrected on npm.\n\n### Deprecations\n- None."
   },
   {
+    "package": "@svforge/mcp",
+    "version": "0.1.0",
+    "date": "",
+    "body": "- Initial server-side MCP addon with an opt-in SvelteKit endpoint and OAuth resource-server guardrails."
+  },
+  {
     "package": "@svforge/notifications",
     "version": "2.2.2",
     "date": "",

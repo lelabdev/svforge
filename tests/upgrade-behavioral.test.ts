@@ -80,7 +80,7 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 
 	afterEach(() => cleanup());
 
-	it('has real recipes: base, dashboard AND the 13 standalone modules', () => {
+	it('has real recipes: base, dashboard AND the standalone modules', () => {
 		expect(Object.keys(MODULE_RECIPES)).toEqual(
 			expect.arrayContaining(['base', 'dashboard', 'blog', 'dnd', 'email', 'oauth', 'uploads', 'realtime', 'audit', 'notifications', 'jobs', 'chat', 'tiptap', 'graph', 'ui_toast'])
 		);

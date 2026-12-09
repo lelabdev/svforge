@@ -140,6 +140,21 @@
 				"src/lib/server/templates/"
 			]
 		},
+		"mcp": {
+			"id": "mcp",
+			"description": "Server-side Model Context Protocol endpoint",
+			"template": "base",
+			"requires": [],
+			"provides": [],
+			"optional": [],
+			"optionalModules": [],
+			"files": [
+				"src/lib/server/mcp/",
+				"src/routes/mcp/",
+				"src/routes/.well-known/oauth-protected-resource/mcp/",
+				"src/routes/.well-known/oauth-authorization-server/"
+			]
+		},
 		"oauth": {
 			"id": "oauth",
 			"description": "Social auth buttons (Google, GitHub)",
