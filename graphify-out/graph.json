@@ -21414,7 +21414,7 @@
       "label": "isRecord()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L50",
+      "source_location": "L51",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21423,7 +21423,7 @@
       "label": "hasMetadata()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L54",
+      "source_location": "L55",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21432,7 +21432,7 @@
       "label": "metadataCompleteness()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L61",
+      "source_location": "L62",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21441,7 +21441,7 @@
       "label": "canonicalValue()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L70",
+      "source_location": "L71",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21450,7 +21450,7 @@
       "label": "stableStringify()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L78",
+      "source_location": "L79",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21459,7 +21459,7 @@
       "label": "compareLexically()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L82",
+      "source_location": "L83",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21468,7 +21468,7 @@
       "label": "compareMetadataCompleteness()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L87",
+      "source_location": "L88",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21477,7 +21477,7 @@
       "label": "mergeMetadata()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L93",
+      "source_location": "L94",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21486,7 +21486,7 @@
       "label": "normalizeGraph()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L124",
+      "source_location": "L125",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21495,7 +21495,7 @@
       "label": "slug()",
       "file_type": "code",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L242",
+      "source_location": "L243",
       "_callable": true,
       "_origin": "ast"
     },
@@ -77783,7 +77783,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L50",
+      "source_location": "L51",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77793,7 +77793,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L54",
+      "source_location": "L55",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77803,7 +77803,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L61",
+      "source_location": "L62",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77813,7 +77813,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L70",
+      "source_location": "L71",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77823,7 +77823,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L78",
+      "source_location": "L79",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77833,7 +77833,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L82",
+      "source_location": "L83",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77843,7 +77843,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L87",
+      "source_location": "L88",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77853,7 +77853,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L93",
+      "source_location": "L94",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77863,7 +77863,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L124",
+      "source_location": "L125",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77873,7 +77873,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L242",
+      "source_location": "L243",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77895,24 +77895,13 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L57",
+      "source_location": "L58",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "scripts_normalize_graphify_metadatacompleteness",
       "target": "scripts_normalize_graphify_hasmetadata",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L62",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_normalize_graphify_metadatacompleteness",
-      "target": "scripts_normalize_graphify_metadatacompleteness",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
@@ -77923,12 +77912,23 @@
     },
     {
       "source": "scripts_normalize_graphify_metadatacompleteness",
-      "target": "scripts_normalize_graphify_isrecord",
+      "target": "scripts_normalize_graphify_metadatacompleteness",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
       "source_location": "L64",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "scripts_normalize_graphify_metadatacompleteness",
+      "target": "scripts_normalize_graphify_isrecord",
+      "relation": "calls",
+      "context": "call",
+      "confidence": "EXTRACTED",
+      "source_file": "scripts/normalize-graphify.mjs",
+      "source_location": "L65",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77939,7 +77939,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L72",
+      "source_location": "L73",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77950,7 +77950,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L74",
+      "source_location": "L75",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77961,7 +77961,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L79",
+      "source_location": "L80",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77972,7 +77972,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L88",
+      "source_location": "L89",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77983,7 +77983,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L89",
+      "source_location": "L90",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77994,7 +77994,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L89",
+      "source_location": "L90",
       "weight": 1,
       "_origin": "ast"
     },
@@ -78005,7 +78005,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L94",
+      "source_location": "L95",
       "weight": 1,
       "_origin": "ast"
     },
@@ -78016,7 +78016,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L97",
+      "source_location": "L98",
       "weight": 1,
       "_origin": "ast"
     },
@@ -78027,7 +78027,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L100",
+      "source_location": "L101",
       "weight": 1,
       "_origin": "ast"
     },
@@ -78038,7 +78038,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L107",
+      "source_location": "L108",
       "weight": 1,
       "_origin": "ast"
     },
@@ -78049,7 +78049,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L109",
+      "source_location": "L110",
       "weight": 1,
       "_origin": "ast"
     },
@@ -78060,7 +78060,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L131",
+      "source_location": "L132",
       "weight": 1,
       "_origin": "ast"
     },
@@ -78072,7 +78072,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L199",
+      "source_location": "L200",
       "weight": 1,
       "_origin": "ast"
     },
@@ -78083,7 +78083,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/normalize-graphify.mjs",
-      "source_location": "L200",
+      "source_location": "L201",
       "weight": 1,
       "_origin": "ast"
     },
