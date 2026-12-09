@@ -1,6 +1,8 @@
 # Agent-context and task-reliability benchmark (#718)
 
-This is a manual, reproducible experiment, not a runtime feature or a claim that one directory layout is universally better. The benchmark compares the pre-experiment scaffold with the two relevant architecture changes, then evaluates both cost and task quality. Never select a cheaper run that fails an acceptance or security check.
+This document defines the protocol for a manual, reproducible experiment; it does not report benchmark results or claim that one directory layout is universally better. The benchmark is intended to compare the pre-experiment scaffold with the two relevant architecture changes, then evaluate both cost and task quality. Never select a cheaper run that fails an acceptance or security check.
+
+**Status: protocol only; no runs have been performed.** This preparatory document does not satisfy issue #718's empirical acceptance criteria and must not be used to unblock dependent work. Per #718's execution order, start the experiment only after #711 is merged and validated; then complete and review the run-level results before closing #718 or starting dependent experiments.
 
 ## Revisions and scope
 
@@ -46,7 +48,7 @@ For every run record: revision/full SHA, project mode, task/run ID, agent/model/
 | context | 1–5, each | Not run | unavailable | unavailable | unavailable | unavailable | unavailable | unavailable |
 | feature | 1–5, each | Not run | unavailable | unavailable | unavailable | unavailable | unavailable | unavailable |
 
-The table is deliberately marked **Not run**: this repository-only implementation environment does not provide a pinned model/harness execution or its usage/tool traces. These values must not be fabricated from this coding session. Populate a checked-in, privacy-reviewed run sheet before drawing conclusions. With three repetitions, report median and range for numerical measures and successes as `n/3`; show failures and security regressions individually. Do not claim statistical significance from this small exploratory sample.
+The table is deliberately marked **Not run**. No pinned model/harness execution or usage/tool traces are available for this protocol change, so values must not be fabricated from this coding session. This is intentionally incomplete preparatory work, not an outcome for #718. After the #711 prerequisite is met, populate a checked-in, privacy-reviewed run sheet before drawing conclusions. With three repetitions, report median and range for numerical measures and successes as `n/3`; show failures and security regressions individually. Do not claim statistical significance from this small exploratory sample.
 
 ## Reproduction
 
