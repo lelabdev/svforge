@@ -1,6 +1,6 @@
 import { db } from '#lib/server/db/index.js';
 import { user, session } from '#lib/server/db/schema.js';
-import { desc, eq } from 'drizzle-orm';
+import { desc, eq, sql } from 'drizzle-orm';
 import { fail, redirect, error, type Actions } from '@sveltejs/kit';
 import { isAdmin } from '#lib/server/admin.js';
 import { createCredentialUser, DuplicateEmailError } from '#lib/server/admin-users.js';
@@ -128,6 +128,9 @@ export const actions: Actions = {
 				.set({
 					name,
 					email: normalizedEmail,
+					// Compare against the persisted address inside the same UPDATE. This
+					// avoids a read/write race and treats casing-only edits as unchanged.
+					emailVerified: sql`CASE WHEN lower(${user.email}) = ${normalizedEmail} THEN ${user.emailVerified} ELSE false END`,
 					updatedAt: new Date()
 				})
 				.where(eq(user.id, id));

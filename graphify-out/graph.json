@@ -29472,6 +29472,15 @@
       "_origin": "ast"
     },
     {
+      "id": "changeset_bright_emails_reset",
+      "label": "bright-emails-reset.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "source_file": ".changeset/bright-emails-reset.md",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
       "id": "changeset_focused_design_check",
       "label": "focused-design-check.md",
       "file_type": "document",
@@ -71048,7 +71057,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/routes/(app)/admin/users/page.server.test.ts",
-      "source_location": "L51",
+      "source_location": "L52",
       "weight": 1,
       "_origin": "ast"
     },
@@ -71060,7 +71069,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/routes/(app)/admin/users/page.server.test.ts",
-      "source_location": "L54",
+      "source_location": "L55",
       "weight": 1,
       "_origin": "ast"
     },
@@ -71072,7 +71081,7 @@
       "deferred": true,
       "confidence": "EXTRACTED",
       "source_file": "packages/svforge/templates/dashboard/src/routes/(app)/admin/users/page.server.test.ts",
-      "source_location": "L108",
+      "source_location": "L145",
       "weight": 1,
       "_origin": "ast"
     },
