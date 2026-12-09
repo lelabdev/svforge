@@ -254,6 +254,12 @@ export async function upgrade(
 			reason: 'A custom Skeleton theme is configured in .svforge.json — preserving it instead of restoring the scaffold theme.',
 			forgetBaseline: true
 		});
+		for (const manifestPath of ['/routes/layout.css', '/app.html']) {
+			exclusions.push({
+				manifestPath,
+				reason: 'A custom Skeleton theme is configured in .svforge.json — preserving the consumer theme wiring.'
+			});
+		}
 	}
 
 	const fromVersion = tracking[moduleName]?.version ?? null;
