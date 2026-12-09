@@ -1,6 +1,6 @@
 import { db } from '#lib/server/db/index.js';
 import { user, session } from '#lib/server/db/schema.js';
-import { desc, eq, sql } from 'drizzle-orm';
+import { desc, eq, ilike, or, sql } from 'drizzle-orm';
 import { fail, redirect, error, type Actions } from '@sveltejs/kit';
 import { isAdmin } from '#lib/server/admin.js';
 import { createCredentialUser, DuplicateEmailError } from '#lib/server/admin-users.js';
@@ -31,12 +31,18 @@ async function requireAdmin(event: RequestEvent): Promise<string> {
 	return event.locals.user.id;
 }
 
-export const load: PageServerLoad = async ({ locals }) => {
+const PAGE_SIZE = 50;
+
+export const load: PageServerLoad = async ({ locals, url }) => {
 	if (!locals.user || !(await isAdmin(locals.user.id))) {
 		throw redirect(302, '/login');
 	}
 
-	const users = await db
+	const search = (url.searchParams.get('q') ?? '').trim().slice(0, 200);
+	const requestedPage = Number.parseInt(url.searchParams.get('page') ?? '1', 10);
+	const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
+	const filters = search ? or(ilike(user.name, `%${search}%`), ilike(user.email, `%${search}%`)) : undefined;
+	const rows = await db
 		.select({
 			id: user.id,
 			name: user.name,
@@ -47,9 +53,12 @@ export const load: PageServerLoad = async ({ locals }) => {
 			createdAt: user.createdAt
 		})
 		.from(user)
-		.orderBy(desc(user.createdAt));
+		.where(filters)
+		.orderBy(desc(user.createdAt), desc(user.id))
+		.limit(PAGE_SIZE + 1)
+		.offset((page - 1) * PAGE_SIZE);
 
-	return { users };
+	return { users: rows.slice(0, PAGE_SIZE), search, page, hasNextPage: rows.length > PAGE_SIZE };
 };
 
 /**

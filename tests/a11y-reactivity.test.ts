@@ -89,9 +89,9 @@ describe('Svelte accessibility and reactivity (#176)', () => {
 		});
 
 		it('keeps all user mutations as enhanced SvelteKit POST forms', () => {
-			expect(source).toMatch(/action=\{modal === 'create' \? '\?\/create' : '\?\/update'\}[\s\S]*?use:enhance=\{submitEnhance\}/);
-			expect(source).toMatch(/action="\?\/invite" use:enhance=\{submitEnhance\}/);
-			expect(source).toMatch(/action="\?\/toggleStatus" use:enhance=\{submitEnhance\}/);
+			expect(source).toMatch(/action=\{actionHref\(modal === 'create' \? 'create' : 'update'\)\}[\s\S]*?use:enhance=\{submitEnhance\}/);
+			expect(source).toMatch(/action=\{actionHref\('invite'\)\} use:enhance=\{submitEnhance\}/);
+			expect(source).toMatch(/action=\{actionHref\('toggleStatus'\)\} use:enhance=\{submitEnhance\}/);
 		});
 	});
 });

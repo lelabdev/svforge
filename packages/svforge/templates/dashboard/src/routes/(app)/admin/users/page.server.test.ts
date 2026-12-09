@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { userActionHref } from './action-url.js';
 
 // Mock the server modules
 vi.mock('#lib/server/db/index.js', () => {
@@ -7,7 +8,8 @@ vi.mock('#lib/server/db/index.js', () => {
 		from: vi.fn(() => mockQuery),
 		where: vi.fn(() => mockQuery),
 		limit: vi.fn(() => []),
-		orderBy: vi.fn(() => []),
+		offset: vi.fn(() => []),
+		orderBy: vi.fn(() => mockQuery),
 		insert: vi.fn(() => ({ values: vi.fn() })),
 		update: vi.fn(() => ({ set: vi.fn(() => ({ where: vi.fn() })) })),
 		delete: vi.fn(() => ({ where: vi.fn() })),
@@ -20,7 +22,7 @@ vi.mock('#lib/server/db/index.js', () => {
 });
 
 vi.mock('#lib/server/db/schema.js', () => ({
-	user: { id: 'id', email: 'email', name: 'name', emailVerified: 'emailVerified', disabled: 'disabled' },
+	user: { id: 'id', email: 'email', name: 'name', emailVerified: 'emailVerified', disabled: 'disabled', createdAt: 'createdAt' },
 	account: { userId: 'userId' },
 	session: { userId: 'userId' }
 }));
@@ -34,8 +36,10 @@ vi.mock('better-auth/crypto', () => ({
 }));
 
 vi.mock('drizzle-orm', () => ({
-	desc: vi.fn(),
+	desc: vi.fn((column: unknown) => ({ direction: 'desc', column })),
 	eq: vi.fn(),
+	ilike: vi.fn((column: unknown, pattern: string) => ({ column, pattern })),
+	or: vi.fn((...conditions: unknown[]) => conditions),
 	sql: vi.fn((strings: TemplateStringsArray, ...values: unknown[]) => ({ strings: [...strings], values }))
 }));
 
@@ -43,6 +47,138 @@ vi.mock('drizzle-orm', () => ({
  * Tests for the admin users page server — authorization, validation,
  * and user management actions.
  */
+function createDirectoryQuery(rows: Array<{ id: string; name: string; email: string; createdAt: Date }>) {
+	let matchingRows = [...rows];
+	let pageSize = rows.length;
+	const offset = vi.fn((start: number) => matchingRows.slice(start, start + pageSize));
+	const limit = vi.fn((size: number) => {
+		pageSize = size;
+		return { offset };
+	});
+	const orderBy = vi.fn((...orders: Array<{ direction: string; column: string }>) => {
+		matchingRows.sort((left, right) => {
+			for (const order of orders) {
+				const comparison = left[order.column as 'id' | 'name' | 'email' | 'createdAt'] < right[order.column as 'id' | 'name' | 'email' | 'createdAt'] ? -1 :
+					left[order.column as 'id' | 'name' | 'email' | 'createdAt'] > right[order.column as 'id' | 'name' | 'email' | 'createdAt'] ? 1 : 0;
+				if (comparison) return order.direction === 'desc' ? -comparison : comparison;
+			}
+			return 0;
+		});
+		return { limit };
+	});
+	const where = vi.fn((conditions?: Array<{ column: string; pattern: string }>) => {
+		if (conditions) {
+			matchingRows = matchingRows.filter((row) => conditions.some(({ column, pattern }) => {
+				const value = row[column as 'name' | 'email'];
+				return value.toLowerCase().includes(pattern.slice(1, -1).toLowerCase());
+			}));
+		}
+		return { orderBy };
+	});
+	const from = vi.fn(() => ({ where }));
+	return { query: { from }, offset, limit, orderBy, where };
+}
+
+const directoryRows = Array.from({ length: 152 }, (_, index) => ({
+	id: `user-${String(index).padStart(3, '0')}`,
+	name: index === 0 ? 'Needle match' : `User ${index}`,
+	email: index === 0 ? 'needle@example.com' : `user${index}@example.com`,
+	createdAt: new Date(Date.UTC(2026, 0, Math.floor(index / 2)))
+}));
+
+describe('admin users +page.server — pagination and search', () => {
+	beforeEach(() => vi.clearAllMocks());
+
+	it('returns coherent page one and page two with stable ordering for tied timestamps', async () => {
+		const { isAdmin } = await import('#lib/server/admin.js');
+		vi.mocked(isAdmin).mockResolvedValue(true);
+		const { db } = await import('#lib/server/db/index.js');
+		const { user } = await import('#lib/server/db/schema.js');
+		const { desc } = await import('drizzle-orm');
+		const first = createDirectoryQuery(directoryRows);
+		(db.select as any).mockReturnValueOnce(first.query);
+		const mod = await import('./+page.server');
+		const pageOne = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users') } as any);
+		if (!pageOne) throw new Error('Expected first-page data');
+		expect(pageOne.users.map((row: { id: string }) => row.id)).toEqual(Array.from({ length: 50 }, (_, index) => `user-${String(151 - index).padStart(3, '0')}`));
+		expect(pageOne.hasNextPage).toBe(true);
+		expect(first.limit).toHaveBeenCalledWith(51);
+		expect(first.orderBy).toHaveBeenCalledWith(desc(user.createdAt), desc(user.id));
+
+		const second = createDirectoryQuery(directoryRows);
+		(db.select as any).mockReturnValueOnce(second.query);
+		const pageTwo = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users?page=2') } as any);
+		if (!pageTwo) throw new Error('Expected second-page data');
+		expect(pageTwo.users.map((row: { id: string }) => row.id)).toEqual(Array.from({ length: 50 }, (_, index) => `user-${String(101 - index).padStart(3, '0')}`));
+		expect(pageTwo.page).toBe(2);
+		expect(pageTwo.hasNextPage).toBe(true);
+		expect(second.limit).toHaveBeenCalledWith(51);
+		expect(second.offset).toHaveBeenCalledWith(50);
+	});
+
+	it('finds a unique match beyond unfiltered page one and returns no rows for an absent match', async () => {
+		const { isAdmin } = await import('#lib/server/admin.js');
+		vi.mocked(isAdmin).mockResolvedValue(true);
+		const { db } = await import('#lib/server/db/index.js');
+		const { user } = await import('#lib/server/db/schema.js');
+		const { ilike, or } = await import('drizzle-orm');
+		const searchQuery = createDirectoryQuery(directoryRows);
+		(db.select as any).mockReturnValueOnce(searchQuery.query);
+		const mod = await import('./+page.server');
+		const searchResult = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users?q=needle') } as any);
+		if (!searchResult) throw new Error('Expected search results');
+		expect(searchResult.users.map((row: { id: string }) => row.id)).toEqual(['user-000']);
+		expect(searchResult.page).toBe(1);
+		expect(ilike).toHaveBeenCalledWith(user.name, '%needle%');
+		expect(ilike).toHaveBeenCalledWith(user.email, '%needle%');
+		expect(or).toHaveBeenCalled();
+		expect(searchQuery.offset).toHaveBeenCalledWith(0);
+
+		const noMatchQuery = createDirectoryQuery(directoryRows);
+		(db.select as any).mockReturnValueOnce(noMatchQuery.query);
+		const noMatch = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users?q=missing') } as any);
+		if (!noMatch) throw new Error('Expected empty search result');
+		expect(noMatch.users).toEqual([]);
+		expect(noMatch.hasNextPage).toBe(false);
+	});
+
+	it('defaults an invalid page to one', async () => {
+		const { isAdmin } = await import('#lib/server/admin.js');
+		vi.mocked(isAdmin).mockResolvedValue(true);
+		const { db } = await import('#lib/server/db/index.js');
+		const invalidPage = createDirectoryQuery([]);
+		(db.select as any).mockReturnValueOnce(invalidPage.query);
+		const mod = await import('./+page.server');
+		const result = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users?page=-1') } as any);
+		if (!result) throw new Error('Expected page data');
+		expect(result).toMatchObject({ users: [], page: 1, hasNextPage: false });
+		expect(invalidPage.offset).toHaveBeenCalledWith(0);
+	});
+});
+describe('admin users action URLs', () => {
+	it('uses the slash-prefixed named action key without a query', () => {
+		const actionUrl = new URL(userActionHref(new URL('http://test/admin/users'), 'create'), 'http://test/admin/users');
+		expect(actionUrl.searchParams.has('/create')).toBe(true);
+	});
+
+	it('preserves encoded search and page after the named action key', () => {
+		const currentUrl = new URL('http://test/admin/users?q=Jean+Dupont%26admin&page=2');
+		const actionUrl = new URL(userActionHref(currentUrl, 'toggleStatus'), currentUrl);
+		expect(actionUrl.searchParams.get('/toggleStatus')).toBe('');
+		expect(actionUrl.searchParams.get('q')).toBe('Jean Dupont&admin');
+		expect(actionUrl.searchParams.get('page')).toBe('2');
+	});
+
+	it('replaces a prior named-action key on the next native POST', () => {
+		const currentUrl = new URL('http://test/admin/users?/toggleStatus&q=needle&page=2');
+		const actionUrl = new URL(userActionHref(currentUrl, 'update'), currentUrl);
+		expect(actionUrl.searchParams.has('/update')).toBe(true);
+		expect(actionUrl.searchParams.has('/toggleStatus')).toBe(false);
+		expect(actionUrl.searchParams.get('q')).toBe('needle');
+		expect(actionUrl.searchParams.get('page')).toBe('2');
+	});
+});
+
 describe('admin users +page.server — authorization', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();
