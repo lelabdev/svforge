@@ -1,5 +1,17 @@
 # @svforge/addon-kit
 
+## 2.2.3
+
+### Patch Changes
+
+- [#728](https://github.com/lelabdev/svforge/pull/728) [`9b1b420`](https://github.com/lelabdev/svforge/commit/9b1b420f4ba24cbe709e72222488f4c8d161665b) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Share one exact-copy component checker between the CLI and scaffolded `check:design` command, remove heuristic diagnostics and redundant build/lint integrations, and safely retire legacy integrations during Base and Dashboard upgrades while preserving customized configurations.
+
+- [#726](https://github.com/lelabdev/svforge/pull/726) [`c3f7689`](https://github.com/lelabdev/svforge/commit/c3f7689ef18ea43c318b241c5da23d7f8e43fa62) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Preserve upgrade recovery backups when rollback is incomplete, report paths requiring restoration, and fail the CLI command when an upgrade cannot be applied.
+
+- [#753](https://github.com/lelabdev/svforge/pull/753) [`2e6520d`](https://github.com/lelabdev/svforge/commit/2e6520d4e612d2bc5a38e3abd6c57d62bca5722c) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Add an optional OAuth-protected server-side MCP addon for SvelteKit, and publish its module capability, deployment and upgrade metadata.
+
+- [#762](https://github.com/lelabdev/svforge/pull/762) [`682d356`](https://github.com/lelabdev/svforge/commit/682d35633affdb6ddade3da42b3239ca1595b87e) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Respect explicitly configured custom Skeleton themes during Base and Dashboard upgrades, and retire the scaffold theme's obsolete generated baseline.
+
 ## 2.2.2
 
 ### Patch Changes

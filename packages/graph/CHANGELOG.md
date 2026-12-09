@@ -1,5 +1,13 @@
 # @svforge/graph
 
+## 2.3.1
+
+### Patch Changes
+
+- [#759](https://github.com/lelabdev/svforge/pull/759) [`44a1265`](https://github.com/lelabdev/svforge/commit/44a12656412ceaeb88c42bae2888b97bb7ab49c3) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use the active Skeleton theme's surface colors and base typography for graph links and labels, updating the canvas when theme attributes change.
+
+- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.
+
 ## 2.3.0
 
 ### Minor Changes

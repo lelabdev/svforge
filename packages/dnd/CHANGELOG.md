@@ -1,5 +1,13 @@
 # @svforge/dnd
 
+## 2.3.1
+
+### Patch Changes
+
+- [#758](https://github.com/lelabdev/svforge/pull/758) [`33fc9ba`](https://github.com/lelabdev/svforge/commit/33fc9ba7b9f139eda2aa8ce8c2d5bf2c943103a2) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Honor DnD before/after drop positions and enable built-in keyboard reordering in the showcase.
+
+- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.
+
 ## 2.3.0
 
 ### Minor Changes
