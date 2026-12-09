@@ -113,6 +113,67 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 		expect(BASE_RECIPE.rootPaths).toEqual(expect.arrayContaining(Object.keys(baseRootFiles)));
 	});
 
+	it('preserves custom Skeleton theme files and wiring, including with --force (#736)', async () => {
+		for (const recipe of [BASE_RECIPE, DASHBOARD_RECIPE]) {
+			for (const force of [false, true]) {
+				const root = mkdtempSync(join(tmpdir(), `sf-custom-theme-${recipe.id}-${force ? 'force' : 'normal'}-`));
+				try {
+					writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'custom-theme-app', private: true, scripts: {} }, null, 2));
+					seedLegacyScaffold(root, recipe);
+					const themePath = 'src/lib/styles/svelteforge-theme.css';
+					const themeAbsolutePath = join(root, themePath);
+					const scaffoldLayoutChecksum = sha256(readFileSync(join(root, 'src/routes/layout.css'), 'utf8'));
+					const scaffoldAppHtmlChecksum = sha256(readFileSync(join(root, 'src/app.html'), 'utf8'));
+					rmSync(themeAbsolutePath);
+					const productThemePath = 'src/lib/styles/product-theme.css';
+					const productTheme = '[data-theme=\'denden\'] { --color-primary-500: oklch(0.5 0.2 240); }\\n';
+					writeFileSync(join(root, productThemePath), productTheme);
+					const customLayout = readFileSync(join(root, 'src/routes/layout.css'), 'utf8').replace(
+						"@import '../lib/styles/svelteforge-theme.css';",
+						"@import '../lib/styles/product-theme.css';"
+					);
+					const customAppHtml = readFileSync(join(root, 'src/app.html'), 'utf8').replace('data-theme="svelteForge"', 'data-theme="denden"');
+					const unrelatedPath = 'src/routes/+page.svelte';
+					const unrelatedCustomContent = `${readFileSync(join(root, unrelatedPath), 'utf8')}\n<!-- consumer customization -->\n`;
+					writeFileSync(join(root, 'src/routes/layout.css'), customLayout);
+					writeFileSync(join(root, 'src/app.html'), customAppHtml);
+					writeFileSync(join(root, unrelatedPath), unrelatedCustomContent);
+					const manifest = { patterns: { 'Skeleton theme': productThemePath } };
+					writeFileSync(join(root, '.svforge.json'), JSON.stringify(manifest, null, 2));
+
+					const result = await upgrade(recipe.id, root, { force });
+					expect(existsSync(themeAbsolutePath)).toBe(false);
+					expect(readFileSync(join(root, productThemePath), 'utf8')).toBe(productTheme);
+					expect(readFileSync(join(root, 'src/routes/layout.css'), 'utf8')).toBe(customLayout);
+					expect(readFileSync(join(root, 'src/app.html'), 'utf8')).toBe(customAppHtml);
+					expect(result.operations.find((operation) => operation.path === unrelatedPath)?.resolution).toBe(force ? 'apply' : 'conflict');
+					expect(readFileSync(join(root, unrelatedPath), 'utf8')).toBe(force
+						? recipe.files['/routes/+page.svelte']
+						: unrelatedCustomContent);
+					expect(readFileSync(join(root, '.svforge.json'), 'utf8')).toContain(productThemePath);
+					for (const path of ['src/lib/styles/svelteforge-theme.css', 'src/routes/layout.css', 'src/app.html']) {
+						expect(result.operations.find((operation) => operation.path === path)?.resolution).toBe('skipped');
+					}
+					const tracking = JSON.parse(readFileSync(join(root, TRACKING_FILE), 'utf8'));
+					expect(tracking[recipe.id].fileChecksums[themePath]).toBeUndefined();
+					expect(tracking[recipe.id].fileChecksums['src/routes/layout.css']).toBe(scaffoldLayoutChecksum);
+					expect(tracking[recipe.id].fileChecksums['src/app.html']).toBe(scaffoldAppHtmlChecksum);
+				} finally {
+					rmSync(root, { recursive: true, force: true });
+				}
+			}
+		}
+	});
+
+	it('continues to deliver and track the default Skeleton theme without custom project metadata', async () => {
+		const themePath = 'src/lib/styles/svelteforge-theme.css';
+		const result = await upgrade('base', project);
+		expect(existsSync(join(project, themePath))).toBe(true);
+		expect(result.operations.find((operation) => operation.path === themePath)?.resolution).toBe('apply');
+		const tracking = JSON.parse(readFileSync(join(project, TRACKING_FILE), 'utf8'));
+		expect(tracking.base.fileChecksums[themePath]).toBe(sha256(readFileSync(join(project, themePath), 'utf8')));
+	});
+
 	it('retires previous Base and Dashboard checker integrations from their tracked root paths', async () => {
 		for (const recipe of [BASE_RECIPE, DASHBOARD_RECIPE]) {
 			const root = mkdtempSync(join(tmpdir(), `sf-retire-${recipe.id}-`));

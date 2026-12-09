@@ -22,7 +22,7 @@
  * share the exact same protocol (extraction at prebuild → module-recipes.ts).
  */
 
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { baseFiles, dashboardFiles, baseRootFiles, dashboardRootFiles } from './templates';
 import { BASE_ROOT_PATHS, DASHBOARD_ROOT_PATHS } from './destinations';
 import { MODULE_RECIPE_DATA } from './module-recipes';
@@ -239,12 +239,25 @@ export async function upgrade(
 	// Profile gating (#186): the playwright files are only delivered to a
 	// project that actually has @playwright/test — a vitest project keeps its
 	// profile, the files appear as skipped in the plan.
-	const exclusions: { manifestPath: string; reason: string }[] = [];
+	const exclusions: { manifestPath: string; reason: string; forgetBaseline?: boolean }[] = [];
 	if (moduleName === 'dashboard' && !hasPlaywright(projectRoot)) {
 		for (const manifestPath of PLAYWRIGHT_MANIFEST_PATHS) {
 			exclusions.push({
 				manifestPath,
 				reason: 'Playwright testing profile not installed (#186) — file not delivered.'
+			});
+		}
+	}
+	if ((moduleName === 'base' || moduleName === 'dashboard') && hasCustomSkeletonTheme(projectRoot)) {
+		exclusions.push({
+			manifestPath: '/lib/styles/svelteforge-theme.css',
+			reason: 'A custom Skeleton theme is configured in .svforge.json — preserving it instead of restoring the scaffold theme.',
+			forgetBaseline: true
+		});
+		for (const manifestPath of ['/routes/layout.css', '/app.html']) {
+			exclusions.push({
+				manifestPath,
+				reason: 'A custom Skeleton theme is configured in .svforge.json — preserving the consumer theme wiring.'
 			});
 		}
 	}
@@ -270,6 +283,25 @@ export async function upgrade(
  * tests: the read is containment-guarded (#386) — a symlinked manifest must
  * be REFUSED (false), never followed outside the project root.
  */
+const DEFAULT_SKELETON_THEME = 'src/lib/styles/svelteforge-theme.css';
+
+/** A custom configured Skeleton theme means the scaffold-owned theme is no longer ours to restore. */
+function hasCustomSkeletonTheme(projectRoot: string): boolean {
+	const manifestPath = safeProjectPath(projectRoot, '.svforge.json', 'SVForge manifest');
+	if (!existsSync(manifestPath)) return false;
+	let manifest: unknown;
+	try {
+		manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+	} catch {
+		return false;
+	}
+	if (!manifest || typeof manifest !== 'object') return false;
+	const patterns = (manifest as { patterns?: unknown }).patterns;
+	if (!patterns || typeof patterns !== 'object') return false;
+	const theme = (patterns as Record<string, unknown>)['Skeleton theme'];
+	return typeof theme === 'string' && theme.trim() !== '' && theme !== DEFAULT_SKELETON_THEME;
+}
+
 export function hasPlaywright(projectRoot: string): boolean {
 	try {
 		// Containment-checked like every other project manifest read (#386):

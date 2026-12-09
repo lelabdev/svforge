@@ -350,6 +350,8 @@ export interface PlannedOperation {
 	script?: { name: string; command: string | null; previous?: string };
 	jsonTransform?: { file: string; keys: string[] };
 	textMigration?: { replacements: readonly { from: string; to: string }[] };
+	/** Remove a retired/excluded file's generated baseline without touching its content. */
+	forgetBaseline?: boolean;
 }
 
 export interface UpgradePlan {
@@ -366,7 +368,7 @@ export interface PlanOptions {
 	tracking?: TrackingFile;
 	/** Manifest paths excluded from the plan with a reason (e.g. the
 	 *  playwright profile on a vitest project). */
-	exclusions?: readonly { manifestPath: string; reason: string }[];
+	exclusions?: readonly { manifestPath: string; reason: string; forgetBaseline?: boolean }[];
 }
 
 /** Read package.json as data. Throws a readable error when absent/invalid. */
@@ -499,7 +501,14 @@ export function planUpgrade(recipe: UpgradeRecipe, projectRoot: string, options:
 		claim(dest, 'file');
 		const excludeReason = excluded.get(manifestPath);
 		if (excludeReason) {
-			operations.push({ action: 'add', path: dest, resolution: 'skipped', reason: excludeReason });
+			const exclusion = options.exclusions?.find((item) => item.manifestPath === manifestPath);
+			operations.push({
+				action: 'add',
+				path: dest,
+				resolution: 'skipped',
+				reason: excludeReason,
+				...(exclusion?.forgetBaseline ? { forgetBaseline: true } : {})
+			});
 			continue;
 		}
 		const full = safeProjectPath(projectRoot, dest, `recipe "${recipe.id}" file`);
@@ -966,8 +975,9 @@ export function applyPlan(recipe: UpgradeRecipe, plan: UpgradePlan, projectRoot:
 		// identical files (#327): a standalone module's first upgrade finds its
 		// files unchanged and must still baseline them, or every later upgrade
 		// would treat them as user modifications (#283). Skipped and conflicted
-		// paths keep their previous baseline (or none).
+		// paths keep their previous baseline unless explicitly retired.
 		for (const op of plan.operations) {
+			if (op.forgetBaseline) delete checksums[op.path];
 			if (op.action === 'add' || op.action === 'modify') {
 				if (op.resolution !== 'apply' && op.resolution !== 'unchanged') continue;
 				const manifestPath = Object.keys(recipe.files).find((p) => resolveDestination(p, recipe.rootPaths) === op.path);
