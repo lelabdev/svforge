@@ -344,7 +344,7 @@
     "semantic_hash": ""
   },
   "packages/realtime/templates/src/lib/realtime/client.ts": {
-    "ast_hash": "dc64d9c55f325b5e4d018b537bbdf3e5",
+    "ast_hash": "00c5edab958050affbe16bb5e4cddbe5",
     "semantic_hash": ""
   },
   "packages/realtime/templates/src/lib/server/realtime/hub.ts": {
@@ -1192,7 +1192,7 @@
     "semantic_hash": ""
   },
   "tests/realtime.test.ts": {
-    "ast_hash": "22f24d2f53f604ed62c41e8842bc4f14",
+    "ast_hash": "4ec8d10dcd38a7104df9a93b6a9d976f",
     "semantic_hash": ""
   },
   "tests/release-plan.test.ts": {
@@ -2353,6 +2353,14 @@
   },
   ".changeset/tidy-invitation-renewal.md": {
     "ast_hash": "8d7654d12c8a6ac7761561dd4b788b5b",
+    "semantic_hash": ""
+  },
+  ".changeset/bright-channels-reconnect.md": {
+    "ast_hash": "3a5372aff7ff006b2c8c465a413621a9",
+    "semantic_hash": ""
+  },
+  ".changeset/silent-socks-realtime.md": {
+    "ast_hash": "864344d63feee5a3834da8819cd54025",
     "semantic_hash": ""
   }
 }

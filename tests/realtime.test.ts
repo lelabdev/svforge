@@ -289,6 +289,81 @@ describe('realtime module (#229/#264)', () => {
 		await cleanup();
 	});
 
+	it('sends pending subscriptions on first open even when reconnect resubscription is disabled', async () => {
+		const { wss, port } = await startWss();
+		const received: Array<{ type: string; channel?: string }> = [];
+		wss.on('connection', (ws) => ws.on('message', (d) => received.push(JSON.parse(String(d)))));
+		const { createRealtimeClient } = await import(clientPath);
+		const client = createRealtimeClient(`ws://127.0.0.1:${port}/api/realtime`, { resubscribe: false });
+		client.subscribe('initial', 'event', () => {});
+		await waitFor(() => received.some((m) => m.type === 'subscribe' && m.channel === 'initial'));
+		client.close();
+		wss.close();
+	});
+
+	it('resubscribes pending channels by default but not when disabled', async () => {
+		for (const resubscribe of [true, false]) {
+			const { wss, port } = await startWss();
+			const received: Array<{ type: string; channel?: string }> = [];
+			let connections = 0;
+			wss.on('connection', (ws) => {
+				connections++;
+				ws.on('message', (d) => received.push(JSON.parse(String(d))));
+			});
+			const { createRealtimeClient } = await import(clientPath);
+			const client = createRealtimeClient(`ws://127.0.0.1:${port}/api/realtime`, { backoffMs: 10, maxBackoffMs: 30, resubscribe });
+			client.subscribe('channel', 'event', () => {});
+			await waitFor(() => received.filter((m) => m.type === 'subscribe').length === 1);
+			for (const ws of wss.clients) ws.close();
+			await waitFor(() => connections >= 2);
+			await delay(60);
+			expect(received.filter((m) => m.type === 'subscribe' && m.channel === 'channel')).toHaveLength(resubscribe ? 2 : 1);
+			client.close();
+			wss.close();
+		}
+	});
+
+	it('tracks duplicate handler registrations and stale disposers independently', async () => {
+		const { wss, port } = await startWss();
+		const received: Array<{ type: string; channel?: string }> = [];
+		wss.on('connection', (ws) => ws.on('message', (d) => received.push(JSON.parse(String(d)))));
+		const { createRealtimeClient } = await import(clientPath);
+		const client = createRealtimeClient(`ws://127.0.0.1:${port}/api/realtime`);
+		let calls = 0;
+		const handler = () => calls++;
+		const disposeFirst = client.subscribe('duplicate', 'event', handler);
+		const disposeSecond = client.subscribe('duplicate', 'event', handler);
+		await waitFor(() => received.filter((m) => m.type === 'subscribe').length === 1);
+		disposeFirst();
+		client.unsubscribe('duplicate');
+		client.subscribe('duplicate', 'event', handler);
+		disposeSecond();
+		for (const ws of wss.clients) ws.send(JSON.stringify({ type: 'event', channel: 'duplicate', event: 'event', payload: {} }));
+		await delay(30);
+		expect(calls).toBe(1);
+		client.close();
+		wss.close();
+	});
+
+	it('unsubscribe removes only the exact channel, including colon-bearing names', async () => {
+		const { wss, port } = await startWss();
+		const { createRealtimeClient } = await import(clientPath);
+		const client = createRealtimeClient(`ws://127.0.0.1:${port}/api/realtime`);
+		let prefixCalls = 0;
+		let exactCalls = 0;
+		client.subscribe('org', '1:updated', () => prefixCalls++);
+		client.subscribe('org:1', 'updated', () => exactCalls++);
+		await waitFor(() => [...wss.clients].some((ws) => ws.readyState === WsWebSocket.OPEN));
+		await delay(50);
+		client.unsubscribe('org');
+		for (const ws of wss.clients) ws.send(JSON.stringify({ type: 'event', channel: 'org:1', event: 'updated', payload: {} }));
+		await delay(30);
+		expect(prefixCalls).toBe(0);
+		expect(exactCalls).toBe(1);
+		client.close();
+		wss.close();
+	});
+
 	it('after reconnect, a channel whose handler was removed is not resubscribed', async () => {
 		const { wss, port } = await startWss();
 		const received: Array<{ type: string; channel?: string }> = [];

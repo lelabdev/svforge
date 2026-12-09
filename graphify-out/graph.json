@@ -6937,11 +6937,21 @@
       "_origin": "ast"
     },
     {
+      "id": "packages_realtime_templates_src_lib_realtime_client_handlerregistration",
+      "label": "HandlerRegistration",
+      "file_type": "code",
+      "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
+      "source_location": "L28",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast"
+    },
+    {
       "id": "packages_realtime_templates_src_lib_realtime_client_createrealtimeclient",
       "label": "createRealtimeClient()",
       "file_type": "code",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "_callable": true,
       "_origin": "ast"
     },
@@ -6950,7 +6960,7 @@
       "label": "sendSubscribe()",
       "file_type": "code",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L40",
+      "source_location": "L42",
       "_callable": true,
       "_origin": "ast"
     },
@@ -6959,7 +6969,7 @@
       "label": "sendUnsubscribe()",
       "file_type": "code",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L49",
+      "source_location": "L51",
       "_callable": true,
       "_origin": "ast"
     },
@@ -6968,7 +6978,7 @@
       "label": "connect()",
       "file_type": "code",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L55",
+      "source_location": "L57",
       "_callable": true,
       "_origin": "ast"
     },
@@ -6977,7 +6987,7 @@
       "label": "subscribe()",
       "file_type": "code",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L91",
+      "source_location": "L96",
       "_callable": true,
       "_origin": "ast"
     },
@@ -6986,7 +6996,7 @@
       "label": "unsubscribe()",
       "file_type": "code",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L113",
+      "source_location": "L122",
       "_callable": true,
       "_origin": "ast"
     },
@@ -6995,7 +7005,7 @@
       "label": "close()",
       "file_type": "code",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L121",
+      "source_location": "L128",
       "_callable": true,
       "_origin": "ast"
     },
@@ -29228,6 +29238,15 @@
       "_origin": "ast"
     },
     {
+      "id": "changeset_bright_channels_reconnect",
+      "label": "bright-channels-reconnect.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "source_file": ".changeset/bright-channels-reconnect.md",
+      "source_location": "L1",
+      "_origin": "ast"
+    },
+    {
       "id": "changeset_bright_emails_reset",
       "label": "bright-emails-reset.md",
       "file_type": "document",
@@ -29308,6 +29327,18 @@
       "file_type": "document",
       "node_kind": "page",
       "source_file": ".changeset/safe-packages-upgrade.md",
+      "source_location": "L1",
+      "frontmatter": {
+        "svforge": "patch"
+      },
+      "_origin": "ast"
+    },
+    {
+      "id": "changeset_silent_socks_realtime",
+      "label": "silent-socks-realtime.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "source_file": ".changeset/silent-socks-realtime.md",
       "source_location": "L1",
       "frontmatter": {
         "svforge": "patch"
@@ -48754,11 +48785,21 @@
     },
     {
       "source": "packages_realtime_templates_src_lib_realtime_client",
+      "target": "packages_realtime_templates_src_lib_realtime_client_handlerregistration",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
+      "source_location": "L28",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_realtime_templates_src_lib_realtime_client",
       "target": "packages_realtime_templates_src_lib_realtime_client_createrealtimeclient",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L29",
+      "source_location": "L30",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48768,7 +48809,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L40",
+      "source_location": "L42",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48778,7 +48819,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L49",
+      "source_location": "L51",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48788,7 +48829,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L55",
+      "source_location": "L57",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48798,7 +48839,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L91",
+      "source_location": "L96",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48808,7 +48849,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L113",
+      "source_location": "L122",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48818,7 +48859,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L121",
+      "source_location": "L128",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48829,7 +48870,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L129",
+      "source_location": "L136",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48841,7 +48882,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L131",
+      "source_location": "L138",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48853,7 +48894,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L131",
+      "source_location": "L138",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48865,7 +48906,7 @@
       "confidence": "INFERRED",
       "confidence_score": 0.85,
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L131",
+      "source_location": "L138",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48876,7 +48917,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L63",
+      "source_location": "L69",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48887,7 +48928,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L83",
+      "source_location": "L88",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48898,7 +48939,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L97",
+      "source_location": "L104",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48909,7 +48950,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L105",
+      "source_location": "L114",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48920,7 +48961,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L118",
+      "source_location": "L125",
       "weight": 1,
       "_origin": "ast"
     },
@@ -48931,7 +48972,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "packages/realtime/templates/src/lib/realtime/client.ts",
-      "source_location": "L124",
+      "source_location": "L131",
       "weight": 1,
       "_origin": "ast"
     },
