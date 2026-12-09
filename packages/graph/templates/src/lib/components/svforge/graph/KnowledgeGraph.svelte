@@ -48,6 +48,7 @@
 		linkHoverPrecision(precision: number): GraphInstance;
 		nodeVal(accessor: number | ((node: GraphNode) => number)): GraphInstance;
 		linkColor(accessor: string | ((link: GraphLink) => string)): GraphInstance;
+		refresh(): GraphInstance;
 		nodeCanvasObject(
 			draw: (node: PositionedGraphNode, context: CanvasRenderingContext2D, globalScale: number) => void
 		): GraphInstance;
@@ -181,26 +182,55 @@
 			graph.nodeVal(typeof nodeVal === 'function' ? nodeVal : () => nodeVal);
 		}
 
+		function themeValue(property: string, fallback: string): string {
+			const value = getComputedStyle(container!).getPropertyValue(property).trim();
+			return value || fallback;
+		}
+
+		function canvasColor(value: string): string {
+			const probe = document.createElement('span');
+			probe.style.position = 'absolute';
+			probe.style.visibility = 'hidden';
+			probe.style.color = value;
+			container!.append(probe);
+			const resolved = getComputedStyle(probe).color;
+			probe.remove();
+			return resolved;
+		}
+
+		let defaultLinkColor = '';
+		let labelBackground = '';
+		let labelForeground = '';
+		let labelFontFamily = 'sans-serif';
+		function updateThemeColors() {
+			const surface = themeValue('--color-surface-500', '#808080');
+			defaultLinkColor = canvasColor(`color-mix(in srgb, ${surface} 30%, transparent)`);
+			labelBackground = canvasColor(surface);
+			labelForeground = canvasColor(themeValue('--color-surface-contrast-500', 'CanvasText'));
+			labelFontFamily = themeValue('--typo-base--font-family', 'sans-serif');
+		}
+
 		if (linkColor) {
 			graph.linkColor(typeof linkColor === 'function' ? linkColor : () => linkColor);
 		} else {
-			graph.linkColor(() => 'rgba(128, 128, 128, 0.3)');
+			updateThemeColors();
+			graph.linkColor(() => defaultLinkColor);
 		}
 
 		if (showLabels) {
 			graph.nodeCanvasObject((node: PositionedGraphNode, ctx: CanvasRenderingContext2D, globalScale: number) => {
 				const label = getNodeLabel(node);
 				const fontSize = Math.max(12 / globalScale, 2);
-				ctx.font = `${fontSize}px Sans-Serif`;
+				ctx.font = `${fontSize}px ${labelFontFamily}`;
 				const textWidth = ctx.measureText(label).width;
 				const [x, y] = [node.x ?? 0, node.y ?? 0];
 
 				// Background for readability
-				ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+				ctx.fillStyle = labelBackground;
 				ctx.fillRect(x - textWidth / 2 - 2, y - fontSize / 2 - 1, textWidth + 4, fontSize + 2);
 
 				// Text
-				ctx.fillStyle = '#fff';
+				ctx.fillStyle = labelForeground;
 				ctx.textAlign = 'center';
 				ctx.textBaseline = 'middle';
 				ctx.fillText(label, x, y);
@@ -213,6 +243,16 @@
 		if (onLinkClick) graph.onLinkClick(onLinkClick);
 
 		graphInstance = graph;
+
+		// Theme attributes/tokens can change while the graph is mounted. Force a
+		// canvas redraw so settled graphs immediately pick up the new palette.
+		const themeObserver = new MutationObserver(() => {
+			if (!linkColor) updateThemeColors();
+			graph.refresh();
+		});
+		for (const element of [container, document.documentElement]) {
+			themeObserver.observe(element, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-mode', 'style'] });
+		}
 	});
 
 	// React to data changes
