@@ -14,7 +14,7 @@
 	let { title, description, children, footnote }: Props = $props();
 </script>
 
-<main class="grid min-h-dvh bg-surface-50-950 text-surface-950-50 lg:grid-cols-5">
+<main class="grid min-h-dvh text-surface-950-50 lg:grid-cols-5">
 	<aside class="hidden border-r border-surface-200-800 bg-surface-100-900 p-12 lg:col-span-2 lg:flex lg:flex-col lg:justify-between xl:p-16">
 		<Logo brandName={m.common_workspace()} />
 		<p class="max-w-sm text-3xl font-semibold leading-tight text-surface-950-50 xl:text-4xl">
