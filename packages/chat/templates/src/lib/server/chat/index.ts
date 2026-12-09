@@ -27,7 +27,7 @@ import { desc, eq, and, inArray, sql } from 'drizzle-orm';
 
 export class ChatAccessDeniedError extends Error {
 	constructor() {
-		super('Access denied');
+		super('Forbidden: you are not a participant of this conversation');
 		this.name = 'ChatAccessDeniedError';
 	}
 }
