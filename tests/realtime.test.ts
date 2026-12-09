@@ -323,6 +323,28 @@ describe('realtime module (#229/#264)', () => {
 		}
 	});
 
+	it('tracks duplicate handler registrations and stale disposers independently', async () => {
+		const { wss, port } = await startWss();
+		const received: Array<{ type: string; channel?: string }> = [];
+		wss.on('connection', (ws) => ws.on('message', (d) => received.push(JSON.parse(String(d)))));
+		const { createRealtimeClient } = await import(clientPath);
+		const client = createRealtimeClient(`ws://127.0.0.1:${port}/api/realtime`);
+		let calls = 0;
+		const handler = () => calls++;
+		const disposeFirst = client.subscribe('duplicate', 'event', handler);
+		const disposeSecond = client.subscribe('duplicate', 'event', handler);
+		await waitFor(() => received.filter((m) => m.type === 'subscribe').length === 1);
+		disposeFirst();
+		client.unsubscribe('duplicate');
+		client.subscribe('duplicate', 'event', handler);
+		disposeSecond();
+		for (const ws of wss.clients) ws.send(JSON.stringify({ type: 'event', channel: 'duplicate', event: 'event', payload: {} }));
+		await delay(30);
+		expect(calls).toBe(1);
+		client.close();
+		wss.close();
+	});
+
 	it('unsubscribe removes only the exact channel, including colon-bearing names', async () => {
 		const { wss, port } = await startWss();
 		const { createRealtimeClient } = await import(clientPath);

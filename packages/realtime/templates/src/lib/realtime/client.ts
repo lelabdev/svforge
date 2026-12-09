@@ -25,6 +25,7 @@ interface ClientOptions {
 }
 
 type Handler = (payload: unknown, event: string) => void;
+type HandlerRegistration = { handler: Handler };
 
 export function createRealtimeClient(url: string, options: ClientOptions = {}) {
 	const { backoffMs = 1000, maxBackoffMs = 30000, resubscribe = true } = options;
@@ -34,7 +35,7 @@ export function createRealtimeClient(url: string, options: ClientOptions = {}) {
 	let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
 	let closed = false;
 
-	const handlers = new Map<string, Map<string, Set<Handler>>>();
+	const handlers = new Map<string, Map<string, Set<HandlerRegistration>>>();
 	/** Channels with at least one handler — the only ones resubscribed on reconnect. */
 	const channelRefs = new Map<string, number>();
 
@@ -73,7 +74,7 @@ export function createRealtimeClient(url: string, options: ClientOptions = {}) {
 				const msg = JSON.parse(String(e.data));
 				if (msg.type !== 'event' || !msg.channel || !msg.event) return;
 				const set = handlers.get(msg.channel)?.get(msg.event);
-				if (set) for (const fn of set) fn(msg.payload, msg.event);
+				if (set) for (const registration of set) registration.handler(msg.payload, msg.event);
 			} catch {
 				// ignore malformed frames
 			}
@@ -96,14 +97,15 @@ export function createRealtimeClient(url: string, options: ClientOptions = {}) {
 		if (!handlers.has(channel)) handlers.set(channel, new Map());
 		const events = handlers.get(channel)!;
 		if (!events.has(event)) events.set(event, new Set());
-		events.get(event)!.add(handler as Handler);
+		const registration: HandlerRegistration = { handler: handler as Handler };
+		events.get(event)!.add(registration);
 		const refs = channelRefs.get(channel) ?? 0;
 		channelRefs.set(channel, refs + 1);
 		if (refs === 0) sendSubscribe(channel);
 		return () => {
 			const events = handlers.get(channel);
 			const set = events?.get(event);
-			if (!set?.delete(handler as Handler)) return;
+			if (!set?.delete(registration)) return;
 			if (set.size === 0) events!.delete(event);
 			if (events?.size === 0) handlers.delete(channel);
 			const remaining = (channelRefs.get(channel) ?? 1) - 1;
