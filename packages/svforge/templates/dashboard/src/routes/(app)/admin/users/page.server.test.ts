@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { userActionHref } from './action-url.js';
 
 // Mock the server modules
 vi.mock('#lib/server/db/index.js', () => {
@@ -6,7 +7,7 @@ vi.mock('#lib/server/db/index.js', () => {
 		select: vi.fn(() => mockQuery),
 		from: vi.fn(() => mockQuery),
 		where: vi.fn(() => mockQuery),
-		limit: vi.fn(() => mockQuery),
+		limit: vi.fn(() => []),
 		offset: vi.fn(() => []),
 		orderBy: vi.fn(() => mockQuery),
 		insert: vi.fn(() => ({ values: vi.fn() })),
@@ -65,6 +66,7 @@ describe('admin users +page.server — pagination and search', () => {
 
 		const mod = await import('./+page.server');
 		const result = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users?page=2') } as any);
+		if (!result) throw new Error('Expected paginated load data');
 
 		expect(result).toMatchObject({ page: 2, search: '', hasNextPage: true });
 		expect(result.users).toHaveLength(50);
@@ -89,6 +91,7 @@ describe('admin users +page.server — pagination and search', () => {
 		});
 		const mod = await import('./+page.server');
 		const result = await mod.load({ locals: { user: { id: 'admin1' } }, url: new URL('http://test/admin/users?q=needle&page=3') } as any);
+		if (!result) throw new Error('Expected search load data');
 
 		expect(result).toMatchObject({ users: [match], search: 'needle', page: 3, hasNextPage: false });
 		expect(ilike).toHaveBeenCalledWith(user.name, '%needle%');
@@ -111,6 +114,19 @@ describe('admin users +page.server — pagination and search', () => {
 		expect(offset).toHaveBeenCalledWith(0);
 	});
 });
+describe('admin users action URLs', () => {
+	it('preserves search and page for native named POST actions', () => {
+		const currentUrl = new URL('http://test/admin/users?q=needle&page=2');
+		const href = userActionHref(currentUrl, 'toggleStatus');
+		const actionUrl = new URL(href, currentUrl);
+
+		expect(actionUrl.pathname).toBe('/admin/users');
+		expect(actionUrl.searchParams.get('q')).toBe('needle');
+		expect(actionUrl.searchParams.get('page')).toBe('2');
+		expect(actionUrl.searchParams.has('?/toggleStatus')).toBe(true);
+	});
+});
+
 describe('admin users +page.server — authorization', () => {
 	beforeEach(() => {
 		vi.clearAllMocks();

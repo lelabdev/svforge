@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as m from '#lib/paraglide/messages.js';
 	import { enhance, type SubmitFunction } from '$app/forms';
+	import { SvelteURLSearchParams } from 'svelte/reactivity';
 	import { AvatarInitial, Card, Table } from '#lib/components/svforge/ui/index.js';
 	import { Badge, Button, Input } from '#lib/components/svforge/primitives/index.js';
 	import { Power, Pencil } from '#lib/icons/index.js';
@@ -26,7 +27,7 @@
 	}
 	let { users, currentUserId, onedit, onstatus, onverify, search, page, hasNextPage, actionHref }: Props = $props();
 	function pageHref(nextPage: number) {
-		const params = new URLSearchParams();
+		const params = new SvelteURLSearchParams();
 		if (search) params.set('q', search);
 		params.set('page', String(nextPage));
 		return `?${params.toString()}`;

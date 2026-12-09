@@ -9,13 +9,13 @@
 	import PageHeader from '#lib/components/svforge/layout/PageHeader.svelte';
 	import { UserPlus, EnvelopeSimple } from '#lib/icons/index.js';
 	import UserList from './_components/UserList.svelte';
+	import { userActionHref } from './action-url.js';
 
 	let { data }: { data: PageData } = $props();
 	let currentUserId = $derived(page.data.user?.id);
 
 	function actionHref(action: string) {
-		const query = page.url.searchParams.toString();
-		return `${query ? `?${query}&` : '?'}?/${action}`;
+		return userActionHref(page.url, action);
 	}
 
 	let feedback = $state<{ type: 'success' | 'error'; message: string } | null>(null);
