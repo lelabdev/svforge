@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	/**
@@ -120,6 +120,13 @@
 
 	let container: HTMLDivElement | undefined = $state();
 	let graphInstance: GraphInstance | undefined = $state();
+	let themeObserver: MutationObserver | undefined;
+	let destroyed = false;
+
+	onDestroy(() => {
+		destroyed = true;
+		themeObserver?.disconnect();
+	});
 
 	// Group-based default colors — theme tokens (design-system check #240):
 	// never raw hex inside svforge components.
@@ -160,6 +167,7 @@
 		const ForceGraph = (await import('force-graph')).default as unknown as () => (
 			container: HTMLElement
 		) => GraphInstance;
+		if (destroyed || !container) return;
 
 		const graph = ForceGraph()(container)
 			.graphData({ nodes: [...nodes], links: [...links] })
@@ -181,26 +189,59 @@
 			graph.nodeVal(typeof nodeVal === 'function' ? nodeVal : () => nodeVal);
 		}
 
+		function themeValue(property: string, fallback: string): string {
+			const value = getComputedStyle(container!).getPropertyValue(property).trim();
+			return value || fallback;
+		}
+
+		function canvasColor(value: string): string {
+			const probe = document.createElement('span');
+			probe.style.position = 'absolute';
+			probe.style.visibility = 'hidden';
+			probe.style.color = value;
+			container!.append(probe);
+			const resolved = getComputedStyle(probe).color;
+			probe.remove();
+			return resolved;
+		}
+
+		let defaultLinkColor = '';
+		let labelBackground = '';
+		let labelForeground = '';
+		let labelFontFamily = 'sans-serif';
+		function updateThemeColors() {
+			const styles = getComputedStyle(container!);
+			const darkMode =
+				styles.colorScheme === 'dark' ||
+				!!container!.closest('.dark, [data-mode="dark"], [data-theme="dark"]');
+			const surface = themeValue(darkMode ? '--color-surface-700' : '--color-surface-200', '#808080');
+			defaultLinkColor = canvasColor(`color-mix(in srgb, ${surface} 30%, transparent)`);
+			labelBackground = canvasColor(`color-mix(in srgb, ${surface} 60%, transparent)`);
+			labelForeground = canvasColor(themeValue(darkMode ? '--color-surface-contrast-700' : '--color-surface-contrast-200', 'CanvasText'));
+			labelFontFamily = themeValue('--typo-base--font-family', 'sans-serif');
+		}
+
+		updateThemeColors();
 		if (linkColor) {
 			graph.linkColor(typeof linkColor === 'function' ? linkColor : () => linkColor);
 		} else {
-			graph.linkColor(() => 'rgba(128, 128, 128, 0.3)');
+			graph.linkColor(() => defaultLinkColor);
 		}
 
 		if (showLabels) {
 			graph.nodeCanvasObject((node: PositionedGraphNode, ctx: CanvasRenderingContext2D, globalScale: number) => {
 				const label = getNodeLabel(node);
 				const fontSize = Math.max(12 / globalScale, 2);
-				ctx.font = `${fontSize}px Sans-Serif`;
+				ctx.font = `${fontSize}px ${labelFontFamily}`;
 				const textWidth = ctx.measureText(label).width;
 				const [x, y] = [node.x ?? 0, node.y ?? 0];
 
 				// Background for readability
-				ctx.fillStyle = 'rgba(0, 0, 0, 0.6)';
+				ctx.fillStyle = labelBackground;
 				ctx.fillRect(x - textWidth / 2 - 2, y - fontSize / 2 - 1, textWidth + 4, fontSize + 2);
 
 				// Text
-				ctx.fillStyle = '#fff';
+				ctx.fillStyle = labelForeground;
 				ctx.textAlign = 'center';
 				ctx.textBaseline = 'middle';
 				ctx.fillText(label, x, y);
@@ -213,6 +254,18 @@
 		if (onLinkClick) graph.onLinkClick(onLinkClick);
 
 		graphInstance = graph;
+
+		// Theme attributes/tokens can change while the graph is mounted. Force a
+		// canvas redraw so settled graphs immediately pick up the new palette.
+		themeObserver = new MutationObserver(() => {
+			updateThemeColors();
+			graph.linkColor(linkColor
+				? typeof linkColor === 'function' ? linkColor : () => linkColor
+				: () => defaultLinkColor);
+		});
+		for (let element: HTMLElement | null = container; element; element = element.parentElement) {
+			themeObserver.observe(element, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-mode', 'style'] });
+		}
 	});
 
 	// React to data changes
