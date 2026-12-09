@@ -4108,11 +4108,19 @@
       "_origin": "ast"
     },
     {
+      "id": "packages_chat_templates_src_lib_server_chat_chat_security_test_recordedinserts",
+      "label": "recordedInserts",
+      "file_type": "code",
+      "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
+      "source_location": "L19",
+      "_origin": "ast"
+    },
+    {
       "id": "packages_chat_templates_src_lib_server_chat_chat_security_test_get",
       "label": "get()",
       "file_type": "code",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L27",
+      "source_location": "L28",
       "_callable": true,
       "_origin": "ast"
     },
@@ -4121,7 +4129,7 @@
       "label": "A",
       "file_type": "code",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L71",
+      "source_location": "L74",
       "_origin": "ast"
     },
     {
@@ -4129,7 +4137,7 @@
       "label": "B",
       "file_type": "code",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L72",
+      "source_location": "L75",
       "_origin": "ast"
     },
     {
@@ -4137,7 +4145,7 @@
       "label": "OUTSIDER",
       "file_type": "code",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L73",
+      "source_location": "L76",
       "_origin": "ast"
     },
     {
@@ -29355,6 +29363,18 @@
       "_origin": "ast"
     },
     {
+      "id": "changeset_tidy_chats_read_batch",
+      "label": "tidy-chats-read-batch.md",
+      "file_type": "document",
+      "node_kind": "page",
+      "source_file": ".changeset/tidy-chats-read-batch.md",
+      "source_location": "L1",
+      "frontmatter": {
+        "svforge": "patch"
+      },
+      "_origin": "ast"
+    },
+    {
       "id": "changeset_tidy_favicons_shrink",
       "label": "tidy-favicons-shrink.md",
       "file_type": "document",
@@ -43942,11 +43962,21 @@
     },
     {
       "source": "packages_chat_templates_src_lib_server_chat_chat_security_test",
+      "target": "packages_chat_templates_src_lib_server_chat_chat_security_test_recordedinserts",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
+      "source_location": "L19",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "packages_chat_templates_src_lib_server_chat_chat_security_test",
       "target": "packages_chat_templates_src_lib_server_chat_chat_security_test_get",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L27",
+      "source_location": "L28",
       "weight": 1,
       "_origin": "ast"
     },
@@ -43957,7 +43987,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L59",
+      "source_location": "L62",
       "weight": 1,
       "_origin": "ast"
     },
@@ -43968,7 +43998,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L59",
+      "source_location": "L62",
       "weight": 1,
       "_origin": "ast"
     },
@@ -43979,7 +44009,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L60",
+      "source_location": "L63",
       "weight": 1,
       "_origin": "ast"
     },
@@ -43990,7 +44020,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L61",
+      "source_location": "L64",
       "weight": 1,
       "_origin": "ast"
     },
@@ -44001,7 +44031,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L61",
+      "source_location": "L64",
       "weight": 1,
       "_origin": "ast"
     },
@@ -44011,7 +44041,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L71",
+      "source_location": "L74",
       "weight": 1,
       "_origin": "ast"
     },
@@ -44021,7 +44051,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L72",
+      "source_location": "L75",
       "weight": 1,
       "_origin": "ast"
     },
@@ -44031,7 +44061,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "packages/chat/templates/src/lib/server/chat/chat-security.test.ts",
-      "source_location": "L73",
+      "source_location": "L76",
       "weight": 1,
       "_origin": "ast"
     },
