@@ -19957,98 +19957,11 @@
       "_origin": "ast"
     },
     {
-      "id": "scripts_affected_scope_artifact_patterns",
-      "label": "ARTIFACT_PATTERNS",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L359",
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_affected_scope_enumeration_patterns",
-      "label": "ENUMERATION_PATTERNS",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L367",
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_affected_scope_distrequirementsforsource",
-      "label": "distRequirementsForSource()",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L373",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_affected_scope_import_extensions",
-      "label": "IMPORT_EXTENSIONS",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L469",
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_affected_scope_localimportspecifiers",
-      "label": "localImportSpecifiers()",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L472",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_affected_scope_resolvelocalimport",
-      "label": "resolveLocalImport()",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L493",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_affected_scope_distrequirementsforfile",
-      "label": "distRequirementsForFile()",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L517",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_affected_scope_distinventory",
-      "label": "distInventory()",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L574",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_affected_scope_planbuildset",
-      "label": "planBuildSet()",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L604",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_affected_scope_partitionbuildset",
-      "label": "partitionBuildSet()",
-      "file_type": "code",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L640",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
       "id": "scripts_affected_scope_detectorfailurescope",
       "label": "detectorFailureScope()",
       "file_type": "code",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L670",
+      "source_location": "L343",
       "_callable": true,
       "_origin": "ast"
     },
@@ -20057,7 +19970,7 @@
       "label": "formatScope()",
       "file_type": "code",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L685",
+      "source_location": "L358",
       "_callable": true,
       "_origin": "ast"
     },
@@ -20066,7 +19979,7 @@
       "label": "parseArgs()",
       "file_type": "code",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L709",
+      "source_location": "L382",
       "_callable": true,
       "_origin": "ast"
     },
@@ -20075,7 +19988,7 @@
       "label": "runCli()",
       "file_type": "code",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L726",
+      "source_location": "L399",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21115,7 +21028,7 @@
       "label": "planCiSteps()",
       "file_type": "code",
       "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L23",
+      "source_location": "L21",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21124,7 +21037,7 @@
       "label": "renderGithubOutputs()",
       "file_type": "code",
       "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L104",
+      "source_location": "L46",
       "_callable": true,
       "_origin": "ast"
     },
@@ -21133,123 +21046,7 @@
       "label": "parseArgs()",
       "file_type": "code",
       "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L117",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci",
-      "label": "measure-ci.mjs",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L1",
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_parsescope",
-      "label": "parseScope()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L22",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_seconds",
-      "label": "seconds()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L28",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_stepseconds",
-      "label": "stepSeconds()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L35",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_summarizerun",
-      "label": "summarizeRun()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L47",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_formatmarkdown",
-      "label": "formatMarkdown()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L69",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_gh",
-      "label": "gh()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L83",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_reposlug",
-      "label": "repoSlug()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L87",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_fetchjobs",
-      "label": "fetchJobs()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L91",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_fetchlog",
-      "label": "fetchLog()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L96",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_runsforpr",
-      "label": "runsForPr()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L104",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_parseargs",
-      "label": "parseArgs()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L112",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "scripts_ci_measure_ci_collect",
-      "label": "collect()",
-      "file_type": "code",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L126",
+      "source_location": "L58",
       "_callable": true,
       "_origin": "ast"
     },
@@ -23481,7 +23278,7 @@
       "label": "ROOT",
       "file_type": "code",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L36",
+      "source_location": "L18",
       "_origin": "ast"
     },
     {
@@ -23489,7 +23286,7 @@
       "label": "workspaces",
       "file_type": "code",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L37",
+      "source_location": "L19",
       "_origin": "ast"
     },
     {
@@ -23497,7 +23294,7 @@
       "label": "byName",
       "file_type": "code",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L38",
+      "source_location": "L20",
       "_origin": "ast"
     },
     {
@@ -23505,7 +23302,7 @@
       "label": "testOwners",
       "file_type": "code",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L39",
+      "source_location": "L21",
       "_origin": "ast"
     },
     {
@@ -23513,16 +23310,7 @@
       "label": "scope()",
       "file_type": "code",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L41",
-      "_callable": true,
-      "_origin": "ast"
-    },
-    {
-      "id": "tests_affected_scope_test_project",
-      "label": "project()",
-      "file_type": "code",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L420",
+      "source_location": "L23",
       "_callable": true,
       "_origin": "ast"
     },
@@ -23531,22 +23319,6 @@
       "label": "@x/foo",
       "file_type": "code",
       "source_file": "@x/foo",
-      "confidence": "EXTRACTED",
-      "_origin": "ast"
-    },
-    {
-      "id": "tests_c",
-      "label": "./c",
-      "file_type": "code",
-      "source_file": "tests/c",
-      "confidence": "EXTRACTED",
-      "_origin": "ast"
-    },
-    {
-      "id": "tests_helpers_plain",
-      "label": "./helpers/plain",
-      "file_type": "code",
-      "source_file": "tests/helpers/plain",
       "confidence": "EXTRACTED",
       "_origin": "ast"
     },
@@ -24481,19 +24253,11 @@
       "_origin": "ast"
     },
     {
-      "id": "tests_ci_affected_step_test_targetedscope",
-      "label": "targetedScope",
-      "file_type": "code",
-      "source_file": "tests/ci-affected-step.test.ts",
-      "source_location": "L11",
-      "_origin": "ast"
-    },
-    {
       "id": "tests_ci_affected_step_test_docsscope",
       "label": "docsScope",
       "file_type": "code",
       "source_file": "tests/ci-affected-step.test.ts",
-      "source_location": "L22",
+      "source_location": "L4",
       "_origin": "ast"
     },
     {
@@ -24501,7 +24265,15 @@
       "label": "testsScope",
       "file_type": "code",
       "source_file": "tests/ci-affected-step.test.ts",
-      "source_location": "L30",
+      "source_location": "L11",
+      "_origin": "ast"
+    },
+    {
+      "id": "tests_ci_affected_step_test_workspacescope",
+      "label": "workspaceScope",
+      "file_type": "code",
+      "source_file": "tests/ci-affected-step.test.ts",
+      "source_location": "L18",
       "_origin": "ast"
     },
     {
@@ -24509,7 +24281,7 @@
       "label": "fullScope",
       "file_type": "code",
       "source_file": "tests/ci-affected-step.test.ts",
-      "source_location": "L38",
+      "source_location": "L25",
       "_origin": "ast"
     },
     {
@@ -25603,7 +25375,7 @@
       "label": "buildScope",
       "file_type": "code",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L30",
+      "source_location": "L15",
       "_origin": "ast"
     },
     {
@@ -25611,7 +25383,7 @@
       "label": "builtWorkspaceDirs()",
       "file_type": "code",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L55",
+      "source_location": "L21",
       "_callable": true,
       "_origin": "ast"
     },
@@ -25620,7 +25392,7 @@
       "label": "isBuiltWorkspace()",
       "file_type": "code",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L60",
+      "source_location": "L26",
       "_callable": true,
       "_origin": "ast"
     },
@@ -26278,22 +26050,6 @@
       "file_type": "code",
       "source_file": "tests/manifest-freshness.test.ts",
       "source_location": "L23",
-      "_origin": "ast"
-    },
-    {
-      "id": "tests_measure_ci_test",
-      "label": "measure-ci.test.ts",
-      "file_type": "code",
-      "source_file": "tests/measure-ci.test.ts",
-      "source_location": "L1",
-      "_origin": "ast"
-    },
-    {
-      "id": "tests_measure_ci_test_jobs",
-      "label": "jobs",
-      "file_type": "code",
-      "source_file": "tests/measure-ci.test.ts",
-      "source_location": "L11",
       "_origin": "ast"
     },
     {
@@ -30983,7 +30739,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L71",
+      "source_location": "L66",
       "_origin": "ast"
     },
     {
@@ -30992,7 +30748,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L77",
+      "source_location": "L72",
       "_origin": "ast"
     },
     {
@@ -31001,7 +30757,7 @@
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L83",
+      "source_location": "L78",
       "_origin": "ast"
     },
     {
@@ -31500,8 +31256,8 @@
       "_origin": "ast"
     },
     {
-      "id": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "label": "Scoping CI builds with a complete dist-dependency model (#656)",
+      "id": "docs_ci_affected_scope_ci_affected_scope",
+      "label": "CI affected scope",
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "docs/ci-affected-scope.md",
@@ -31509,84 +31265,21 @@
       "_origin": "ast"
     },
     {
-      "id": "docs_ci_affected_scope_why_a_model_is_required",
-      "label": "Why a model is required",
+      "id": "docs_ci_affected_scope_removing_redundant_package_builds",
+      "label": "Removing redundant package builds",
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L7",
+      "source_location": "L5",
       "_origin": "ast"
     },
     {
-      "id": "docs_ci_affected_scope_inventory_current_tree",
-      "label": "Inventory (current tree)",
+      "id": "docs_ci_affected_scope_validation_policy",
+      "label": "Validation policy",
       "file_type": "document",
       "node_kind": "heading",
       "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L19",
-      "_origin": "ast"
-    },
-    {
-      "id": "docs_ci_affected_scope_local_imports_are_part_of_the_requirement_656_b_01",
-      "label": "Local imports are part of the requirement (#656 B-01)",
-      "file_type": "document",
-      "node_kind": "heading",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L38",
-      "_origin": "ast"
-    },
-    {
-      "id": "docs_ci_affected_scope_rules",
-      "label": "Rules",
-      "file_type": "document",
-      "node_kind": "heading",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L58",
-      "_origin": "ast"
-    },
-    {
-      "id": "docs_ci_affected_scope_scope_aware_inventory_guards_656",
-      "label": "Scope-aware inventory guards (#656)",
-      "file_type": "document",
-      "node_kind": "heading",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L68",
-      "_origin": "ast"
-    },
-    {
-      "id": "docs_ci_affected_scope_fail_closed_gating_656_review_b_01",
-      "label": "Fail-closed gating (#656 review B-01)",
-      "file_type": "document",
-      "node_kind": "heading",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L86",
-      "_origin": "ast"
-    },
-    {
-      "id": "docs_ci_affected_scope_scenarios_that_still_require_a_full_build",
-      "label": "Scenarios that still require a full build",
-      "file_type": "document",
-      "node_kind": "heading",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L104",
-      "_origin": "ast"
-    },
-    {
-      "id": "docs_ci_affected_scope_measuring_on_github_actions_same_sha",
-      "label": "Measuring on GitHub Actions (same SHA)",
-      "file_type": "document",
-      "node_kind": "heading",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L111",
-      "_origin": "ast"
-    },
-    {
-      "id": "docs_ci_affected_scope_recorded_measurements",
-      "label": "Recorded measurements",
-      "file_type": "document",
-      "node_kind": "heading",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L123",
+      "source_location": "L11",
       "_origin": "ast"
     },
     {
@@ -37808,6 +37501,15 @@
     {
       "id": "ref_db_client",
       "label": "ref_db_client",
+      "file_type": "concept",
+      "type": "external",
+      "external": true,
+      "source_file": "",
+      "_origin": "semantic"
+    },
+    {
+      "id": "ref_helpers_generated_module",
+      "label": "ref_helpers_generated_module",
       "file_type": "concept",
       "type": "external",
       "external": true,
@@ -74580,111 +74282,11 @@
     },
     {
       "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_artifact_patterns",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L359",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_enumeration_patterns",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L367",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_distrequirementsforsource",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L373",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_import_extensions",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L469",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_localimportspecifiers",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L472",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_resolvelocalimport",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L493",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_distrequirementsforfile",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L517",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_distinventory",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L574",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_planbuildset",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L604",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
-      "target": "scripts_affected_scope_partitionbuildset",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L640",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope",
       "target": "scripts_affected_scope_detectorfailurescope",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L670",
+      "source_location": "L343",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74694,7 +74296,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L685",
+      "source_location": "L358",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74704,7 +74306,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L709",
+      "source_location": "L382",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74714,7 +74316,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L726",
+      "source_location": "L399",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74785,101 +74387,13 @@
       "_origin": "ast"
     },
     {
-      "source": "scripts_affected_scope_resolvelocalimport",
-      "target": "scripts_affected_scope_toposix",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L498",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope_distrequirementsforfile",
-      "target": "scripts_affected_scope_distrequirementsforsource",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L536",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope_distrequirementsforfile",
-      "target": "scripts_affected_scope_localimportspecifiers",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L543",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope_distrequirementsforfile",
-      "target": "scripts_affected_scope_resolvelocalimport",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L544",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope_distinventory",
-      "target": "scripts_affected_scope_toposix",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L581",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope_distinventory",
-      "target": "scripts_affected_scope_distrequirementsforfile",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L582",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope_planbuildset",
-      "target": "scripts_affected_scope_distrequirementsforfile",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L615",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_affected_scope_partitionbuildset",
-      "target": "scripts_affected_scope_distrequirementsforfile",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L646",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
       "source": "scripts_affected_scope_runcli",
       "target": "scripts_affected_scope_parseargs",
       "relation": "calls",
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L727",
+      "source_location": "L400",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74890,7 +74404,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L728",
+      "source_location": "L401",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74901,7 +74415,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L732",
+      "source_location": "L405",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74912,7 +74426,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L733",
+      "source_location": "L406",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74923,7 +74437,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L734",
+      "source_location": "L407",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74934,7 +74448,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L736",
+      "source_location": "L409",
       "weight": 1,
       "_origin": "ast"
     },
@@ -74945,7 +74459,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "scripts/affected-scope.mjs",
-      "source_location": "L739",
+      "source_location": "L412",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77382,7 +76896,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L17",
+      "source_location": "L15",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77393,7 +76907,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L18",
+      "source_location": "L16",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77404,40 +76918,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L19",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_affected_step",
-      "target": "scripts_affected_scope",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L20",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_affected_step",
-      "target": "scripts_affected_scope_loadworkspaces",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L20",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_affected_step",
-      "target": "scripts_affected_scope_partitionbuildset",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L20",
+      "source_location": "L17",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77447,7 +76928,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L23",
+      "source_location": "L21",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77457,7 +76938,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L104",
+      "source_location": "L46",
       "weight": 1,
       "_origin": "ast"
     },
@@ -77467,303 +76948,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L117",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "ref_node_child_process",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L17",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "ref_node_url",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L18",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "ref_node_path",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L19",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_parsescope",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L22",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_seconds",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L28",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_stepseconds",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L35",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_summarizerun",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L47",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_formatmarkdown",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L69",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_gh",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L83",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_reposlug",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L87",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_fetchjobs",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L91",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_fetchlog",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L96",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_runsforpr",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L104",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_parseargs",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L112",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci",
-      "target": "scripts_ci_measure_ci_collect",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L126",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_stepseconds",
-      "target": "scripts_ci_measure_ci_seconds",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L39",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_summarizerun",
-      "target": "scripts_ci_measure_ci_parsescope",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L48",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_summarizerun",
-      "target": "scripts_ci_measure_ci_seconds",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L51",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_summarizerun",
-      "target": "scripts_ci_measure_ci_stepseconds",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L62",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_reposlug",
-      "target": "scripts_ci_measure_ci_gh",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L88",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_fetchjobs",
-      "target": "scripts_ci_measure_ci_gh",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L92",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_fetchjobs",
-      "target": "scripts_ci_measure_ci_reposlug",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L92",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_fetchlog",
-      "target": "scripts_ci_measure_ci_gh",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L98",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_runsforpr",
-      "target": "scripts_ci_measure_ci_gh",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L105",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_collect",
-      "target": "scripts_ci_measure_ci_runsforpr",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L128",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_collect",
-      "target": "scripts_ci_measure_ci_summarizerun",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L132",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_collect",
-      "target": "scripts_ci_measure_ci_fetchjobs",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L132",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_measure_ci_collect",
-      "target": "scripts_ci_measure_ci_fetchlog",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/measure-ci.mjs",
-      "source_location": "L132",
+      "source_location": "L58",
       "weight": 1,
       "_origin": "ast"
     },
@@ -83046,50 +82231,6 @@
     },
     {
       "source": "tests_affected_scope_test",
-      "target": "scripts_affected_scope_distinventory",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L6",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "scripts_affected_scope_distrequirementsforfile",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L6",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "scripts_affected_scope_distrequirementsforsource",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L6",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "scripts_affected_scope_resolvelocalimport",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L6",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
       "target": "scripts_affected_scope_formatscope",
       "relation": "imports",
       "context": "import",
@@ -83102,39 +82243,6 @@
     {
       "source": "tests_affected_scope_test",
       "target": "scripts_affected_scope_loadworkspaces",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L6",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "scripts_affected_scope_localimportspecifiers",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L6",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "scripts_affected_scope_partitionbuildset",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L6",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "scripts_affected_scope_planbuildset",
       "relation": "imports",
       "context": "import",
       "confidence": "EXTRACTED",
@@ -83171,7 +82279,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L36",
+      "source_location": "L18",
       "weight": 1,
       "_origin": "ast"
     },
@@ -83181,7 +82289,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L37",
+      "source_location": "L19",
       "weight": 1,
       "_origin": "ast"
     },
@@ -83191,7 +82299,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L38",
+      "source_location": "L20",
       "weight": 1,
       "_origin": "ast"
     },
@@ -83201,7 +82309,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L39",
+      "source_location": "L21",
       "weight": 1,
       "_origin": "ast"
     },
@@ -83211,17 +82319,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L41",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "tests_affected_scope_test_project",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L420",
+      "source_location": "L23",
       "weight": 1,
       "_origin": "ast"
     },
@@ -83232,60 +82330,13 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L118",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "tests_affected_scope_test_project",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L433",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "tests_helpers_build_scope",
-      "relation": "imports_from",
-      "context": "import",
-      "deferred": true,
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L599",
+      "source_location": "L100",
       "weight": 1,
       "_origin": "ast"
     },
     {
       "source": "tests_affected_scope_test",
       "target": "foo",
-      "relation": "dynamic_import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "packages_addon_kit_src_index",
-      "relation": "dynamic_import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "tests_c",
-      "relation": "dynamic_import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/affected-scope.test.ts",
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_affected_scope_test",
-      "target": "tests_helpers_plain",
       "relation": "dynamic_import",
       "confidence": "EXTRACTED",
       "source_file": "tests/affected-scope.test.ts",
@@ -86849,21 +85900,11 @@
     },
     {
       "source": "tests_ci_affected_step_test",
-      "target": "tests_ci_affected_step_test_targetedscope",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/ci-affected-step.test.ts",
-      "source_location": "L11",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_ci_affected_step_test",
       "target": "tests_ci_affected_step_test_docsscope",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/ci-affected-step.test.ts",
-      "source_location": "L22",
+      "source_location": "L4",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86873,7 +85914,17 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/ci-affected-step.test.ts",
-      "source_location": "L30",
+      "source_location": "L11",
+      "weight": 1,
+      "_origin": "ast"
+    },
+    {
+      "source": "tests_ci_affected_step_test",
+      "target": "tests_ci_affected_step_test_workspacescope",
+      "relation": "contains",
+      "confidence": "EXTRACTED",
+      "source_file": "tests/ci-affected-step.test.ts",
+      "source_location": "L18",
       "weight": 1,
       "_origin": "ast"
     },
@@ -86883,7 +85934,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/ci-affected-step.test.ts",
-      "source_location": "L38",
+      "source_location": "L25",
       "weight": 1,
       "_origin": "ast"
     },
@@ -90882,7 +89933,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L18",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -90893,7 +89944,7 @@
       "context": "import",
       "confidence": "EXTRACTED",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L18",
+      "source_location": "L6",
       "weight": 1,
       "_origin": "ast"
     },
@@ -90903,7 +89954,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L20",
+      "source_location": "L8",
       "weight": 1,
       "_origin": "ast"
     },
@@ -90913,7 +89964,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L55",
+      "source_location": "L21",
       "weight": 1,
       "_origin": "ast"
     },
@@ -90923,7 +89974,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L60",
+      "source_location": "L26",
       "weight": 1,
       "_origin": "ast"
     },
@@ -90934,7 +89985,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L61",
+      "source_location": "L27",
       "weight": 1,
       "_origin": "ast"
     },
@@ -92763,82 +91814,6 @@
       "confidence": "EXTRACTED",
       "source_file": "tests/manifest-freshness.test.ts",
       "source_location": "L29",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_measure_ci_test",
-      "target": "ref_vitest",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/measure-ci.test.ts",
-      "source_location": "L1",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_measure_ci_test",
-      "target": "scripts_ci_measure_ci",
-      "relation": "imports_from",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/measure-ci.test.ts",
-      "source_location": "L2",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_measure_ci_test",
-      "target": "scripts_ci_measure_ci_formatmarkdown",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/measure-ci.test.ts",
-      "source_location": "L2",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_measure_ci_test",
-      "target": "scripts_ci_measure_ci_parsescope",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/measure-ci.test.ts",
-      "source_location": "L2",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_measure_ci_test",
-      "target": "scripts_ci_measure_ci_stepseconds",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/measure-ci.test.ts",
-      "source_location": "L2",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_measure_ci_test",
-      "target": "scripts_ci_measure_ci_summarizerun",
-      "relation": "imports",
-      "context": "import",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/measure-ci.test.ts",
-      "source_location": "L2",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "tests_measure_ci_test",
-      "target": "tests_measure_ci_test_jobs",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "tests/measure-ci.test.ts",
-      "source_location": "L11",
       "weight": 1,
       "_origin": "ast"
     },
@@ -104211,7 +103186,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L71",
+      "source_location": "L66",
       "weight": 1,
       "_origin": "ast"
     },
@@ -104221,7 +103196,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L73",
+      "source_location": "L68",
       "weight": 1,
       "_origin": "ast"
     },
@@ -104231,7 +103206,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L75",
+      "source_location": "L70",
       "weight": 1,
       "_origin": "ast"
     },
@@ -104241,7 +103216,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L77",
+      "source_location": "L72",
       "weight": 1,
       "_origin": "ast"
     },
@@ -104251,7 +103226,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L81",
+      "source_location": "L76",
       "weight": 1,
       "_origin": "ast"
     },
@@ -104261,7 +103236,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L81",
+      "source_location": "L76",
       "weight": 1,
       "_origin": "ast"
     },
@@ -104271,7 +103246,7 @@
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L83",
+      "source_location": "L78",
       "weight": 1,
       "_origin": "ast"
     },
@@ -104281,7 +103256,7 @@
       "relation": "references",
       "confidence": "EXTRACTED",
       "source_file": "CONTRIBUTING.md",
-      "source_location": "L85",
+      "source_location": "L80",
       "weight": 1,
       "_origin": "ast"
     },
@@ -104867,7 +103842,7 @@
     },
     {
       "source": "docs_ci_affected_scope",
-      "target": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
+      "target": "docs_ci_affected_scope_ci_affected_scope",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/ci-affected-scope.md",
@@ -104876,92 +103851,22 @@
       "_origin": "ast"
     },
     {
-      "source": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "target": "docs_ci_affected_scope_why_a_model_is_required",
+      "source": "docs_ci_affected_scope_ci_affected_scope",
+      "target": "docs_ci_affected_scope_removing_redundant_package_builds",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L7",
+      "source_location": "L5",
       "weight": 1,
       "_origin": "ast"
     },
     {
-      "source": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "target": "docs_ci_affected_scope_inventory_current_tree",
+      "source": "docs_ci_affected_scope_ci_affected_scope",
+      "target": "docs_ci_affected_scope_validation_policy",
       "relation": "contains",
       "confidence": "EXTRACTED",
       "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L19",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "target": "docs_ci_affected_scope_local_imports_are_part_of_the_requirement_656_b_01",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L38",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "target": "docs_ci_affected_scope_rules",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L58",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "target": "docs_ci_affected_scope_scope_aware_inventory_guards_656",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L68",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "target": "docs_ci_affected_scope_fail_closed_gating_656_review_b_01",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L86",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "target": "docs_ci_affected_scope_scenarios_that_still_require_a_full_build",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L104",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "target": "docs_ci_affected_scope_measuring_on_github_actions_same_sha",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L111",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_scoping_ci_builds_with_a_complete_dist_dependency_model_656",
-      "target": "docs_ci_affected_scope_recorded_measurements",
-      "relation": "contains",
-      "confidence": "EXTRACTED",
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L123",
+      "source_location": "L11",
       "weight": 1,
       "_origin": "ast"
     },
@@ -112827,28 +111732,6 @@
       "_origin": "ast"
     },
     {
-      "source": "scripts_ci_affected_step_plancisteps",
-      "target": "scripts_affected_scope_partitionbuildset",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L67",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "scripts_ci_affected_step_plancisteps",
-      "target": "scripts_affected_scope_loadworkspaces",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "source_file": "scripts/ci/affected-step.mjs",
-      "source_location": "L69",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
       "source": "scripts_finalize_releases_validateinputs",
       "target": "scripts_changelog_parsepackagechangelog",
       "relation": "calls",
@@ -112954,7 +111837,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L42",
+      "source_location": "L24",
       "weight": 1,
       "_origin": "ast"
     },
@@ -113053,7 +111936,7 @@
       "context": "call",
       "confidence": "EXTRACTED",
       "source_file": "tests/helpers/build-scope.ts",
-      "source_location": "L31",
+      "source_location": "L16",
       "weight": 1,
       "_origin": "ast"
     },
@@ -113679,18 +112562,6 @@
       "_origin": "ast"
     },
     {
-      "source": "tests_affected_scope_test",
-      "target": "tests_helpers_build_scope_buildscope",
-      "relation": "calls",
-      "context": "call",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1,
-      "source_file": "tests/affected-scope.test.ts",
-      "source_location": "L603",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
       "source": "tests_base_vitest_test",
       "target": "packages_svforge_src_modes_base_applybasemode",
       "relation": "calls",
@@ -114059,90 +112930,6 @@
       "confidence_score": 0.95,
       "source_file": "docs/better-auth-upgrades.md",
       "source_location": "L48",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_inventory_current_tree",
-      "target": "scripts_affected_scope_distinventory",
-      "relation": "references",
-      "context": "distInventory()",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L21",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_rules",
-      "target": "scripts_affected_scope_distrequirementsforsource",
-      "relation": "references",
-      "context": "distRequirementsForSource()",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L66",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_rules",
-      "target": "scripts_affected_scope_distrequirementsforfile",
-      "relation": "references",
-      "context": "distRequirementsForFile()",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L66",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_rules",
-      "target": "scripts_affected_scope_distinventory",
-      "relation": "references",
-      "context": "distInventory()",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L66",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_rules",
-      "target": "scripts_affected_scope_planbuildset",
-      "relation": "references",
-      "context": "planBuildSet()",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L66",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_fail_closed_gating_656_review_b_01",
-      "target": "scripts_affected_scope_partitionbuildset",
-      "relation": "references",
-      "context": "partitionBuildSet()",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L90",
-      "weight": 1,
-      "_origin": "ast"
-    },
-    {
-      "source": "docs_ci_affected_scope_fail_closed_gating_656_review_b_01",
-      "target": "scripts_ci_affected_step_plancisteps",
-      "relation": "references",
-      "context": "planCiSteps()",
-      "confidence": "INFERRED",
-      "confidence_score": 0.95,
-      "source_file": "docs/ci-affected-scope.md",
-      "source_location": "L91",
       "weight": 1,
       "_origin": "ast"
     },

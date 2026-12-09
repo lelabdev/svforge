@@ -1300,7 +1300,7 @@
     "semantic_hash": ""
   },
   ".github/workflows/ci.yml": {
-    "ast_hash": "42ae76bf1c476dc475c5ccb9cade680f",
+    "ast_hash": "eb58cdcff9fa5ed9260a5fbbceecc673",
     "semantic_hash": ""
   },
   ".github/workflows/publish.yml": {
@@ -1316,7 +1316,7 @@
     "semantic_hash": ""
   },
   "CONTRIBUTING.md": {
-    "ast_hash": "0fd01646c7719dfeb9be6cea21869842",
+    "ast_hash": "523e53b5dbc7810aabf9559c67b4130d",
     "semantic_hash": ""
   },
   "README.md": {
@@ -1500,7 +1500,7 @@
     "semantic_hash": ""
   },
   "tests/ci-pipeline.test.ts": {
-    "ast_hash": "455332de1af413de5e7ec050ddfc9096",
+    "ast_hash": "c75fde085cc9974299e8bb02878dfe05",
     "semantic_hash": ""
   },
   "tests/cli-verify.test.ts": {
@@ -2036,27 +2036,19 @@
     "semantic_hash": ""
   },
   "scripts/affected-scope.mjs": {
-    "ast_hash": "8b21bd0796a6a240b1e9638ad01bedd3",
+    "ast_hash": "b63fd36fc1f990d8d356373b65f3b1ae",
     "semantic_hash": ""
   },
   "tests/affected-scope.test.ts": {
-    "ast_hash": "d1caf2a007990b704d243b9dba27b739",
+    "ast_hash": "c6169857323e572a93a988dc794a5c5d",
     "semantic_hash": ""
   },
   "scripts/ci/affected-step.mjs": {
-    "ast_hash": "e9418807d87149321083924c2a53cc83",
+    "ast_hash": "1e9dd7bb86d60e2380072d562c2e3e58",
     "semantic_hash": ""
   },
   "tests/ci-affected-step.test.ts": {
-    "ast_hash": "7e0ec82c4fb37459e753fc9937cf9c01",
-    "semantic_hash": ""
-  },
-  "scripts/ci/measure-ci.mjs": {
-    "ast_hash": "8bde7480fb21c05b0285e3ebc7882662",
-    "semantic_hash": ""
-  },
-  "tests/measure-ci.test.ts": {
-    "ast_hash": "a41df078121468aae151542537f3a00b",
+    "ast_hash": "3f3b1e3f413ef6c73a04f4f020d28fa9",
     "semantic_hash": ""
   },
   "tests/sveltekit-3.test.ts": {
@@ -2200,11 +2192,11 @@
     "semantic_hash": ""
   },
   "docs/ci-affected-scope.md": {
-    "ast_hash": "1db14c8c1db0b84d2c6ccb066ee48835",
+    "ast_hash": "c694e908ced0acfc0666ee82a19c73a5",
     "semantic_hash": ""
   },
   "tests/helpers/build-scope.ts": {
-    "ast_hash": "108716abce810ea6452e02fe0bbebe93",
+    "ast_hash": "268c0b1320c0a1a42fef5a3bd68d1263",
     "semantic_hash": ""
   },
   "scripts/svelte5-major-alignment.mjs": {
