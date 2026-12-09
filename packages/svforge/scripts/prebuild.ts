@@ -240,7 +240,7 @@ export const COMPAT_MANIFEST: CompatManifest = ${JSON.stringify(compatManifest, 
 // from what `sv add` actually delivers.
 const MODULE_DIRS = [
 	'audit', 'blog', 'chat', 'dnd', 'email', 'graph',
-	'jobs', 'mcp', 'notifications', 'oauth', 'realtime', 'tiptap', 'ui_toast', 'uploads'
+	'jobs', 'mcp', 'notifications', 'oauth', 'realtime', 'tiptap', 'ui_toast', 'uploads', 'webmcp'
 ];
 
 function makeExtractionFixture(): string {

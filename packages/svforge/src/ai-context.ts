@@ -135,7 +135,8 @@ export const MODULE_CAPABILITIES: Record<string, { capability: string; pattern?:
 	notifications: { capability: 'notifications', pattern: 'src/lib/server/notifications/', note: 'Persistent read/unread inbox' },
 	jobs: { capability: 'background jobs', pattern: 'src/lib/server/jobs/', note: 'Encapsulated queue, atomic claims + leases, bounded retries with backoff. Worker: `bun run jobs:worker` — never auto-started in the web runtime (#328)' },
 	chat: { capability: 'chat', pattern: 'src/lib/server/chat/', note: 'Conversations + messages + read-state, membership-enforced' },
-	mcp: { capability: 'server-side MCP', pattern: 'src/lib/server/mcp/', note: 'Explicitly registered OAuth-protected tools/resources/prompts at /mcp; requires an OAuth resource-server verifier and exact host/origin policy' }
+	mcp: { capability: 'server-side MCP', pattern: 'src/lib/server/mcp/', note: 'Explicitly registered OAuth-protected tools/resources/prompts at /mcp; requires an OAuth resource-server verifier and exact host/origin policy' },
+	webmcp: { capability: 'browser-side WebMCP', pattern: 'src/lib/webmcp/', note: 'Explicitly registered browser tools; experimental browser support; never use tool exposure as authorization' }
 };
 
 /** Build the manifest for a given template + installed modules. */

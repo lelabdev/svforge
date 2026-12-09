@@ -267,6 +267,16 @@
 				"src/routes/api/notifications/"
 			]
 		},
+		"webmcp": {
+			"id": "webmcp",
+			"description": "Browser-side WebMCP tools",
+			"template": "base",
+			"requires": [],
+			"provides": [],
+			"optional": [],
+			"optionalModules": [],
+			"files": ["src/lib/webmcp/", "src/routes/showcase/webmcp/"]
+		},
 		"jobs": {
 			"id": "jobs",
 			"description": "Background job foundation (retry, progress, backend encapsulé)",

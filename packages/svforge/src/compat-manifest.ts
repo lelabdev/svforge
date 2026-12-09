@@ -30,6 +30,7 @@ export const COMPAT_MANIFEST: CompatManifest = {
     "@svforge/tiptap": "2.3.0",
     "@svforge/ui_toast": "2.3.0",
     "@svforge/uploads": "2.3.0",
+    "@svforge/webmcp": "0.1.0",
     "svforge": "5.0.1"
   }
 };

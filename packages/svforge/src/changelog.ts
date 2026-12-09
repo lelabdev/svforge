@@ -388,6 +388,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
     "body": "### Breaking changes\n- None.\n\n### Migrations\n- None.\n\n### Fixes\n- Repository metadata republished against the renamed GitHub repo (`lelabdev/svforge`): `repository`, `homepage`, and `bugs` URLs corrected on npm.\n\n### Deprecations\n- None."
   },
   {
+    "package": "@svforge/webmcp",
+    "version": "0.1.0",
+    "date": "",
+    "body": "- Add an optional browser-side WebMCP addon with typed tool registration and lifecycle cleanup."
+  },
+  {
     "package": "svforge",
     "version": "5.0.1",
     "date": "",

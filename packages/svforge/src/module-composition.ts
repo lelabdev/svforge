@@ -102,7 +102,8 @@ export const MODULES: Record<string, ModuleMeta> = {
 		'src/routes/mcp/',
 		'src/routes/.well-known/oauth-protected-resource/mcp/',
 		'src/routes/.well-known/oauth-authorization-server/'
-	])
+	]),
+	webmcp: meta('webmcp', 'Browser-side WebMCP tools', ['src/lib/webmcp/', 'src/routes/showcase/webmcp/'])
 };
 
 /** Reference presets — recipes that compose existing modules (#236). */
