@@ -1,6 +1,7 @@
 <script lang="ts" generics="T extends { id: string | number }">
 	import { draggable, droppable, type DragDropState } from '@thisux/sveltednd';
 	import { cn } from '#lib/utils/cn.js';
+	import { reorder } from './reorder';
 	import type { Snippet } from 'svelte';
 
 	interface Props {
@@ -30,30 +31,19 @@
 	}
 
 	function handleDragEnter(state: DragDropState<T>) {
-		overIndex = state.targetContainer ? Number(state.targetContainer) : null;
+		overIndex = state.targetContainer == null ? null : Number(state.targetContainer);
 	}
 
 	function handleDrop(state: DragDropState<T>) {
 		const { draggedItem, targetContainer } = state;
 
-		if (!targetContainer) {
+		const next = reorder(items, draggedItem.id, targetContainer);
+		if (!next) {
 			handleDragEnd();
 			return;
 		}
 
-		const fromIndex = items.findIndex((item) => item.id === draggedItem.id);
-		const toIndex = Number(targetContainer);
-
-		if (fromIndex === -1 || Number.isNaN(toIndex) || fromIndex === toIndex) {
-			handleDragEnd();
-			return;
-		}
-
-		const next = [...items];
-		const [moved] = next.splice(fromIndex, 1);
-		next.splice(toIndex, 0, moved);
 		items = next;
-
 		onReorder?.(next);
 		handleDragEnd();
 	}
