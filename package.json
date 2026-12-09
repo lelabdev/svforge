@@ -52,6 +52,7 @@
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.74.0",
     "vitest": "^5.1.2",
+    "webmcp-types": "0.2.1",
     "ws": "^8.23.1",
     "zod": "^4.2.0"
   },
