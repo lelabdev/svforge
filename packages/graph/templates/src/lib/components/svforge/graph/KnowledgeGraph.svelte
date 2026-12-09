@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onDestroy, onMount } from 'svelte';
 	import type { HTMLAttributes } from 'svelte/elements';
 
 	/**
@@ -121,6 +121,13 @@
 
 	let container: HTMLDivElement | undefined = $state();
 	let graphInstance: GraphInstance | undefined = $state();
+	let themeObserver: MutationObserver | undefined;
+	let destroyed = false;
+
+	onDestroy(() => {
+		destroyed = true;
+		themeObserver?.disconnect();
+	});
 
 	// Group-based default colors — theme tokens (design-system check #240):
 	// never raw hex inside svforge components.
@@ -161,6 +168,7 @@
 		const ForceGraph = (await import('force-graph')).default as unknown as () => (
 			container: HTMLElement
 		) => GraphInstance;
+		if (destroyed || !container) return;
 
 		const graph = ForceGraph()(container)
 			.graphData({ nodes: [...nodes], links: [...links] })
@@ -205,15 +213,15 @@
 		function updateThemeColors() {
 			const surface = themeValue('--color-surface-500', '#808080');
 			defaultLinkColor = canvasColor(`color-mix(in srgb, ${surface} 30%, transparent)`);
-			labelBackground = canvasColor(surface);
+			labelBackground = canvasColor(`color-mix(in srgb, ${surface} 60%, transparent)`);
 			labelForeground = canvasColor(themeValue('--color-surface-contrast-500', 'CanvasText'));
 			labelFontFamily = themeValue('--typo-base--font-family', 'sans-serif');
 		}
 
+		updateThemeColors();
 		if (linkColor) {
 			graph.linkColor(typeof linkColor === 'function' ? linkColor : () => linkColor);
 		} else {
-			updateThemeColors();
 			graph.linkColor(() => defaultLinkColor);
 		}
 
@@ -246,11 +254,11 @@
 
 		// Theme attributes/tokens can change while the graph is mounted. Force a
 		// canvas redraw so settled graphs immediately pick up the new palette.
-		const themeObserver = new MutationObserver(() => {
-			if (!linkColor) updateThemeColors();
+		themeObserver = new MutationObserver(() => {
+			updateThemeColors();
 			graph.refresh();
 		});
-		for (const element of [container, document.documentElement]) {
+		for (let element: HTMLElement | null = container; element; element = element.parentElement) {
 			themeObserver.observe(element, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-mode', 'style'] });
 		}
 	});
