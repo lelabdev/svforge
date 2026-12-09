@@ -383,6 +383,28 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		expect(Object.values(state.blog.fileChecksums).every((v: unknown) => /^[0-9a-f]{64}$/.test(String(v)))).toBe(true);
 	});
 
+	it('module upgrade adds a newly introduced DnD helper to existing installations', async () => {
+		const recipe = MODULE_RECIPES.dnd;
+		const fileChecksums: Record<string, string> = {};
+		for (const [manifestPath, content] of Object.entries(recipe.files)) {
+			if (manifestPath === '/lib/components/svforge/dnd/reorder.ts') continue;
+			const destination = `src${manifestPath}`;
+			const fullPath = join(project, destination);
+			mkdirSync(dirname(fullPath), { recursive: true });
+			writeFileSync(fullPath, content);
+			fileChecksums[destination] = sha256(content);
+		}
+		writeFileSync(
+			join(project, TRACKING_FILE),
+			JSON.stringify({ dnd: { version: '2.2.9', fileChecksums, updatedAt: '2025-01-01T00:00:00.000Z' } }, null, 2)
+		);
+
+		const result = await upgrade('dnd', project);
+
+		expect(readFileSync(join(project, 'src/lib/components/svforge/dnd/reorder.ts'), 'utf-8')).toContain('dropPosition');
+		expect(result.files.find((file) => file.path === 'src/lib/components/svforge/dnd/reorder.ts')?.status).toBe('updated');
+	});
+
 	it('module upgrade migrates its dependency migrations through package.json', async () => {
 		// No mdsvex yet — the blog recipe carries the dependency migration.
 		writeFileSync(

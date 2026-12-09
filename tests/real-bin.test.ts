@@ -338,6 +338,7 @@ describe('real bin — svforge add (#426 review)', () => {
 		// with its discovery metadata): that is what makes the plan a no-op.
 		for (const path of [
 			'src/lib/components/svforge/dnd/SortableList.svelte',
+			'src/lib/components/svforge/dnd/reorder.ts',
 			'src/routes/showcase/dnd/+page.svelte',
 			'src/routes/showcase/dnd/meta.ts'
 		]) {
