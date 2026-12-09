@@ -1,5 +1,67 @@
 # svforge
 
+## 5.1.0
+
+### Minor Changes
+
+- [#733](https://github.com/lelabdev/svforge/pull/733) [`381ace9`](https://github.com/lelabdev/svforge/commit/381ace9a660e2184cb7037d6b581a62e04a6df53) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Allow generated projects to omit the showcase and module demo routes from production builds with `SVFORGE_EXCLUDE_SHOWCASE=true`, without deleting routes or components from the project.
+
+- [#754](https://github.com/lelabdev/svforge/pull/754) [`2debac0`](https://github.com/lelabdev/svforge/commit/2debac006d7d28ba2a5062fd7b9f96f860ce312f) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Add an opt-in production Docker recipe to `svforge create` for Node-adapter Base and Dashboard projects. The plan includes the official Node adapter integration, the generated image uses the selected lockfile, and Dashboard Compose documents external production secrets without provisioning a database.
+
+### Patch Changes
+
+- [#741](https://github.com/lelabdev/svforge/pull/741) [`017b59f`](https://github.com/lelabdev/svforge/commit/017b59fe7c759a59e34ec11dabfdee91f365a573) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use native Skeleton card-link styling for module showcase and blog post cards.
+
+- [#746](https://github.com/lelabdev/svforge/pull/746) [`63fe5b4`](https://github.com/lelabdev/svforge/commit/63fe5b46c00398ad82ece8e90d3a6f72241ed039) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Reset email verification when an administrator changes a user's email address.
+
+- [#759](https://github.com/lelabdev/svforge/pull/759) [`44a1265`](https://github.com/lelabdev/svforge/commit/44a12656412ceaeb88c42bae2888b97bb7ab49c3) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use the active Skeleton theme's surface colors and base typography for graph links and labels, updating the canvas when theme attributes change.
+
+- [#728](https://github.com/lelabdev/svforge/pull/728) [`9b1b420`](https://github.com/lelabdev/svforge/commit/9b1b420f4ba24cbe709e72222488f4c8d161665b) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Share one exact-copy component checker between the CLI and scaffolded `check:design` command, remove heuristic diagnostics and redundant build/lint integrations, and safely retire legacy integrations during Base and Dashboard upgrades while preserving customized configurations.
+
+- [#745](https://github.com/lelabdev/svforge/pull/745) [`21b9c2c`](https://github.com/lelabdev/svforge/commit/21b9c2c0a120cf5fa58ad312b7bbc93d43712336) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Run the dedicated jobs worker without SvelteKit virtual modules by reusing the dashboard PostgreSQL client factory.
+
+- [#694](https://github.com/lelabdev/svforge/pull/694) [`1f5c46d`](https://github.com/lelabdev/svforge/commit/1f5c46d8e3a58178a092c816fc28da5301592d56) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Make the npm package README a short, CLI-first quick start for Base, Dashboard and optional modules, with detailed installation, compatibility and module documentation linked separately.
+
+- [#732](https://github.com/lelabdev/svforge/pull/732) [`a919053`](https://github.com/lelabdev/svforge/commit/a9190539eadb66ee82194b202e61ad290f8c2326) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Direct `sv add` now automatically composes the official Svelte integrations for Base and Dashboard, and rejects incompatible Dashboard foundations before writing the SVForge overlay.
+
+- [#760](https://github.com/lelabdev/svforge/pull/760) [`6e4894a`](https://github.com/lelabdev/svforge/commit/6e4894a9e1eaa4d0357d795e06ead899d57a849a) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Respect the root theme background and Skeleton brand focus accent on auth screens and checkboxes.
+
+- [#726](https://github.com/lelabdev/svforge/pull/726) [`c3f7689`](https://github.com/lelabdev/svforge/commit/c3f7689ef18ea43c318b241c5da23d7f8e43fa62) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Preserve upgrade recovery backups when rollback is incomplete, report paths requiring restoration, and fail the CLI command when an upgrade cannot be applied.
+
+- [#758](https://github.com/lelabdev/svforge/pull/758) [`33fc9ba`](https://github.com/lelabdev/svforge/commit/33fc9ba7b9f139eda2aa8ce8c2d5bf2c943103a2) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Honor DnD before/after drop positions and enable built-in keyboard reordering in the showcase.
+
+- [#727](https://github.com/lelabdev/svforge/pull/727) [`de32a77`](https://github.com/lelabdev/svforge/commit/de32a77c812b992e747d619d84bc9371bf7a7d4d) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Raise the minimum SvelteKit version in Base and Dashboard templates to a patched release and refresh vulnerable transitive dependency resolutions.
+
+- [#748](https://github.com/lelabdev/svforge/pull/748) [`d337706`](https://github.com/lelabdev/svforge/commit/d337706bd3a74a4ea02c94e4674ba0ce1b0956ca) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Track each realtime handler registration independently so duplicate callbacks and stale disposers cannot desynchronize channel subscriptions.
+
+- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.
+
+- [#749](https://github.com/lelabdev/svforge/pull/749) [`397e16b`](https://github.com/lelabdev/svforge/commit/397e16b889175d06dcd1f8000a3076d546be47de) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Keep unexpected chat failures server-side and distinguish them from access denials.
+
+- [#742](https://github.com/lelabdev/svforge/pull/742) [`d6d43f7`](https://github.com/lelabdev/svforge/commit/d6d43f782866666ed23838d07d5bc28a74c0b1fe) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Limit chat read receipts to messages loaded by the conversation page and write them in one idempotent batch.
+
+- [#743](https://github.com/lelabdev/svforge/pull/743) [`cd12894`](https://github.com/lelabdev/svforge/commit/cd12894fd14545d3652b18bcf50f6b35c679fa40) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Count unread notifications in PostgreSQL instead of loading every unread notification ID into the application.
+
+- [#737](https://github.com/lelabdev/svforge/pull/737) [`4f25f93`](https://github.com/lelabdev/svforge/commit/4f25f93db916f6b51b3b964b299163d7cbdc0af5) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Reduce the generated favicon template payload by 17.5% using losslessly recompressed canonical PNGs.
+
+- [#747](https://github.com/lelabdev/svforge/pull/747) [`ef521be`](https://github.com/lelabdev/svforge/commit/ef521be59d894d326525c99097b96c423c30b416) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Allow administrators to renew expired, unused dashboard invitations and keep renewal single-winner under concurrent requests.
+
+- [#744](https://github.com/lelabdev/svforge/pull/744) [`4434cb7`](https://github.com/lelabdev/svforge/commit/4434cb7ed041e76d3ff6b798a8f8076bc512207e) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Fence job worker writes by attempt, run bounded batches concurrently without abandoning in-flight work after a write failure, and fail abandoned jobs after their final lease expires.
+
+- [#739](https://github.com/lelabdev/svforge/pull/739) [`63cc30a`](https://github.com/lelabdev/svforge/commit/63cc30abcb4b6707afd5a3f2be381de6527baf75) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use Skeleton's native input styling and an accessible label for the upload file picker.
+
+- [#740](https://github.com/lelabdev/svforge/pull/740) [`a57638f`](https://github.com/lelabdev/svforge/commit/a57638f63dd68d32d13d48c32ba7cfbc13100211) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Reuse the shared starter logo in desktop and mobile dashboard navigation and keep the collapsed brand link accessible.
+
+- [#753](https://github.com/lelabdev/svforge/pull/753) [`2e6520d`](https://github.com/lelabdev/svforge/commit/2e6520d4e612d2bc5a38e3abd6c57d62bca5722c) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Add an optional OAuth-protected server-side MCP addon for SvelteKit, and publish its module capability, deployment and upgrade metadata.
+
+- [#752](https://github.com/lelabdev/svforge/pull/752) [`131d9a6`](https://github.com/lelabdev/svforge/commit/131d9a68f6fa39270e9709c3bed3586a98a8a04c) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Split dashboard user listing into a focused feature-local component while preserving existing actions and UI behavior.
+
+- [#750](https://github.com/lelabdev/svforge/pull/750) [`273548a`](https://github.com/lelabdev/svforge/commit/273548a61f8898c9ede6f2497e8e7cecfec4f93d) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Paginate and search dashboard users on the server.
+
+- [#730](https://github.com/lelabdev/svforge/pull/730) [`b84fb68`](https://github.com/lelabdev/svforge/commit/b84fb68eb81626e2e8fd92921b72f5ed9108be1f) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Fix generated Vite config formatting and run generated scaffold lint in fast PR validation.
+
+- [#762](https://github.com/lelabdev/svforge/pull/762) [`682d356`](https://github.com/lelabdev/svforge/commit/682d35633affdb6ddade3da42b3239ca1595b87e) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Respect explicitly configured custom Skeleton themes during Base and Dashboard upgrades, and retire the scaffold theme's obsolete generated baseline.
+
 ## 5.0.1
 
 ### Patch Changes

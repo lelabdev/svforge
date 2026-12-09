@@ -11,6 +11,12 @@ export interface ChangelogEntry {
 export const RELEASE_NOTES: ChangelogEntry[] = [
   {
     "package": "@svforge/addon-kit",
+    "version": "2.2.3",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#728](https://github.com/lelabdev/svforge/pull/728) [`9b1b420`](https://github.com/lelabdev/svforge/commit/9b1b420f4ba24cbe709e72222488f4c8d161665b) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Share one exact-copy component checker between the CLI and scaffolded `check:design` command, remove heuristic diagnostics and redundant build/lint integrations, and safely retire legacy integrations during Base and Dashboard upgrades while preserving customized configurations.\n\n- [#726](https://github.com/lelabdev/svforge/pull/726) [`c3f7689`](https://github.com/lelabdev/svforge/commit/c3f7689ef18ea43c318b241c5da23d7f8e43fa62) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Preserve upgrade recovery backups when rollback is incomplete, report paths requiring restoration, and fail the CLI command when an upgrade cannot be applied.\n\n- [#753](https://github.com/lelabdev/svforge/pull/753) [`2e6520d`](https://github.com/lelabdev/svforge/commit/2e6520d4e612d2bc5a38e3abd6c57d62bca5722c) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Add an optional OAuth-protected server-side MCP addon for SvelteKit, and publish its module capability, deployment and upgrade metadata.\n\n- [#762](https://github.com/lelabdev/svforge/pull/762) [`682d356`](https://github.com/lelabdev/svforge/commit/682d35633affdb6ddade3da42b3239ca1595b87e) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Respect explicitly configured custom Skeleton themes during Base and Dashboard upgrades, and retire the scaffold theme's obsolete generated baseline."
+  },
+  {
+    "package": "@svforge/addon-kit",
     "version": "2.2.2",
     "date": "",
     "body": "### Patch Changes\n\n- [#672](https://github.com/lelabdev/svforge/pull/672) [`a1b9b82`](https://github.com/lelabdev/svforge/commit/a1b9b82cca937de41fd900b01ebc181ec6d28dbd) Thanks [@LudoLoops](https://github.com/LudoLoops)! - `@svforge/graph` now ships its own interactive showcase page: `/showcase/graph` renders the module's real `KnowledgeGraph` over a local fixture, mirrors node selection in a live panel (`aria-live`) with keyboard-reachable node buttons next to the canvas interaction, and keeps English/French copy — including the fixture labels — in `messages/*.json` on install (the module now declares `ui.svforge` and `i18n.messages`). Nothing is fetched or persisted; the showcase index lists the demo automatically alongside the DnD, toast and Tiptap demos.\n\n- [#667](https://github.com/lelabdev/svforge/pull/667) [`a12657a`](https://github.com/lelabdev/svforge/commit/a12657aa546471e6f2852aa3381f7b8fb3761ff3) Thanks [@LudoLoops](https://github.com/LudoLoops)! - The design-system gallery moved from `/demo-ui` to `/showcase`, and the showcase is now the discovery surface for module demos. Each installed module can ship a self-contained demo route plus a `meta.ts` (`title`, optional `description`, optional `order`, as locale functions); the index lists them with a build-time glob, so a plain Base project imports no module code and renders no empty section. `@svforge/dnd` is the pilot: `/showcase/dnd` reorders a real `SortableList` with local fixture data and shows the resulting order, with English/French copy merged into `messages/*.json` on install (the module now declares `ui.svforge` + `i18n.messages`).\n\n- [#671](https://github.com/lelabdev/svforge/pull/671) [`bf24d6a`](https://github.com/lelabdev/svforge/commit/bf24d6a75dfa42c06f9e2947c6d9c4d5f32c3fc3) Thanks [@LudoLoops](https://github.com/LudoLoops)! - `@svforge/tiptap` now ships its own interactive showcase page: `/showcase/tiptap` runs the module's real editor and toolbar over a local document and renders the sanitized preview of the same content as you type, with a reset control and English/French copy merged into `messages/*.json` on install (the module now declares `ui.skeleton`, `ui.svforge` and `i18n.messages`). Nothing is sent or persisted; the showcase index lists the demo automatically next to the existing DnD and toast demos.\n\n- [#670](https://github.com/lelabdev/svforge/pull/670) [`6931824`](https://github.com/lelabdev/svforge/commit/69318241f104465ee1f00ae4a5b5b4628c246314) Thanks [@LudoLoops](https://github.com/LudoLoops)! - `@svforge/ui_toast` now ships its own interactive showcase page: `/showcase/ui-toast` fires the module's real toaster store for the success, error, info and warning variants, mounts its own `Toaster` group so it works before the root layout is wired, and keeps English/French copy in `messages/*.json` on install (the module now declares `ui.skeleton`, `ui.svforge` and `i18n.messages`). The showcase index lists it automatically next to the existing DnD demo.\n\n- [#673](https://github.com/lelabdev/svforge/pull/673) [`c093e06`](https://github.com/lelabdev/svforge/commit/c093e068ce763ff17e4651e1b81cf56e3fe26c40) Thanks [@LudoLoops](https://github.com/LudoLoops)! - `@svforge/uploads` now ships its own showcase page: `/showcase/uploads` runs the module's **shared upload policy** (allowed MIME types + file-size limit) over a local file selection, shows the Skeleton progress affordance and the success/error states with English/French copy, and never contacts `/api/upload`, S3/R2 or storage — the real `FileUpload` flow stays documented on the page. The policy itself moved to `#lib/uploads/policy.ts` so the endpoint and any client pre-check cannot drift, with the module now declaring `ui.svforge` in addition to its auth/i18n requirements."
@@ -41,6 +47,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
   },
   {
     "package": "@svforge/audit",
+    "version": "2.2.3",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit."
+  },
+  {
+    "package": "@svforge/audit",
     "version": "2.2.2",
     "date": "",
     "body": "### Patch Changes\n\n- [#666](https://github.com/lelabdev/svforge/pull/666) [`c92daa9`](https://github.com/lelabdev/svforge/commit/c92daa968bf5640243044401802f64ae7e70aafa) Thanks [@LudoLoops](https://github.com/LudoLoops)! - New projects now start in **English** (`baseLocale: \"en\"`, locales `[\"en\",\"fr\"]`) and ship a reusable `ui/LocaleSwitcher.svelte` in the Base navbar and the Dashboard shell. The switcher reads the project's configured Paraglide locales (adding a third language needs no component change), marks the active locale, keeps the current route, query string and fragment, and forces the document reload Paraglide needs to render the new copy and `<html lang>`. Its anchors stay in the server-rendered HTML, so prerendered localized routes keep being discovered without the previous hidden locale-link block. Internal navigation (navbar, footer, landing page, dashboard sidebar, audit pagination, chat list) now goes through `localizeHref()`, so navigating from `/fr/...` no longer silently returns to English."
@@ -65,6 +77,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
   },
   {
     "package": "@svforge/blog",
+    "version": "2.2.2",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#741](https://github.com/lelabdev/svforge/pull/741) [`017b59f`](https://github.com/lelabdev/svforge/commit/017b59fe7c759a59e34ec11dabfdee91f365a573) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use native Skeleton card-link styling for module showcase and blog post cards.\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit."
+  },
+  {
+    "package": "@svforge/blog",
     "version": "2.2.1",
     "date": "",
     "body": "### Patch Changes\n\n- [#597](https://github.com/lelabdev/svforge/pull/597) [`6304081`](https://github.com/lelabdev/svforge/commit/6304081b92bdd1fa50c5167bf150544391eec19a) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Replace deprecated SvelteKit alias configuration with explicit `#lib` package subpath imports while retaining Kit 2 compatibility."
@@ -86,6 +104,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
     "version": "2.0.1",
     "date": "2026-09-12",
     "body": "### Breaking changes\n- None.\n\n### Migrations\n- None.\n\n### Fixes\n- Repository metadata republished against the renamed GitHub repo (`lelabdev/svforge`): `repository`, `homepage`, and `bugs` URLs corrected on npm.\n\n### Deprecations\n- None."
+  },
+  {
+    "package": "@svforge/chat",
+    "version": "2.2.3",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.\n\n- [#749](https://github.com/lelabdev/svforge/pull/749) [`397e16b`](https://github.com/lelabdev/svforge/commit/397e16b889175d06dcd1f8000a3076d546be47de) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Keep unexpected chat failures server-side and distinguish them from access denials.\n\n- [#742](https://github.com/lelabdev/svforge/pull/742) [`d6d43f7`](https://github.com/lelabdev/svforge/commit/d6d43f782866666ed23838d07d5bc28a74c0b1fe) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Limit chat read receipts to messages loaded by the conversation page and write them in one idempotent batch."
   },
   {
     "package": "@svforge/chat",
@@ -119,6 +143,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
   },
   {
     "package": "@svforge/dnd",
+    "version": "2.3.1",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#758](https://github.com/lelabdev/svforge/pull/758) [`33fc9ba`](https://github.com/lelabdev/svforge/commit/33fc9ba7b9f139eda2aa8ce8c2d5bf2c943103a2) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Honor DnD before/after drop positions and enable built-in keyboard reordering in the showcase.\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit."
+  },
+  {
+    "package": "@svforge/dnd",
     "version": "2.3.0",
     "date": "",
     "body": "### Minor Changes\n\n- [#667](https://github.com/lelabdev/svforge/pull/667) [`a12657a`](https://github.com/lelabdev/svforge/commit/a12657aa546471e6f2852aa3381f7b8fb3761ff3) Thanks [@LudoLoops](https://github.com/LudoLoops)! - The design-system gallery moved from `/demo-ui` to `/showcase`, and the showcase is now the discovery surface for module demos. Each installed module can ship a self-contained demo route plus a `meta.ts` (`title`, optional `description`, optional `order`, as locale functions); the index lists them with a build-time glob, so a plain Base project imports no module code and renders no empty section. `@svforge/dnd` is the pilot: `/showcase/dnd` reorders a real `SortableList` with local fixture data and shows the resulting order, with English/French copy merged into `messages/*.json` on install (the module now declares `ui.svforge` + `i18n.messages`)."
@@ -149,6 +179,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
   },
   {
     "package": "@svforge/email",
+    "version": "2.2.2",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit."
+  },
+  {
+    "package": "@svforge/email",
     "version": "2.2.1",
     "date": "",
     "body": "### Patch Changes\n\n- [#597](https://github.com/lelabdev/svforge/pull/597) [`6304081`](https://github.com/lelabdev/svforge/commit/6304081b92bdd1fa50c5167bf150544391eec19a) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Replace deprecated SvelteKit alias configuration with explicit `#lib` package subpath imports while retaining Kit 2 compatibility."
@@ -170,6 +206,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
     "version": "2.0.1",
     "date": "2026-09-12",
     "body": "### Breaking changes\n- None.\n\n### Migrations\n- None.\n\n### Fixes\n- Repository metadata republished against the renamed GitHub repo (`lelabdev/svforge`): `repository`, `homepage`, and `bugs` URLs corrected on npm.\n\n### Deprecations\n- None."
+  },
+  {
+    "package": "@svforge/graph",
+    "version": "2.3.1",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#759](https://github.com/lelabdev/svforge/pull/759) [`44a1265`](https://github.com/lelabdev/svforge/commit/44a12656412ceaeb88c42bae2888b97bb7ab49c3) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use the active Skeleton theme's surface colors and base typography for graph links and labels, updating the canvas when theme attributes change.\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit."
   },
   {
     "package": "@svforge/graph",
@@ -203,6 +245,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
   },
   {
     "package": "@svforge/jobs",
+    "version": "2.2.2",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#745](https://github.com/lelabdev/svforge/pull/745) [`21b9c2c`](https://github.com/lelabdev/svforge/commit/21b9c2c0a120cf5fa58ad312b7bbc93d43712336) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Run the dedicated jobs worker without SvelteKit virtual modules by reusing the dashboard PostgreSQL client factory.\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.\n\n- [#744](https://github.com/lelabdev/svforge/pull/744) [`4434cb7`](https://github.com/lelabdev/svforge/commit/4434cb7ed041e76d3ff6b798a8f8076bc512207e) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Fence job worker writes by attempt, run bounded batches concurrently without abandoning in-flight work after a write failure, and fail abandoned jobs after their final lease expires."
+  },
+  {
+    "package": "@svforge/jobs",
     "version": "2.2.1",
     "date": "",
     "body": "### Patch Changes\n\n- [#597](https://github.com/lelabdev/svforge/pull/597) [`6304081`](https://github.com/lelabdev/svforge/commit/6304081b92bdd1fa50c5167bf150544391eec19a) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Replace deprecated SvelteKit alias configuration with explicit `#lib` package subpath imports while retaining Kit 2 compatibility."
@@ -221,9 +269,21 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
   },
   {
     "package": "@svforge/mcp",
+    "version": "0.2.0",
+    "date": "",
+    "body": "### Minor Changes\n\n- [#753](https://github.com/lelabdev/svforge/pull/753) [`2e6520d`](https://github.com/lelabdev/svforge/commit/2e6520d4e612d2bc5a38e3abd6c57d62bca5722c) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Add an optional OAuth-protected server-side MCP addon for SvelteKit, and publish its module capability, deployment and upgrade metadata."
+  },
+  {
+    "package": "@svforge/mcp",
     "version": "0.1.0",
     "date": "",
     "body": "- Initial server-side MCP addon with an opt-in SvelteKit endpoint and OAuth resource-server guardrails."
+  },
+  {
+    "package": "@svforge/notifications",
+    "version": "2.2.3",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.\n\n- [#743](https://github.com/lelabdev/svforge/pull/743) [`cd12894`](https://github.com/lelabdev/svforge/commit/cd12894fd14545d3652b18bcf50f6b35c679fa40) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Count unread notifications in PostgreSQL instead of loading every unread notification ID into the application."
   },
   {
     "package": "@svforge/notifications",
@@ -257,6 +317,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
   },
   {
     "package": "@svforge/oauth",
+    "version": "2.2.2",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit."
+  },
+  {
+    "package": "@svforge/oauth",
     "version": "2.2.1",
     "date": "",
     "body": "### Patch Changes\n\n- [#600](https://github.com/lelabdev/svforge/pull/600) [`3032aee`](https://github.com/lelabdev/svforge/commit/3032aee83c8d2df87891f3cd35419e45a0397ac7) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Give enabled OAuth provider buttons a pointer cursor and retain a not-allowed cursor while sign-in is pending.\n\n- [#597](https://github.com/lelabdev/svforge/pull/597) [`6304081`](https://github.com/lelabdev/svforge/commit/6304081b92bdd1fa50c5167bf150544391eec19a) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Replace deprecated SvelteKit alias configuration with explicit `#lib` package subpath imports while retaining Kit 2 compatibility."
@@ -281,6 +347,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
   },
   {
     "package": "@svforge/realtime",
+    "version": "2.2.2",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#748](https://github.com/lelabdev/svforge/pull/748) [`d337706`](https://github.com/lelabdev/svforge/commit/d337706bd3a74a4ea02c94e4674ba0ce1b0956ca) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Send pending subscriptions when the WebSocket first opens, honor `resubscribe` on reconnects, and scope event handlers to exact channel/event identities.\n\n- [#748](https://github.com/lelabdev/svforge/pull/748) [`d337706`](https://github.com/lelabdev/svforge/commit/d337706bd3a74a4ea02c94e4674ba0ce1b0956ca) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Track each realtime handler registration independently so duplicate callbacks and stale disposers cannot desynchronize channel subscriptions.\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit."
+  },
+  {
+    "package": "@svforge/realtime",
     "version": "2.2.1",
     "date": "",
     "body": "### Patch Changes\n\n- [#597](https://github.com/lelabdev/svforge/pull/597) [`6304081`](https://github.com/lelabdev/svforge/commit/6304081b92bdd1fa50c5167bf150544391eec19a) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Replace deprecated SvelteKit alias configuration with explicit `#lib` package subpath imports while retaining Kit 2 compatibility."
@@ -296,6 +368,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
     "version": "2.0.1",
     "date": "2026-09-12",
     "body": "### Breaking changes\n- None.\n\n### Migrations\n- None.\n\n### Fixes\n- Repository metadata republished against the renamed GitHub repo (`lelabdev/svforge`): `repository`, `homepage`, and `bugs` URLs corrected on npm.\n\n### Deprecations\n- None."
+  },
+  {
+    "package": "@svforge/tiptap",
+    "version": "2.3.1",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit."
   },
   {
     "package": "@svforge/tiptap",
@@ -335,6 +413,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
   },
   {
     "package": "@svforge/ui_toast",
+    "version": "2.3.1",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit."
+  },
+  {
+    "package": "@svforge/ui_toast",
     "version": "2.3.0",
     "date": "",
     "body": "### Minor Changes\n\n- [#670](https://github.com/lelabdev/svforge/pull/670) [`6931824`](https://github.com/lelabdev/svforge/commit/69318241f104465ee1f00ae4a5b5b4628c246314) Thanks [@LudoLoops](https://github.com/LudoLoops)! - `@svforge/ui_toast` now ships its own interactive showcase page: `/showcase/ui-toast` fires the module's real toaster store for the success, error, info and warning variants, mounts its own `Toaster` group so it works before the root layout is wired, and keeps English/French copy in `messages/*.json` on install (the module now declares `ui.skeleton`, `ui.svforge` and `i18n.messages`). The showcase index lists it automatically next to the existing DnD demo."
@@ -356,6 +440,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
     "version": "2.0.1",
     "date": "2026-09-12",
     "body": "### Breaking changes\n- None.\n\n### Migrations\n- None.\n\n### Fixes\n- Repository metadata republished against the renamed GitHub repo (`lelabdev/svforge`): `repository`, `homepage`, and `bugs` URLs corrected on npm.\n\n### Deprecations\n- None."
+  },
+  {
+    "package": "@svforge/uploads",
+    "version": "2.3.1",
+    "date": "",
+    "body": "### Patch Changes\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.\n\n- [#739](https://github.com/lelabdev/svforge/pull/739) [`63cc30a`](https://github.com/lelabdev/svforge/commit/63cc30abcb4b6707afd5a3f2be381de6527baf75) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use Skeleton's native input styling and an accessible label for the upload file picker."
   },
   {
     "package": "@svforge/uploads",
@@ -386,6 +476,12 @@ export const RELEASE_NOTES: ChangelogEntry[] = [
     "version": "2.0.1",
     "date": "2026-09-12",
     "body": "### Breaking changes\n- None.\n\n### Migrations\n- None.\n\n### Fixes\n- Repository metadata republished against the renamed GitHub repo (`lelabdev/svforge`): `repository`, `homepage`, and `bugs` URLs corrected on npm.\n\n### Deprecations\n- None."
+  },
+  {
+    "package": "svforge",
+    "version": "5.1.0",
+    "date": "",
+    "body": "### Minor Changes\n\n- [#733](https://github.com/lelabdev/svforge/pull/733) [`381ace9`](https://github.com/lelabdev/svforge/commit/381ace9a660e2184cb7037d6b581a62e04a6df53) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Allow generated projects to omit the showcase and module demo routes from production builds with `SVFORGE_EXCLUDE_SHOWCASE=true`, without deleting routes or components from the project.\n\n- [#754](https://github.com/lelabdev/svforge/pull/754) [`2debac0`](https://github.com/lelabdev/svforge/commit/2debac006d7d28ba2a5062fd7b9f96f860ce312f) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Add an opt-in production Docker recipe to `svforge create` for Node-adapter Base and Dashboard projects. The plan includes the official Node adapter integration, the generated image uses the selected lockfile, and Dashboard Compose documents external production secrets without provisioning a database.\n\n### Patch Changes\n\n- [#741](https://github.com/lelabdev/svforge/pull/741) [`017b59f`](https://github.com/lelabdev/svforge/commit/017b59fe7c759a59e34ec11dabfdee91f365a573) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use native Skeleton card-link styling for module showcase and blog post cards.\n\n- [#746](https://github.com/lelabdev/svforge/pull/746) [`63fe5b4`](https://github.com/lelabdev/svforge/commit/63fe5b46c00398ad82ece8e90d3a6f72241ed039) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Reset email verification when an administrator changes a user's email address.\n\n- [#759](https://github.com/lelabdev/svforge/pull/759) [`44a1265`](https://github.com/lelabdev/svforge/commit/44a12656412ceaeb88c42bae2888b97bb7ab49c3) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use the active Skeleton theme's surface colors and base typography for graph links and labels, updating the canvas when theme attributes change.\n\n- [#728](https://github.com/lelabdev/svforge/pull/728) [`9b1b420`](https://github.com/lelabdev/svforge/commit/9b1b420f4ba24cbe709e72222488f4c8d161665b) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Share one exact-copy component checker between the CLI and scaffolded `check:design` command, remove heuristic diagnostics and redundant build/lint integrations, and safely retire legacy integrations during Base and Dashboard upgrades while preserving customized configurations.\n\n- [#745](https://github.com/lelabdev/svforge/pull/745) [`21b9c2c`](https://github.com/lelabdev/svforge/commit/21b9c2c0a120cf5fa58ad312b7bbc93d43712336) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Run the dedicated jobs worker without SvelteKit virtual modules by reusing the dashboard PostgreSQL client factory.\n\n- [#694](https://github.com/lelabdev/svforge/pull/694) [`1f5c46d`](https://github.com/lelabdev/svforge/commit/1f5c46d8e3a58178a092c816fc28da5301592d56) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Make the npm package README a short, CLI-first quick start for Base, Dashboard and optional modules, with detailed installation, compatibility and module documentation linked separately.\n\n- [#732](https://github.com/lelabdev/svforge/pull/732) [`a919053`](https://github.com/lelabdev/svforge/commit/a9190539eadb66ee82194b202e61ad290f8c2326) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Direct `sv add` now automatically composes the official Svelte integrations for Base and Dashboard, and rejects incompatible Dashboard foundations before writing the SVForge overlay.\n\n- [#760](https://github.com/lelabdev/svforge/pull/760) [`6e4894a`](https://github.com/lelabdev/svforge/commit/6e4894a9e1eaa4d0357d795e06ead899d57a849a) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Respect the root theme background and Skeleton brand focus accent on auth screens and checkboxes.\n\n- [#726](https://github.com/lelabdev/svforge/pull/726) [`c3f7689`](https://github.com/lelabdev/svforge/commit/c3f7689ef18ea43c318b241c5da23d7f8e43fa62) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Preserve upgrade recovery backups when rollback is incomplete, report paths requiring restoration, and fail the CLI command when an upgrade cannot be applied.\n\n- [#758](https://github.com/lelabdev/svforge/pull/758) [`33fc9ba`](https://github.com/lelabdev/svforge/commit/33fc9ba7b9f139eda2aa8ce8c2d5bf2c943103a2) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Honor DnD before/after drop positions and enable built-in keyboard reordering in the showcase.\n\n- [#727](https://github.com/lelabdev/svforge/pull/727) [`de32a77`](https://github.com/lelabdev/svforge/commit/de32a77c812b992e747d619d84bc9371bf7a7d4d) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Raise the minimum SvelteKit version in Base and Dashboard templates to a patched release and refresh vulnerable transitive dependency resolutions.\n\n- [#748](https://github.com/lelabdev/svforge/pull/748) [`d337706`](https://github.com/lelabdev/svforge/commit/d337706bd3a74a4ea02c94e4674ba0ce1b0956ca) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Track each realtime handler registration independently so duplicate callbacks and stale disposers cannot desynchronize channel subscriptions.\n\n- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.\n\n- [#749](https://github.com/lelabdev/svforge/pull/749) [`397e16b`](https://github.com/lelabdev/svforge/commit/397e16b889175d06dcd1f8000a3076d546be47de) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Keep unexpected chat failures server-side and distinguish them from access denials.\n\n- [#742](https://github.com/lelabdev/svforge/pull/742) [`d6d43f7`](https://github.com/lelabdev/svforge/commit/d6d43f782866666ed23838d07d5bc28a74c0b1fe) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Limit chat read receipts to messages loaded by the conversation page and write them in one idempotent batch.\n\n- [#743](https://github.com/lelabdev/svforge/pull/743) [`cd12894`](https://github.com/lelabdev/svforge/commit/cd12894fd14545d3652b18bcf50f6b35c679fa40) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Count unread notifications in PostgreSQL instead of loading every unread notification ID into the application.\n\n- [#737](https://github.com/lelabdev/svforge/pull/737) [`4f25f93`](https://github.com/lelabdev/svforge/commit/4f25f93db916f6b51b3b964b299163d7cbdc0af5) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Reduce the generated favicon template payload by 17.5% using losslessly recompressed canonical PNGs.\n\n- [#747](https://github.com/lelabdev/svforge/pull/747) [`ef521be`](https://github.com/lelabdev/svforge/commit/ef521be59d894d326525c99097b96c423c30b416) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Allow administrators to renew expired, unused dashboard invitations and keep renewal single-winner under concurrent requests.\n\n- [#744](https://github.com/lelabdev/svforge/pull/744) [`4434cb7`](https://github.com/lelabdev/svforge/commit/4434cb7ed041e76d3ff6b798a8f8076bc512207e) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Fence job worker writes by attempt, run bounded batches concurrently without abandoning in-flight work after a write failure, and fail abandoned jobs after their final lease expires.\n\n- [#739](https://github.com/lelabdev/svforge/pull/739) [`63cc30a`](https://github.com/lelabdev/svforge/commit/63cc30abcb4b6707afd5a3f2be381de6527baf75) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Use Skeleton's native input styling and an accessible label for the upload file picker.\n\n- [#740](https://github.com/lelabdev/svforge/pull/740) [`a57638f`](https://github.com/lelabdev/svforge/commit/a57638f63dd68d32d13d48c32ba7cfbc13100211) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Reuse the shared starter logo in desktop and mobile dashboard navigation and keep the collapsed brand link accessible.\n\n- [#753](https://github.com/lelabdev/svforge/pull/753) [`2e6520d`](https://github.com/lelabdev/svforge/commit/2e6520d4e612d2bc5a38e3abd6c57d62bca5722c) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Add an optional OAuth-protected server-side MCP addon for SvelteKit, and publish its module capability, deployment and upgrade metadata.\n\n- [#752](https://github.com/lelabdev/svforge/pull/752) [`131d9a6`](https://github.com/lelabdev/svforge/commit/131d9a68f6fa39270e9709c3bed3586a98a8a04c) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Split dashboard user listing into a focused feature-local component while preserving existing actions and UI behavior.\n\n- [#750](https://github.com/lelabdev/svforge/pull/750) [`273548a`](https://github.com/lelabdev/svforge/commit/273548a61f8898c9ede6f2497e8e7cecfec4f93d) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Paginate and search dashboard users on the server.\n\n- [#730](https://github.com/lelabdev/svforge/pull/730) [`b84fb68`](https://github.com/lelabdev/svforge/commit/b84fb68eb81626e2e8fd92921b72f5ed9108be1f) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Fix generated Vite config formatting and run generated scaffold lint in fast PR validation.\n\n- [#762](https://github.com/lelabdev/svforge/pull/762) [`682d356`](https://github.com/lelabdev/svforge/commit/682d35633affdb6ddade3da42b3239ca1595b87e) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Respect explicitly configured custom Skeleton themes during Base and Dashboard upgrades, and retire the scaffold theme's obsolete generated baseline."
   },
   {
     "package": "svforge",

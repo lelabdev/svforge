@@ -1,5 +1,15 @@
 # @svforge/chat
 
+## 2.2.3
+
+### Patch Changes
+
+- [#731](https://github.com/lelabdev/svforge/pull/731) [`92e4fc9`](https://github.com/lelabdev/svforge/commit/92e4fc9b4c24e47e5bf32fda468dd9a5de1897e1) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.
+
+- [#749](https://github.com/lelabdev/svforge/pull/749) [`397e16b`](https://github.com/lelabdev/svforge/commit/397e16b889175d06dcd1f8000a3076d546be47de) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Keep unexpected chat failures server-side and distinguish them from access denials.
+
+- [#742](https://github.com/lelabdev/svforge/pull/742) [`d6d43f7`](https://github.com/lelabdev/svforge/commit/d6d43f782866666ed23838d07d5bc28a74c0b1fe) Thanks [@LudoLoops](https://github.com/LudoLoops)! - Limit chat read receipts to messages loaded by the conversation page and write them in one idempotent batch.
+
 ## 2.2.2
 
 ### Patch Changes
