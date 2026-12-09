@@ -1,8 +1,8 @@
 # Agent-context and task-reliability benchmark (#718)
 
-This document defines the protocol for a manual, reproducible experiment; it does not report benchmark results or claim that one directory layout is universally better. The benchmark is intended to compare the pre-experiment scaffold with the two relevant architecture changes, then evaluate both cost and task quality. Never select a cheaper run that fails an acceptance or security check.
+This document defines the protocol for the reproducible experiment; empirical results and their limitations are recorded in [`agent-benchmark-718-results.md`](./agent-benchmark-718-results.md). The benchmark compares the pre-experiment scaffold with the two relevant architecture changes, then evaluates both cost and task quality. Never select a cheaper run that fails an acceptance or security check.
 
-**Status: protocol only; no runs have been performed.** This preparatory document does not satisfy issue #718's empirical acceptance criteria and must not be used to unblock dependent work. Per #718's execution order, start the experiment only after #711 is merged and validated; then complete and review the run-level results before closing #718 or starting dependent experiments.
+**Status: empirical pilot recorded; issue #718 remains incomplete.** The run-level results are in [`agent-benchmark-718-results.md`](./agent-benchmark-718-results.md). 44 of 45 planned runs were recorded: all 36 repetitions for four executable tasks, plus eight attempts at the Base/uploads task. That task hit the same unsatisfied `auth.currentUser` capability prerequisite in every attempted variant; one final repetition was omitted after the blocker was established. This does not satisfy the original five-task acceptance criteria and must not be used to unblock dependent work. Per #718's execution order, keep the issue open until its acceptance criteria are resolved and the run-level findings reviewed.
 
 ## Revisions and scope
 
@@ -42,13 +42,7 @@ For each task, run the generated project's documented checks plus its focused te
 
 For every run record: revision/full SHA, project mode, task/run ID, agent/model/harness versions, configuration, start-state SHA, input/output tokens, cached tokens, reasoning tokens (or `unavailable`), tool calls, files read and changed, elapsed wall time, acceptance commands/results, success (yes/no), regression/security finding, and notes. Count files read from the agent's tool trace; if the harness does not expose reads, record `unavailable` (do not substitute changed files). Elapsed time is task start through final response, excluding dependency installation and acceptance-test time; report test time separately. Record run-level measurements, not only averages.
 
-| Revision | Task | Runs passing / 3 | Input tokens | Output tokens | Files read/changed | Tool calls | Elapsed | Regressions |
-|---|---|---:|---:|---:|---:|---:|---:|---|
-| historical | 1–5, each | Not run | unavailable | unavailable | unavailable | unavailable | unavailable | unavailable |
-| context | 1–5, each | Not run | unavailable | unavailable | unavailable | unavailable | unavailable | unavailable |
-| feature | 1–5, each | Not run | unavailable | unavailable | unavailable | unavailable | unavailable | unavailable |
-
-The table is deliberately marked **Not run**. No pinned model/harness execution or usage/tool traces are available for this protocol change, so values must not be fabricated from this coding session. This is intentionally incomplete preparatory work, not an outcome for #718. After the #711 prerequisite is met, populate a checked-in, privacy-reviewed run sheet before drawing conclusions. With three repetitions, report median and range for numerical measures and successes as `n/3`; show failures and security regressions individually. Do not claim statistical significance from this small exploratory sample.
+The checked-in results document contains the per-run measurements, task outcomes, descriptive medians/ranges, acceptance-test results, and methodological limitations. With three repetitions per executable task, report medians and ranges and show failures individually. Do not claim statistical significance from this small exploratory sample.
 
 ## Reproduction
 
