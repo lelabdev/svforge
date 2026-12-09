@@ -37,7 +37,7 @@
 	function handleDrop(state: DragDropState<T>) {
 		const { draggedItem, targetContainer } = state;
 
-		const next = reorder(items, draggedItem.id, targetContainer);
+		const next = reorder(items, draggedItem.id, targetContainer, state.dropPosition);
 		if (!next) {
 			handleDragEnd();
 			return;
@@ -62,6 +62,7 @@
 			use:draggable={{
 				container: index.toString(),
 				dragData: item,
+				keyboard: true,
 				callbacks: {
 					onDragStart: handleDragStart,
 					onDragEnd: handleDragEnd
