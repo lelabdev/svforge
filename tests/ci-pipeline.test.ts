@@ -39,7 +39,7 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 		expect(ci).toContain('bun run audit');
 		expect(ci).toContain('scripts/better-auth-audit.mjs');
 		expect(ci).toContain('scripts/check-generated.mjs');
-		expect(ci).toContain("bun run --filter '*' build");
+		expect(ci).toContain('bun run build:all');
 		expect(ci).toContain('bun x vitest run');
 	});
 
@@ -65,14 +65,13 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 	});
 
 	it('uses affected-scope output to select fast generated scaffold lint', () => {
-		expect(ci).toContain("github.event_name == 'pull_request' && '1'");
-		expect(ci).toContain("contains(github.event.pull_request.labels.*.name, 'ci:full') && '0'");
+		expect(ci).toContain("if: github.event_name == 'pull_request'");
 		const fastScaffold = ci.slice(ci.indexOf('Fast generated scaffold lint'), ci.indexOf('# Optional reusable Docker builder'));
 		expect(fastScaffold).toContain('affected-scope.json');
 		expect(fastScaffold).toContain('scope.global');
 		expect(fastScaffold).toContain('packageInfo.dir === "svforge"');
-		expect(fastScaffold).toContain('SF_LINT_ONLY=true bash scripts/test-scaffold.sh base');
-		expect(fastScaffold).toContain('SF_LINT_ONLY=true bash scripts/test-scaffold.sh dashboard');
+		expect(fastScaffold).toContain('SF_LINT_ONLY=true SF_REUSE_PACKAGE_DIST=true bash scripts/test-scaffold.sh base');
+		expect(fastScaffold).toContain('SF_LINT_ONLY=true SF_REUSE_PACKAGE_DIST=true bash scripts/test-scaffold.sh dashboard');
 		expect(fastScaffold).not.toContain('git diff --name-only');
 		expect(fastScaffold).not.toContain('grep -Eq');
 		expect(scaffoldScript).toContain('SF_LINT_ONLY:-false');
@@ -206,7 +205,7 @@ describe('CI pipeline split (#413): fast PR CI, full release gate', () => {
 	it('reuses the exact main CI dist artifact instead of rebuilding each release matrix runner', () => {
 		const quality = jobBlock(ci, 'quality');
 		const scaffolds = jobBlock(ci, 'release-scaffolds');
-		expect(quality).toContain("bun run --filter '*' build");
+		expect(quality).toContain('bun run build:all');
 		expect(quality).toContain('Archive exact package dist outputs');
 		expect(scaffolds).toContain('actions/download-artifact@');
 		expect(scaffolds).toContain('SF_REUSE_PACKAGE_DIST: \'true\'');

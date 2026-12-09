@@ -5,20 +5,6 @@ on:
     branches: [main, dev]
   pull_request:
     branches: [main]
-  # #656: the scope measurement needs BOTH policies on the SAME commit, which a
-  # PR event cannot provide (labels are snapshotted when the run is created).
-  # Dispatch this workflow twice on one branch tip with scope=full and
-  # scope=targeted to compare complete vs scoped work on an identical SHA.
-  workflow_dispatch:
-    inputs:
-      scope:
-        description: 'Measurement only: full validation, or affected scoping (targeted)'
-        type: choice
-        options: [full, targeted]
-        default: full
-      base:
-        description: 'Base commit for scope=targeted (leave empty for full validation)'
-        required: false
 
 permissions:
   contents: read
@@ -26,9 +12,7 @@ permissions:
 # A new push to a pull request cancels the previous run (#413). Main pushes
 # are keyed by immutable SHA so a later merge cannot cancel a release proof run.
 concurrency:
-  # #656: the dispatched measurement runs BOTH policies on one commit, so they
-  # must not cancel each other — include the requested scope for dispatches.
-  group: ci-${{ github.event.pull_request.number || (github.ref == 'refs/heads/main' && github.sha) || github.ref }}${{ github.event_name == 'workflow_dispatch' && format('-dispatch-{0}', inputs.scope) || '' }}
+  group: ci-${{ github.event.pull_request.number || (github.ref == 'refs/heads/main' && github.sha) || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -90,13 +74,10 @@ jobs:
       # non-PR events (push/dispatch) every step defaults to the full pipeline.
       - name: Report affected scope
         id: scope
-        # PR runs always report; a dispatched measurement only when asked and
-        # only with an explicit base commit (otherwise the scope stays full).
-        if: github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.scope == 'targeted' && inputs.base != '')
+        if: github.event_name == 'pull_request'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha || inputs.base }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           FORCE_FULL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') && '1' || '0' }}
-          TARGETED: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') && '0' || (contains(github.event.pull_request.labels.*.name, 'ci:targeted') && '1' || (github.event_name == 'pull_request' && '1' || (github.event_name == 'workflow_dispatch' && inputs.scope == 'targeted' && '1' || '0'))) }}
         run: |
           node scripts/affected-scope.mjs \
             --base "$BASE_SHA" \
@@ -104,8 +85,7 @@ jobs:
             --json-out "$RUNNER_TEMP/affected-scope.json"
           node scripts/ci/affected-step.mjs \
             --scope "$RUNNER_TEMP/affected-scope.json" \
-            --github-output "$GITHUB_OUTPUT" \
-            --targeted "${TARGETED:-0}" | tee -a "$GITHUB_STEP_SUMMARY"
+            --github-output "$GITHUB_OUTPUT" | tee -a "$GITHUB_STEP_SUMMARY"
 
       # Repository quality gates (#351) — ALL BLOCK MERGING:
       #   lint       (eslint)  repository source, tests, scripts
@@ -142,46 +122,25 @@ jobs:
       - name: Check generated manifests freshness
         run: node scripts/check-generated.mjs
 
-      # Main runs full validation; PRs use affected selection by default.
-      # Scoped builds run affected workspaces in dependency order.
+      # Documentation/artifact-only and tests-only changes retain their
+      # inexpensive affected handling; workspace changes validate the full tree.
       - name: Build packages
         env:
           SCOPE_BUILD: ${{ steps.scope.outputs.build || 'all' }}
-          SCOPE_BUILD_DIRS: ${{ steps.scope.outputs.build_dirs }}
           SCOPE_REASON: ${{ steps.scope.outputs.reason }}
         run: |
           if [ "$SCOPE_BUILD" = "none" ]; then
             echo "Skipping package build — ${SCOPE_REASON:-no workspace selected}" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
           fi
-          if [ "$SCOPE_BUILD" = "selected" ]; then
-            echo "Building affected workspaces (dependency order): $SCOPE_BUILD_DIRS" | tee -a "$GITHUB_STEP_SUMMARY"
-            for dir in $SCOPE_BUILD_DIRS; do
-              ( cd "packages/$dir" && bun run build ) || { echo "❌ build failed for packages/$dir"; exit 1; }
-            done
-            # #656: the inventory guards verify THIS declared build set instead
-            # of demanding every workspace (tests/helpers/build-scope.ts).
-            echo "SVFORGE_BUILD_WORKSPACES=$SCOPE_BUILD_DIRS" >> "$GITHUB_ENV"
-            exit 0
-          fi
-          bun run --filter '*' build
-          echo "SVFORGE_BUILD_WORKSPACES=all" >> "$GITHUB_ENV"
+          bun run build:all
 
       - name: Run tests
         env:
           SCOPE_TESTS: ${{ steps.scope.outputs.tests || 'all' }}
           SCOPE_TEST_FILES: ${{ steps.scope.outputs.test_files }}
-          SCOPE_DEFERRED: ${{ steps.scope.outputs.deferred_test_files }}
           SCOPE_REASON: ${{ steps.scope.outputs.reason }}
         run: |
-          if [ -n "$SCOPE_DEFERRED" ]; then
-            # #656: cross-cutting guards that cannot be proven safe under a scoped
-            # build are NOT skipped — they are deferred to full validation (push
-            # to the default branch, ci:full, release), and listed here so the
-            # trade-off is auditable on every targeted run.
-            echo "Deferring $(echo "$SCOPE_DEFERRED" | wc -w) cross-cutting test file(s) to full validation:" | tee -a "$GITHUB_STEP_SUMMARY"
-            for file in $SCOPE_DEFERRED; do echo "  - $file" | tee -a "$GITHUB_STEP_SUMMARY"; done
-          fi
           if [ "$SCOPE_TESTS" = "none" ]; then
             echo "Skipping tests — ${SCOPE_REASON:-no test suite selected}" | tee -a "$GITHUB_STEP_SUMMARY"
             exit 0
@@ -222,8 +181,8 @@ jobs:
             console.log(scope.global || scope.packages.some((packageInfo) => packageInfo.dir === "svforge") ? "true" : "false");
           ')"
           if [ "$run_scaffold" = "true" ]; then
-            SF_LINT_ONLY=true bash scripts/test-scaffold.sh base
-            SF_LINT_ONLY=true bash scripts/test-scaffold.sh dashboard
+            SF_LINT_ONLY=true SF_REUSE_PACKAGE_DIST=true bash scripts/test-scaffold.sh base
+            SF_LINT_ONLY=true SF_REUSE_PACKAGE_DIST=true bash scripts/test-scaffold.sh dashboard
           else
             echo "Affected-scope reports no SVForge scaffold inputs; generated consumer lint is not applicable."
           fi
