@@ -52,16 +52,14 @@ vi.doMock('#lib/server/db/index.js', () => ({ db: dbModule.db }));
 
 import { createInvitation, findValidInvitation } from './invitations';
 import { db } from '#lib/server/db/index.js';
-import { user } from './db/schema';
+import { invitation, user } from './db/schema';
 import { eq, like } from 'drizzle-orm';
 import { runEmailDomain } from './test-db';
 
-afterAll(function cleanupRunUsers() {
-	// Deletes ONLY this suite's CURRENT-RUN identities — the predicate is
-	// built from the per-run domain, so a second concurrently running
-	// process is never touched; FK cascades wipe their accounts/sessions
-	// (#312 review).
-	return db.delete(user).where(like(user.email, `%@${RUN_DOMAIN}`));
+afterAll(async function cleanupRunData() {
+	// Deletes ONLY this suite's CURRENT-RUN identities and invitations.
+	await db.delete(invitation).where(like(invitation.email, `%@${RUN_DOMAIN}`));
+	await db.delete(user).where(like(user.email, `%@${RUN_DOMAIN}`));
 });
 
 const ORIGIN = envModule.ORIGIN ?? 'http://localhost:5173';
@@ -176,6 +174,25 @@ describe('sign-up mode: invite-only', () => {
 
 		// The invitation was consumed: no longer valid for another attempt.
 		expect(await findValidInvitation(email)).toBeNull();
+	});
+
+	it('renews expired invitations atomically and allows sign-up exactly once', async () => {
+		const email = uniqueEmail('renewed');
+		await createInvitation({ email, expiresInDays: -1 });
+
+		const renewals = await Promise.allSettled([
+			createInvitation({ email }),
+			createInvitation({ email })
+		]);
+		expect(renewals.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+		expect(renewals.filter((result) => result.status === 'rejected')).toHaveLength(1);
+		expect(await findValidInvitation(email)).not.toBeNull();
+
+		const auth = await authWithMode('invite-only');
+		const response = await postSignUp(auth, { name: 'Renewed', email, password: 'password123' });
+		expect(response.status).toBe(200);
+		expect(await findValidInvitation(email)).toBeNull();
+		await expect(createInvitation({ email })).rejects.toThrow();
 	});
 
 	it('an expired invitation is worthless', async () => {
