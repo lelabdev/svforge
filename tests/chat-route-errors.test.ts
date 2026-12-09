@@ -16,7 +16,8 @@ vi.mock('@sveltejs/kit', () => ({
 	redirect: (status: number, location: string) => Object.assign(new Error('Redirect'), { status, location })
 }));
 
-import { load, actions } from '../packages/chat/templates/src/routes/chat/[id]/+page.server';
+const routePath = new URL('../packages/chat/templates/src/routes/chat/[id]/+page.server.ts', import.meta.url).pathname;
+const { load, actions } = await import(routePath);
 const ChatAccessDeniedError = service.ChatAccessDeniedError;
 
 const event = {
