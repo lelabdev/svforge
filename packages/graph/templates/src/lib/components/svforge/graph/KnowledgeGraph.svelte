@@ -48,7 +48,6 @@
 		linkHoverPrecision(precision: number): GraphInstance;
 		nodeVal(accessor: number | ((node: GraphNode) => number)): GraphInstance;
 		linkColor(accessor: string | ((link: GraphLink) => string)): GraphInstance;
-		refresh(): GraphInstance;
 		nodeCanvasObject(
 			draw: (node: PositionedGraphNode, context: CanvasRenderingContext2D, globalScale: number) => void
 		): GraphInstance;
@@ -211,10 +210,14 @@
 		let labelForeground = '';
 		let labelFontFamily = 'sans-serif';
 		function updateThemeColors() {
-			const surface = themeValue('--color-surface-500', '#808080');
+			const styles = getComputedStyle(container!);
+			const darkMode =
+				styles.colorScheme === 'dark' ||
+				!!container!.closest('.dark, [data-mode="dark"], [data-theme="dark"]');
+			const surface = themeValue(darkMode ? '--color-surface-700' : '--color-surface-200', '#808080');
 			defaultLinkColor = canvasColor(`color-mix(in srgb, ${surface} 30%, transparent)`);
 			labelBackground = canvasColor(`color-mix(in srgb, ${surface} 60%, transparent)`);
-			labelForeground = canvasColor(themeValue('--color-surface-contrast-500', 'CanvasText'));
+			labelForeground = canvasColor(themeValue(darkMode ? '--color-surface-contrast-100' : '--color-surface-contrast-900', 'CanvasText'));
 			labelFontFamily = themeValue('--typo-base--font-family', 'sans-serif');
 		}
 
@@ -256,7 +259,9 @@
 		// canvas redraw so settled graphs immediately pick up the new palette.
 		themeObserver = new MutationObserver(() => {
 			updateThemeColors();
-			graph.refresh();
+			graph.linkColor(linkColor
+				? typeof linkColor === 'function' ? linkColor : () => linkColor
+				: () => defaultLinkColor);
 		});
 		for (let element: HTMLElement | null = container; element; element = element.parentElement) {
 			themeObserver.observe(element, { attributes: true, attributeFilter: ['class', 'data-theme', 'data-mode', 'style'] });
