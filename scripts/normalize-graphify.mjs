@@ -4,7 +4,7 @@
  *
  * Raw Graphify output embeds machine-local data that must never be committed
  * and would make graphs differ across machines and worktrees:
- *   - manifest.json records per-file `mtime`/`seen` wall-clock timestamps
+ *   - when present, manifest.json records per-file `mtime`/`seen` wall-clock timestamps
  *   - some node ids/labels are derived from the ABSOLUTE checkout path
  *     (e.g. /home/loops/dev/svelteforge-hub/svelteForge ->
  *     home_loops_dev_svelteforge_hub_svelteforge), leaking local paths and
@@ -15,7 +15,7 @@
  * the committed graph byte-stable across machines: two runs on the same
  * sources always produce identical files.
  */
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -39,6 +39,7 @@ const ROOT_PATH_SEGMENTS = readdirSync(SCRIPT_ROOT)
 
 /** Strip volatile timestamps from the incremental-extraction manifest. */
 function normalizeManifest() {
+	if (!existsSync(MANIFEST)) return;
 	const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
 	for (const entry of Object.values(manifest)) {
 		delete entry.mtime;

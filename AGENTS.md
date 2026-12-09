@@ -46,4 +46,8 @@ Ces fichiers restent suivis et peuvent être consultés explicitement pour une t
 
 ## Graphify (facultatif)
 
-Si `graphify` est installé, après implémentation et validation exécute `bun run graphify:update` (jamais la commande brute), puis inclus tout diff déterministe de `graphify-out/`. Réexécute après rebase/pull/merge. Si l’outil n’est pas installé, ignore cette étape. Ne modifie pas les hooks Git pour l’activer.
+Le dépôt partage uniquement `graphify-out/graph.json`, une carte d’architecture consultable pour les revues assistées par IA. Elle est indicative : elle ne remplace ni le code source ni les validations. Le manifeste, rapports, HTML, caches et métadonnées Graphify restent locaux et ignorés par Git.
+
+Si Graphify est installé, tu peux actualiser les sorties locales avec `bun run graphify:update` (jamais la commande brute) quand cela aide ton travail. N’ajoute pas les sorties Graphify dans les PR fonctionnelles ou correctives et ne force jamais l’ajout de fichiers ignorés. Le graphe partagé est rafraîchi séparément dans une PR de maintenance dédiée, basée sur `main` à jour; ne le régénère pas à chaque changement ni après chaque rebase. La PR de maintenance doit inclure seulement le graphe s’il a changé. Les PR existantes qui contiennent d’anciens changements Graphify doivent conserver le graphe partagé de `main`, retirer leurs changements Graphify propres et ne jamais réintroduire `manifest.json`; ne rebase pas de branches d’autrui ni leur travail fonctionnel sans coordination.
+
+Graphify 0.9.72 fournit un merge driver optionnel qui fait l’union des nœuds et arêtes. Il peut aider lors d’un conflit local, mais ne garantit ni la fraîcheur ni la cohérence du graphe et sa configuration locale n’est pas exécutée par GitHub lors d’une fusion distante. Ne l’installe pas automatiquement, ne modifie pas les hooks Git et ne compte pas dessus pour éviter les conflits distants. Aucun contrôle CI ne requiert Graphify.
