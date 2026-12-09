@@ -31,7 +31,7 @@
 		{...rest}
 		{disabled}
 		class={cn(
-			'checkbox border border-surface-600-400 focus-within:ring-primary-700-300! focus-visible:ring-2 focus-visible:ring-primary-700-300',
+			'checkbox border border-surface-600-400 focus-visible:ring-2',
 			className
 		)}
 		bind:checked
