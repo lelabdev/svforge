@@ -10,18 +10,7 @@ tests/__gen__/
 # machine-specific operational artifacts, never repository source.
 .pi-glla/
 
-# Graphify knowledge graph (updated by `graphify update .`, committed) —
-# keep the canonical graph artifacts, ignore volatile/local-only outputs.
-graphify-out/cost.json
-graphify-out/cache/
-graphify-out/memory/
-graphify-out/reflections/
-graphify-out/raw/
-graphify-out/2026-*/
-graphify-out/20*-*
-graphify-out/graph.html
-graphify-out/GRAPH_TREE.html
-graphify-out/GRAPH_REPORT.md
-graphify-out/.graphify_labels.json
-graphify-out/*.svg
-graphify-out/*.sig
+# Share only the canonical architecture graph; all other Graphify outputs
+# stay local to avoid generated-artifact conflicts between parallel PRs.
+/graphify-out/*
+!/graphify-out/graph.json

@@ -44,7 +44,7 @@ and applies it conservatively:
 
 | Change family | Build | Tests | Mandatory guards |
 | --- | --- | --- | --- |
-| Docs / committed `graphify-out/**` artifacts | skipped | skipped | lint, typecheck, audits, generated-manifest check |
+| Docs / shared `graphify-out/graph.json` refresh | skipped | skipped | lint, typecheck, audits, generated-manifest check |
 | Tests only | all workspaces | only the changed test files | always run |
 | Workspace change | **all by default** | **all by default** | always run |
 | Workspace change | **all workspaces** | **all tests** | always run |
