@@ -9,7 +9,7 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 
 	try {
 		const messages = await chat.listMessages(conversationId, currentUser.id, { limit: 50 });
-		await chat.markRead(conversationId, currentUser.id);
+		await chat.markRead(conversationId, currentUser.id, messages.map((message) => message.id));
 		return { conversationId, messages };
 	} catch (e) {
 		throw error(403, { message: e instanceof Error ? e.message : 'Forbidden' });

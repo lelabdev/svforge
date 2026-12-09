@@ -164,17 +164,26 @@ export const chat = {
 	},
 
 	/** Mark messages of a conversation as read for a user. */
-	async markRead(conversationId: string, userId: string) {
+	async markRead(conversationId: string, userId: string, messageIds?: string[]) {
 		await assertMember(conversationId, userId);
-		const msgs = await db
-			.select({ id: messages.id })
+		const matchingMessages = db
+			.select({
+				messageId: messages.id,
+				userId: conversationParticipants.userId,
+				readAt: sql<Date>`now()`.as('readAt')
+			})
 			.from(messages)
-			.where(eq(messages.conversationId, conversationId));
-		for (const m of msgs) {
-			await db
-				.insert(messageReads)
-				.values({ messageId: m.id, userId, readAt: new Date() })
-				.onConflictDoNothing();
-		}
+			.innerJoin(
+				conversationParticipants,
+				eq(conversationParticipants.conversationId, messages.conversationId)
+			)
+			.where(
+				and(
+					eq(messages.conversationId, conversationId),
+					eq(conversationParticipants.userId, userId),
+					...(messageIds ? [inArray(messages.id, messageIds)] : [])
+				)
+			);
+		await db.insert(messageReads).select(matchingMessages).onConflictDoNothing();
 	}
 };
