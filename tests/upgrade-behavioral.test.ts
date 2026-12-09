@@ -113,6 +113,40 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 		expect(BASE_RECIPE.rootPaths).toEqual(expect.arrayContaining(Object.keys(baseRootFiles)));
 	});
 
+	it('does not restore a removed scaffold theme when the consumer configures a custom Skeleton theme', async () => {
+		for (const recipe of [BASE_RECIPE, DASHBOARD_RECIPE]) {
+			const root = mkdtempSync(join(tmpdir(), `sf-custom-theme-${recipe.id}-`));
+			try {
+				writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'custom-theme-app', private: true, scripts: {} }, null, 2));
+				seedLegacyScaffold(root, recipe);
+				const themePath = 'src/lib/styles/svelteforge-theme.css';
+				const themeAbsolutePath = join(root, themePath);
+				rmSync(themeAbsolutePath);
+				const manifest = { patterns: { 'Skeleton theme': 'src/lib/styles/product-theme.css' } };
+				writeFileSync(join(root, '.svforge.json'), JSON.stringify(manifest, null, 2));
+
+				const result = await upgrade(recipe.id, root);
+				expect(existsSync(themeAbsolutePath)).toBe(false);
+				expect(readFileSync(join(root, '.svforge.json'), 'utf8')).toContain('src/lib/styles/product-theme.css');
+				expect(result.operations.find((operation) => operation.path === themePath)?.resolution).toBe('skipped');
+				const tracking = JSON.parse(readFileSync(join(root, TRACKING_FILE), 'utf8'));
+				expect(tracking[recipe.id].fileChecksums[themePath]).toBeUndefined();
+				expect(tracking[recipe.id].fileChecksums['src/routes/layout.css']).toBe(sha256(readFileSync(join(root, 'src/routes/layout.css'), 'utf8')));
+			} finally {
+				rmSync(root, { recursive: true, force: true });
+			}
+		}
+	});
+
+	it('continues to deliver and track the default Skeleton theme without custom project metadata', async () => {
+		const themePath = 'src/lib/styles/svelteforge-theme.css';
+		const result = await upgrade('base', project);
+		expect(existsSync(join(project, themePath))).toBe(true);
+		expect(result.operations.find((operation) => operation.path === themePath)?.resolution).toBe('apply');
+		const tracking = JSON.parse(readFileSync(join(project, TRACKING_FILE), 'utf8'));
+		expect(tracking.base.fileChecksums[themePath]).toBe(sha256(readFileSync(join(project, themePath), 'utf8')));
+	});
+
 	it('retires previous Base and Dashboard checker integrations from their tracked root paths', async () => {
 		for (const recipe of [BASE_RECIPE, DASHBOARD_RECIPE]) {
 			const root = mkdtempSync(join(tmpdir(), `sf-retire-${recipe.id}-`));
