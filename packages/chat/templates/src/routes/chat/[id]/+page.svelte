@@ -29,7 +29,9 @@
 		</Card>
 	{/if}
 
-	{#if form?.error}
+	{#if form?.code === 'CHAT_ACCESS_DENIED' || form?.code === 'CHAT_SERVER_ERROR'}
+		<p class="text-error-700-300 text-sm">{m.common_error()}</p>
+	{:else if form?.error}
 		<p class="text-error-700-300 text-sm">{form.error}</p>
 	{/if}
 

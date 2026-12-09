@@ -28,7 +28,7 @@ describe('chat module (#233)', () => {
 	it('security: server-side membership check on reads AND writes', () => {
 		const service = readFileSync(join(chatDir, 'index.ts'), 'utf-8');
 		expect(service).toMatch(/assertMember/);
-		expect(service).toMatch(/Forbidden: you are not a participant/);
+		expect(service).toMatch(/ChatAccessDeniedError/);
 		// membership checked before listing messages and before sending
 		const listIdx = service.indexOf('listMessages');
 		const sendIdx = service.indexOf('sendMessage');

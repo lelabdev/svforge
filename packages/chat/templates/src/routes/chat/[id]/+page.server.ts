@@ -1,5 +1,5 @@
 import { error, redirect, fail } from '@sveltejs/kit';
-import { chat } from '#lib/server/chat/index.js';
+import { chat, ChatAccessDeniedError } from '#lib/server/chat/index.js';
 import type { PageServerLoad, Actions } from './$types';
 
 export const load: PageServerLoad = async ({ locals, params }) => {
@@ -12,7 +12,9 @@ export const load: PageServerLoad = async ({ locals, params }) => {
 		await chat.markRead(conversationId, currentUser.id, messages.map((message) => message.id));
 		return { conversationId, messages };
 	} catch (e) {
-		throw error(403, { message: e instanceof Error ? e.message : 'Forbidden' });
+		if (e instanceof ChatAccessDeniedError) throw error(403, { message: 'Access denied' });
+		console.error('Failed to load chat conversation', e);
+		throw error(500, { message: 'CHAT_SERVER_ERROR' });
 	}
 };
 
@@ -33,7 +35,9 @@ export const actions: Actions = {
 			});
 			return { message };
 		} catch (e) {
-			return fail(403, { error: e instanceof Error ? e.message : 'Forbidden' });
+			if (e instanceof ChatAccessDeniedError) return fail(403, { code: 'CHAT_ACCESS_DENIED' });
+			console.error('Failed to send chat message', e);
+			return fail(500, { code: 'CHAT_SERVER_ERROR' });
 		}
 	}
 };
