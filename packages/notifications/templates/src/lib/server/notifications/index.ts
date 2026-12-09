@@ -1,6 +1,6 @@
 import { db } from '#lib/server/db/index.js';
 import { notifications } from './schema';
-import { desc, eq, and, isNull } from 'drizzle-orm';
+import { desc, eq, and, isNull, count } from 'drizzle-orm';
 
 /**
  * SvelteForge notifications (#230) — persistent business notifications.
@@ -68,11 +68,11 @@ export const notificationsApi = {
 
 	/** Count of unread notifications for a user. */
 	async unreadCount(userId: string): Promise<number> {
-		const rows = await db
-			.select({ id: notifications.id })
+		const [result] = await db
+			.select({ count: count() })
 			.from(notifications)
 			.where(and(eq(notifications.userId, userId), isNull(notifications.readAt)));
-		return rows.length;
+		return result.count;
 	},
 
 	/** Mark one notification as read (ownership-checked). */

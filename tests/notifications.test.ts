@@ -33,9 +33,12 @@ describe('notifications module (#230)', () => {
 		expect(api).toMatch(/unreadCount/);
 		expect(api).toMatch(/markAsRead/);
 		expect(api).toMatch(/markAllAsRead/);
-		// unread filtering
+		// unread filtering and aggregation happen in PostgreSQL, returning one numeric count.
 		expect(api).toMatch(/onlyUnread/);
-		expect(api).toMatch(/isNull\(notifications\.readAt\)/);
+		expect(api).toMatch(/\.select\(\{ count: count\(\) \}\)/);
+		expect(api).toMatch(/\.where\(and\(eq\(notifications\.userId, userId\), isNull\(notifications\.readAt\)\)\)/);
+		expect(api).toMatch(/return result\.count/);
+		expect(api).not.toMatch(/rows\.length/);
 	});
 
 	it('markAsRead is ownership-checked (userId in WHERE)', () => {
