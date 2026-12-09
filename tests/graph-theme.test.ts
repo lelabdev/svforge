@@ -10,8 +10,8 @@ describe('KnowledgeGraph canvas theme (#714)', () => {
 	);
 
 	it('resolves default colors and typography from the mounted container', () => {
-		expect(component).toContain("themeValue('--color-surface-500', '#808080')");
-		expect(component).toContain("themeValue('--color-surface-contrast-500', 'CanvasText')");
+		expect(component).toContain("darkMode ? '--color-surface-700' : '--color-surface-200'");
+		expect(component).toContain("darkMode ? '--color-surface-contrast-700' : '--color-surface-contrast-200'");
 		expect(component).toContain("themeValue('--typo-base--font-family', 'sans-serif')");
 		expect(component).toContain('color-mix(in srgb, ${surface} 30%, transparent)');
 		expect(component).toContain('color-mix(in srgb, ${surface} 60%, transparent)');
@@ -21,7 +21,8 @@ describe('KnowledgeGraph canvas theme (#714)', () => {
 		expect(component).toContain('themeObserver = new MutationObserver');
 		expect(component).toContain('updateThemeColors();\n\t\tif (linkColor)');
 		expect(component).toContain('graph.linkColor(typeof linkColor');
-		expect(component).toContain('graph.refresh()');
+		expect(component).toContain('graph.linkColor(linkColor');
+		expect(component).not.toContain('graph.refresh()');
 		expect(component).toContain('element = element.parentElement');
 	});
 

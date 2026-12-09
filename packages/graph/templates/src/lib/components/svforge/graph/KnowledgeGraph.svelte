@@ -217,7 +217,7 @@
 			const surface = themeValue(darkMode ? '--color-surface-700' : '--color-surface-200', '#808080');
 			defaultLinkColor = canvasColor(`color-mix(in srgb, ${surface} 30%, transparent)`);
 			labelBackground = canvasColor(`color-mix(in srgb, ${surface} 60%, transparent)`);
-			labelForeground = canvasColor(themeValue(darkMode ? '--color-surface-contrast-100' : '--color-surface-contrast-900', 'CanvasText'));
+			labelForeground = canvasColor(themeValue(darkMode ? '--color-surface-contrast-700' : '--color-surface-contrast-200', 'CanvasText'));
 			labelFontFamily = themeValue('--typo-base--font-family', 'sans-serif');
 		}
 
