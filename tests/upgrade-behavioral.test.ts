@@ -70,10 +70,10 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 	beforeEach(() => {
 		const dir = mkdtempSync(join(tmpdir(), 'sf-upgrade-'));
 		project = dir;
-		// A SvelteKit project root needs a package.json for dependency migrations.
+		// Existing projects declare the supported framework stack before recipe upgrades.
 		writeFileSync(
 			join(project, 'package.json'),
-			JSON.stringify({ name: 'app', private: true, dependencies: {}, devDependencies: {}, scripts: {} }, null, 2) + '\n'
+			JSON.stringify({ name: 'app', private: true, dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, devDependencies: {}, scripts: {} }, null, 2) + '\n'
 		);
 		cleanup = () => rmSync(dir, { recursive: true, force: true });
 	});
@@ -118,7 +118,7 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 			for (const force of [false, true]) {
 				const root = mkdtempSync(join(tmpdir(), `sf-custom-theme-${recipe.id}-${force ? 'force' : 'normal'}-`));
 				try {
-					writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'custom-theme-app', private: true, scripts: {} }, null, 2));
+					writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'custom-theme-app', private: true, dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, scripts: {} }, null, 2));
 					seedLegacyScaffold(root, recipe);
 					const themePath = 'src/lib/styles/svelteforge-theme.css';
 					const themeAbsolutePath = join(root, themePath);
@@ -178,7 +178,7 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 		for (const recipe of [BASE_RECIPE, DASHBOARD_RECIPE]) {
 			const root = mkdtempSync(join(tmpdir(), `sf-retire-${recipe.id}-`));
 			try {
-				writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'legacy-app', private: true, scripts: {} }, null, 2));
+				writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'legacy-app', private: true, dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, scripts: {} }, null, 2));
 				seedLegacyScaffold(root, recipe);
 				const oldChecker = legacyRetirementFixture('legacy-checker.fixture');
 				const first = await upgrade(recipe.id, root);
@@ -207,7 +207,7 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 	it('preserves the legacy checker and ESLint adapter when a customized ESLint config conflicts', async () => {
 		const root = mkdtempSync(join(tmpdir(), 'sf-retire-eslint-custom-'));
 		try {
-			writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'legacy-app', private: true, scripts: {} }, null, 2));
+			writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'legacy-app', private: true, dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, scripts: {} }, null, 2));
 			seedLegacyScaffold(root, BASE_RECIPE);
 			const oldChecker = legacyRetirementFixture('legacy-checker.fixture');
 			const customConfig = `${readFileSync(join(root, 'eslint.config.js'), 'utf8')}\n// Human-owned rule\n`;
@@ -227,7 +227,7 @@ describe('svforge upgrade — shipped recipes (#327)', () => {
 	it('preserves the Vite adapter and its checker when customized plugin options cannot be retired safely', async () => {
 		const root = mkdtempSync(join(tmpdir(), 'sf-retire-vite-custom-'));
 		try {
-			writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'legacy-app', private: true, scripts: {} }, null, 2));
+			writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'legacy-app', private: true, dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, scripts: {} }, null, 2));
 			seedLegacyScaffold(root, DASHBOARD_RECIPE);
 			const oldChecker = legacyRetirementFixture('legacy-checker.fixture');
 			const customized = "import { svforgeDesignSystemPlugin } from './svforge-design-system-vite-plugin.mjs';\nexport default { plugins: [svforgeDesignSystemPlugin({ strict: true })] };\n";
@@ -412,7 +412,7 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		project = dir;
 		writeFileSync(
 			join(project, 'package.json'),
-			JSON.stringify({ name: 'app', private: true, dependencies: { mdsvex: '^0.12.8' }, devDependencies: {}, scripts: {} }, null, 2) + '\n'
+			JSON.stringify({ name: 'app', private: true, dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7', mdsvex: '^1.7.0' }, devDependencies: {}, scripts: {} }, null, 2) + '\n'
 		);
 		cleanup = () => rmSync(dir, { recursive: true, force: true });
 	});
@@ -470,7 +470,7 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		// No mdsvex yet — the blog recipe carries the dependency migration.
 		writeFileSync(
 			join(project, 'package.json'),
-			JSON.stringify({ name: 'app', private: true, dependencies: {}, devDependencies: {}, scripts: {} }, null, 2) + '\n'
+			JSON.stringify({ name: 'app', private: true, dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, devDependencies: {}, scripts: {} }, null, 2) + '\n'
 		);
 		const result = await upgrade('blog', project);
 		const depOps = result.operations.filter((op) => op.action === 'dependency');
@@ -480,9 +480,20 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 		expect(pkg.dependencies.mdsvex).toBe('^1.2.0');
 	});
 
-	it.each(['^0.12.8', '>=0.12.8 <1.0.0', '^1.7.0'])('keeps an existing mdsvex declaration unchanged during blog upgrade (%s)', async (range) => {
+	it.each(['^0.12.8', '>=0.12.8 <1.0.0'])('rejects unsupported MDsveX range %s before applying Blog upgrades', async (range) => {
 		const packageJson = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
 		packageJson.dependencies.mdsvex = range;
+		packageJson.dependencies['@sveltejs/kit'] = '^2.70.0';
+		writeFileSync(join(project, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n');
+		const before = readFileSync(join(project, 'package.json'), 'utf-8');
+		await expect(upgrade('blog', project)).rejects.toThrow(/Unsupported @sveltejs\/kit range/);
+		expect(readFileSync(join(project, 'package.json'), 'utf-8')).toBe(before);
+		expect(existsSync(join(project, 'src/posts'))).toBe(false);
+	});
+
+	it('preserves a supported MDsveX 1 declaration during Blog upgrades', async () => {
+		const packageJson = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
+		packageJson.dependencies.mdsvex = '^1.7.0';
 		writeFileSync(join(project, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n');
 		const viteConfig = [
 			"import { mdsvex } from 'mdsvex';",
@@ -491,31 +502,10 @@ describe('standalone modules participate in the SAME upgrade protocol (#327)', (
 			"export default { plugins: [sveltekit({ preprocess: [mdsvex({ extensions: ['.md'] })], compilerOptions: { runes: true } })] };"
 		].join('\n');
 		writeFileSync(join(project, 'vite.config.ts'), viteConfig);
-		const kit3Package = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
-		kit3Package.devDependencies['@sveltejs/kit'] = '^3.5.0';
-		writeFileSync(join(project, 'package.json'), JSON.stringify(kit3Package, null, 2) + '\n');
 
 		const result = await upgrade('blog', project);
 		expect(result.operations.some((op) => op.action === 'dependency' && op.dependency?.name === 'mdsvex')).toBe(false);
-		expect(JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8')).dependencies.mdsvex).toBe(range);
-		expect(readFileSync(join(project, 'vite.config.ts'), 'utf-8')).toBe(viteConfig);
-	});
-
-	it('keeps a Kit 2 blog on its existing MDsveX 0.x preprocessor dependency', async () => {
-		const packageJson = JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8'));
-		packageJson.devDependencies['@sveltejs/kit'] = '^2.70.0';
-		writeFileSync(join(project, 'package.json'), JSON.stringify(packageJson, null, 2) + '\n');
-		const viteConfig = [
-			"import { mdsvex } from 'mdsvex';",
-			"import { sveltekit } from '@sveltejs/kit/vite';",
-			"export default { plugins: [sveltekit({ extensions: ['.svelte', '.md'], preprocess: mdsvex({ extensions: ['.md'] }) })] };"
-		].join('\n');
-		writeFileSync(join(project, 'vite.config.ts'), viteConfig);
-
-		const result = await upgrade('blog', project);
-		const operation = result.operations.find((op) => op.action === 'dependency' && op.dependency?.name === 'mdsvex');
-		expect(operation).toBeUndefined();
-		expect(JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8')).dependencies.mdsvex).toBe('^0.12.8');
+		expect(JSON.parse(readFileSync(join(project, 'package.json'), 'utf-8')).dependencies.mdsvex).toBe('^1.7.0');
 		expect(readFileSync(join(project, 'vite.config.ts'), 'utf-8')).toBe(viteConfig);
 	});
 
@@ -545,7 +535,7 @@ describe('install-time baseline initialization (#327 scaffold)', () => {
 	function scaffoldDir(prefix: string): string {
 		const dir = mkdtempSync(join(tmpdir(), prefix));
 		// The modes patch package.json — the fixture project has one.
-		writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'fixture', scripts: {} }, null, 2) + '\n');
+		writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, scripts: {} }, null, 2) + '\n');
 		return dir;
 	}
 

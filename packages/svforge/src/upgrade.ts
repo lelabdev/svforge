@@ -35,7 +35,9 @@ import {
 	loadTrackingFile,
 	planUpgrade,
 	readPackageJson,
-	safeProjectPath
+	safeProjectPath,
+	frameworkCompatibilityIssue,
+	frameworkVersionsFromManifest
 } from '@svforge/addon-kit';
 import type {
 	ApplyResult,
@@ -205,6 +207,9 @@ export async function upgrade(
 	projectRoot: string = process.cwd(),
 	options: { force?: boolean; targetVersion?: string; dryRun?: boolean } = {}
 ): Promise<UpgradeResult> {
+	const frameworkIssue = frameworkCompatibilityIssue(frameworkVersionsFromManifest(readPackageJson(projectRoot).json), { requireSkeleton: true });
+	if (frameworkIssue) throw new Error(`${frameworkIssue} Upgrade was not started; keep using the published SVForge version or migrate the project with the official sv CLI first.`);
+
 	let recipe = MODULE_RECIPES[moduleName];
 	if (!recipe) {
 		throw new Error(

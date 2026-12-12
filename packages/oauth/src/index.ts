@@ -1,5 +1,5 @@
 import { defineAddon, defineAddonOptions } from 'sv';
-import { checkModuleCapabilities, mergeEnvExample, mergeSvelteKitEnvVars, planAddonContext } from '@svforge/addon-kit';
+import { frameworkCompatibilityFromDependencyVersion, checkModuleCapabilities, mergeEnvExample, mergeSvelteKitEnvVars, planAddonContext } from '@svforge/addon-kit';
 import { files } from './templates';
 
 const ENV_EXAMPLE = {
@@ -23,8 +23,10 @@ export default defineAddon({
 	// options object (Object.entries(undefined) in promptAddonQuestions).
 	options: defineAddonOptions().build(),
 
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge OAuth requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
 		// #323: the auth.currentUser requirement is enforced by the capability
 		// gate in run() — structurally (Better Auth dependency), with a derived
 		// error message. setup() of ALL addons runs before ANY run(), so a file

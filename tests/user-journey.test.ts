@@ -109,7 +109,7 @@ describe('external user journey smoke test (#462, #465)', () => {
 		const [major, minor] = pinnedVersion.split('.');
 		const supportedRange = `^${major}.${minor}.0`;
 
-		expect(pinnedVersion).toBe('1.7.1');
+		expect(pinnedVersion).toBe('1.10.0');
 		expect(rootPackage.devDependencies.sv).toBe(pinnedVersion);
 		expect(addonPackage.devDependencies.sv).toBe(supportedRange);
 		expect(addonPackage.peerDependencies.sv).toBe(supportedRange);

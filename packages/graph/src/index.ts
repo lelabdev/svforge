@@ -1,5 +1,5 @@
 import { defineAddon, defineAddonOptions } from 'sv';
-import { checkModuleCapabilities, planAddonContext, planCatalogMerges } from '@svforge/addon-kit';
+import { frameworkCompatibilityFromDependencyVersion, checkModuleCapabilities, planAddonContext, planCatalogMerges } from '@svforge/addon-kit';
 import { files } from './templates';
 
 
@@ -13,8 +13,10 @@ export default defineAddon({
 	// options object (Object.entries(undefined) in promptAddonQuestions).
 	options: defineAddonOptions().build(),
 
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge Graph requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
 		// #323: the cn()/ui.svforge requirement is enforced by the capability
 		// gate in run() — structurally, with a derived error message.
 	},

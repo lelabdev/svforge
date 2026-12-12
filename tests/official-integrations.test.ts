@@ -121,7 +121,7 @@ describe('official-integration preflight (#547 phase C)', () => {
 						cwd: dir,
 						isKit: true,
 						draftOptions: { template },
-						dependencyVersion: (_pkg: string) => alreadyInstalled ? '1.0.0' : undefined,
+						dependencyVersion: (pkg: string) => ({ '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' } as Record<string, string>)[pkg] ?? (alreadyInstalled ? '1.0.0' : undefined),
 						dependsOn: (id: string) => dependencies.push(id),
 						runsAfter: (id: string) => order.push(id),
 						unsupported: (reason: string) => { throw new Error(reason); }
@@ -145,7 +145,7 @@ describe('official-integration preflight (#547 phase C)', () => {
 				cwd: dir,
 				isKit: true,
 				draftOptions: { template: 'base' },
-				dependencyVersion: () => undefined,
+				dependencyVersion: (pkg: string) => ({ '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2' } as Record<string, string>)[pkg],
 				dependsOn: (id: string) => dependencies.push(id),
 				runsAfter: () => undefined,
 				unsupported: (reason: string) => unsupported.push(reason)
@@ -160,7 +160,7 @@ describe('official-integration preflight (#547 phase C)', () => {
 	it('cancels the add-on before writing any file', async () => {
 		const dir = mkdtempSync(join(tmpdir(), 'sf-direct-'));
 		try {
-			writeFileSync(join(dir, 'package.json'), '{"name":"app","imports":{}}');
+			writeFileSync(join(dir, 'package.json'), '{"name":"app","dependencies":{"@sveltejs/kit":"^3.5.2","svelte":"^5.60.2"},"imports":{}}');
 			const writes: string[] = [];
 			const dependencies: string[] = [];
 			const messages: string[] = [];

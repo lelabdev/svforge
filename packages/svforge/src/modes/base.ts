@@ -1,6 +1,6 @@
 import type { SvApi } from 'sv';
 import { createRequire } from 'node:module';
-import { resolveDestination, initTrackingJson } from '@svforge/addon-kit';
+import { resolveDestination, initTrackingJson, frameworkCompatibilityIssue, frameworkVersionsFromManifest } from '@svforge/addon-kit';
 import { scaffoldedAgents } from '../scaffolded-agents';
 import { buildManifest, renderLlmstxt } from '../ai-context';
 import { BASE_ROOT_PATHS } from '../destinations';
@@ -226,10 +226,9 @@ export function patchViteConfig(content: string): string {
 
 /**
  * Vitest's own config bypasses the Kit plugin options from vite.config.ts.
- * Give it the `#lib` package-subpath alias, while retaining a `$lib` fallback
- * for existing Kit 2 test code. Merge into an existing resolve.alias object
- * (including the one emitted by the official Vitest add-on) instead of adding
- * a duplicate resolve key.
+ * Give it the `#lib` package-subpath alias used by the current scaffold.
+ * Merge into an existing resolve.alias object (including the one emitted by
+ * the official Vitest add-on) instead of adding a duplicate resolve key.
  */
 function ensureFileURLToPathImport(content: string): { content: string; binding: string } {
 	const namedImports = /import\s+(type\s+)?\{([\s\S]*?)\}\s*from\s*(['"])node:url\3\s*;?/g;
@@ -253,10 +252,7 @@ function ensureFileURLToPathImport(content: string): { content: string; binding:
 
 export function patchVitestConfig(content: string): string {
 	let updated = content;
-	const aliases = ['#lib', '$lib'];
-	const missingAliases = aliases.filter((key) =>
-		key === '#lib' ? !/#lib["']?\s*:/.test(updated) : !/(?:["']\$lib["']|\$lib)\s*:/.test(updated)
-	);
+	const missingAliases = /#lib["']?\s*:/.test(updated) ? [] : ['#lib'];
 	if (missingAliases.length === 0) return updated;
 
 	const fileUrlImport = ensureFileURLToPathImport(updated);
@@ -317,29 +313,29 @@ export interface BaseDeliveryOptions {
 }
 
 const SCAFFOLD_FRAMEWORK_RANGES: Readonly<Record<string, string>> = {
-	'@sveltejs/kit': '^3.5.0',
+	'@sveltejs/kit': '^3.5.2',
 	'@sveltejs/vite-plugin-svelte': '^7.3.3',
-	'@sveltejs/adapter-auto': '^9.0.0',
-	'@sveltejs/adapter-node': '^6.0.6',
+	'@sveltejs/adapter-auto': '^10.0.0',
+	'@sveltejs/adapter-node': '^6.0.7',
 	svelte: '^5.60.2',
-	vite: '^8.4.1',
+	vite: '^8.4.2',
 	'@inlang/paraglide-js': '^3.5.0',
 	'@skeletonlabs/skeleton': '^5.0.7',
 	'@skeletonlabs/skeleton-svelte': '^5.0.7',
-	'svelte-check': '^4.7.9'
+	'svelte-check': '^4.8.0'
 };
 
 /**
- * sv@1.7.1 still emits lower compatible-minor scaffold ranges than the stack
- * certified by this release. Refresh those generated defaults on Kit 3 while
- * retaining user-selected newer versions and leaving Kit 2 projects untouched.
+ * sv may emit lower compatible-minor scaffold ranges than the stack certified
+ * by this release. Refresh generated defaults while retaining user-selected
+ * newer versions.
  */
 export function reconcileScaffoldFrameworkDependencies(content: string): string {
 	const pkg = JSON.parse(content) as Record<string, unknown>;
 	const dependencies = { ...((pkg.dependencies as Record<string, string> | undefined) ?? {}) };
 	const devDependencies = { ...((pkg.devDependencies as Record<string, string> | undefined) ?? {}) };
-	const kitRange = dependencies['@sveltejs/kit'] ?? devDependencies['@sveltejs/kit'];
-	if (Number(/^[~^]?([0-9]+)/.exec(kitRange ?? '')?.[1]) !== 3) return content;
+	const frameworkIssue = frameworkCompatibilityIssue(frameworkVersionsFromManifest(pkg));
+	if (frameworkIssue) throw new Error(frameworkIssue);
 
 	const compare = (left: string, right: string): number[] | undefined => {
 		const match = /^[~^=]?([0-9]+)\.([0-9]+)\.([0-9]+)/.exec(left);
@@ -443,9 +439,8 @@ export function deliverBaseScaffold(sv: SvApi, options: BaseDeliveryOptions): Ba
 	}
 
 	// Vitest resolves package imports independently from SvelteKit; add the
-	// #lib path alias and retain $lib only as a compatibility fallback for
-	// test files in existing Kit 2 projects. Only meaningful when THIS delivery
-	// owns the Vitest config: a mode that ships its own config excludes it.
+	// current scaffold's #lib path alias when THIS delivery owns the Vitest
+	// config. A mode that ships its own config excludes it.
 	if (deliveredFiles['/vitest.config.ts'] !== undefined) {
 		sv.file('vitest.config.ts', (content) => patchVitestConfig(content));
 	}

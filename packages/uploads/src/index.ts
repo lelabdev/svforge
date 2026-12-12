@@ -1,5 +1,5 @@
 import { defineAddon, defineAddonOptions } from 'sv';
-import {
+import { frameworkCompatibilityFromDependencyVersion,
 	checkModuleCapabilities,
 	mergeEnvExample,
 	mergeSvelteKitEnvVars,
@@ -40,8 +40,10 @@ export default defineAddon({
 		})
 		.build(),
 
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge Uploads requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
 	},
 
 	run: ({ sv, cancel, cwd, options }) => {

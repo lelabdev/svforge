@@ -50,6 +50,14 @@ type Declared = { deps: Record<string, string>; devDeps: Record<string, string> 
 
 /** `sv` stand-in: writes files like the real engine and RECORDS dependencies. */
 function svWithDeclarations(root: string) {
+	writeFileSync(join(root, 'package.json'), JSON.stringify({
+		dependencies: {
+			'@sveltejs/kit': '^3.5.2',
+			svelte: '^5.60.2',
+			'@skeletonlabs/skeleton': '^5.0.7',
+			'@skeletonlabs/skeleton-svelte': '^5.0.7'
+		}
+	}));
 	const declared: Declared = { deps: {}, devDeps: {} };
 	const sv = {
 		root,
@@ -222,7 +230,7 @@ describe('Dashboard is the Base scaffold plus additive capabilities (#674)', () 
 		}
 	});
 
-	it('reconciles real sv 1.7.1 Kit 3 defaults with the certified scaffold stack without downgrading user choices', () => {
+	it('reconciles current sv Kit 3 defaults with the certified scaffold stack without downgrading user choices', () => {
 		const generated = {
 			dependencies: {
 				'@inlang/paraglide-js': '^3.5.0',
@@ -240,12 +248,12 @@ describe('Dashboard is the Base scaffold plus additive capabilities (#674)', () 
 			}
 		};
 		const actual = JSON.parse(reconcileScaffoldFrameworkDependencies(JSON.stringify(generated)));
-		expect(actual.devDependencies['@sveltejs/kit']).toBe('^3.5.0');
+		expect(actual.devDependencies['@sveltejs/kit']).toBe('^3.5.2');
 		expect(actual.devDependencies['@sveltejs/vite-plugin-svelte']).toBe('^7.3.3');
-		expect(actual.devDependencies['@sveltejs/adapter-auto']).toBe('^9.0.0');
+		expect(actual.devDependencies['@sveltejs/adapter-auto']).toBe('^10.0.0');
 		expect(actual.devDependencies.svelte).toBe('^5.60.2');
-		expect(actual.devDependencies.vite).toBe('^8.4.1');
-		expect(actual.devDependencies['svelte-check']).toBe('^4.7.9');
+		expect(actual.devDependencies.vite).toBe('^8.4.2');
+		expect(actual.devDependencies['svelte-check']).toBe('^4.8.0');
 		expect(actual.dependencies['@skeletonlabs/skeleton-svelte']).toBe('^5.0.7');
 		expect(actual.devDependencies['@skeletonlabs/skeleton-svelte']).toBeUndefined();
 		expect(actual.devDependencies['@inlang/paraglide-js']).toBeUndefined();
@@ -257,9 +265,9 @@ describe('Dashboard is the Base scaffold plus additive capabilities (#674)', () 
 		expect(alreadyNewer.devDependencies.vite).toBe('^8.5.0');
 	});
 
-	it('leaves Kit 2 package ranges untouched rather than turning a recipe update into a framework migration', () => {
+	it('rejects unsupported Kit 2 projects instead of rewriting their framework dependencies', () => {
 		const kit2 = { dependencies: {}, devDependencies: { '@sveltejs/kit': '^2.70.0', svelte: '^5.57.3' } };
-		expect(reconcileScaffoldFrameworkDependencies(JSON.stringify(kit2))).toBe(JSON.stringify(kit2));
+		expect(() => reconcileScaffoldFrameworkDependencies(JSON.stringify(kit2))).toThrow(/Unsupported @sveltejs\/kit range/);
 	});
 
 	it('keeps the reference manifests and the uploads testpack honest about their versions', () => {

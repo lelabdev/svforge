@@ -21,7 +21,7 @@ import {
 
 function tempProject(manifest?: Record<string, unknown>): string {
 	const dir = mkdtempSync(join(tmpdir(), 'sf-add-'));
-	writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: {} }));
+	writeFileSync(join(dir, 'package.json'), JSON.stringify({ dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2' } }));
 	if (manifest) writeFileSync(join(dir, '.svforge.json'), JSON.stringify(manifest));
 	return dir;
 }

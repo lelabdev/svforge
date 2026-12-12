@@ -62,7 +62,7 @@ function runAddon(
 		cancel: () => {},
 		cwd: fixtureDir,
 		options: {},
-		// sv@1.7.1 createWorkspace() exposes minVersion(range), not the raw
+		// sv@1.10.0 createWorkspace() exposes minVersion(range), not the raw
 		// package.json declaration. Keep the fixture faithful to that contract.
 		dependencyVersion: (name: string) => {
 			const declaration = name === '@sveltejs/kit' ? options.kitRange ?? '^3.5.0'
@@ -110,7 +110,7 @@ function hasBalancedDecl(src: string): boolean {
 describe('blog transport composition (#306)', () => {
 	it('runs after sv’s official MDsveX add-on when both are selected', () => {
 		const runsAfter: string[] = [];
-		blogAddon.setup({ isKit: true, unsupported: () => {}, runsAfter: (id: string) => runsAfter.push(id) });
+		blogAddon.setup({ isKit: true, unsupported: () => {}, dependencyVersion: (name: string) => ({ '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2' })[name], runsAfter: (id: string) => runsAfter.push(id) });
 		expect(runsAfter).toContain('mdsvex');
 	});
 
@@ -371,12 +371,14 @@ describe('blog transport composition (#306)', () => {
 		expect(count(result!, /'mdx-post':/g)).toBe(1);
 	});
 
-	it('leaves an already-patched hooks.ts untouched (mdx-post present)', () => {
+	it('upgrades a markerless hooks.ts transport and marks it idempotently', () => {
 		const patched = BASE_HOOKS + `export const transport: Transport = {
 	'mdx-post': { encode: () => null, decode: async () => null }
 };
 `;
-		const { result } = runAddon(patched);
-		expect(result).toBe(patched);
+		const { result, reapply } = runAddon(patched);
+		expect(result).toContain('svforge:patch:posts-hooks');
+		expect(count(result!, /'mdx-post':/g)).toBe(1);
+		expect(reapply()).toBe(result);
 	});
 });

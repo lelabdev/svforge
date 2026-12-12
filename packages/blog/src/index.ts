@@ -2,6 +2,8 @@ import { createRequire } from 'node:module';
 import { defineAddon, defineAddonOptions } from 'sv';
 import {
 	checkModuleCapabilities,
+	frameworkCompatibilityFromDependencyVersion,
+	dependencyRangeAllowsOnlyMajor,
 	planCatalogMerges,
 	planAddonContext,
 	hasPatchApplied
@@ -123,27 +125,6 @@ function findTransportDeclEnd(src: string, start: number): number {
 	return src.length;
 }
 
-/**
- * Legacy projects carry a svelte.config.js (pinned sv 0.15.4 still emits
- * one). The mdsvex import is inserted right after the leading patch marker —
- * position-independent: the previous export-lookahead regex missed the
- * runes layout (#426 review) and left `mdsvex(...)` called without its
- * import, crashing every tool that loads the config.
- */
-export function patchSvelteConfigMdsvex(content: string): string {
-	if (hasPatchApplied(content, 'svelte-config-mdsvex', ['mdsvex({ extensions'])) return content;
-	let updated = `// ${svforgePatchMarker('svelte-config-mdsvex')}\n${content}`;
-	if (!updated.includes("from 'mdsvex'")) {
-		updated = updated.replace(/^(\/\/[^\n]*\n)/, `$1import { mdsvex } from 'mdsvex';\n`);
-	}
-	// Add extensions to the config object and mdsvex to preprocess
-	return updated
-		.replace(/compilerOptions:/, "extensions: ['.svelte', '.md'],\n\tcompilerOptions:")
-		.replace(/preprocess:\s*\[/, "preprocess: [mdsvex({ extensions: ['.md'] })]")
-		.replace(/preprocess:\s*undefined,?/, 'preprocess: [mdsvex({ extensions: [".md"] })]')
-		.replace(/kit:\s*\{/, "preprocess: [mdsvex({ extensions: ['.md'] })],\n\tkit: {");
-}
-
 type AstNode = { type: string; [key: string]: unknown };
 type AstArray = AstNode & { type: 'ArrayExpression'; elements: (AstNode | null)[] };
 type AstObject = AstNode & { type: 'ObjectExpression'; properties: AstNode[] };
@@ -262,10 +243,8 @@ function extendExistingMdsvexPlugin(): (content: string) => string | false {
 }
 
 export function patchViteConfigMdsvex(content: string): string {
-	if (hasPatchApplied(content, 'vite-mdsvex', ["mdsvex({ extensions: ['.svx', '.md'] })", "mdsvex({ extensions: ['.md'] })"])) return content;
-	let updated = content.includes(svforgePatchMarker('vite-mdsvex'))
-		? content
-		: `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
+	if (hasPatchApplied(content, 'vite-mdsvex')) return content;
+	let updated = `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
 	if (!updated.includes("from 'mdsvex'")) {
 		updated = updated.replace(
 			/import\s+\{[^}]+\}\s+from\s+'@sveltejs\/kit\/vite';/,
@@ -289,8 +268,14 @@ export default defineAddon({
 	// Empty options are required: sv >= 0.15 crashes on addons without an
 	// options object (Object.entries(undefined) in promptAddonQuestions).
 	options: defineAddonOptions().build(),
-	setup: ({ unsupported, isKit, runsAfter }) => {
+	setup: ({ unsupported, isKit, runsAfter, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge Blog requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
+		const mdsvexVersion = dependencyVersion('mdsvex');
+		if (mdsvexVersion && !dependencyRangeAllowsOnlyMajor(mdsvexVersion, 1)) {
+			unsupported(`SVForge Blog requires MDsveX 1's Vite plugin; found ${mdsvexVersion}. Migrate the MDsveX configuration before adding Blog.`);
+		}
 		// Run after the official add-on so it owns the MDsveX dependency and plugin.
 		runsAfter('mdsvex');
 	},
@@ -304,8 +289,8 @@ export default defineAddon({
 		}
 
 		// ── mdsvex integration ──
-		// New Kit 3 projects use the MDsveX 1 Vite plugin. Existing 0.x projects
-		// keep their version and consumer-owned configuration until explicit migration.
+		// Kit 3 projects use the MDsveX 1 Vite plugin; unsupported 0.x
+		// declarations are rejected during addon setup before writes.
 		const catalogs = planCatalogMerges(cwd, [
 			{
 				path: 'messages/fr.json',
@@ -338,42 +323,29 @@ export default defineAddon({
 			cancel('SVForge Blog could not determine the installed SvelteKit version.');
 			return;
 		}
-		const legacyKit = kitMajor < 3;
+		if (kitMajor !== 3) {
+			cancel(`SVForge Blog requires SvelteKit 3; found ${kitVersion}. Use the official sv CLI to migrate before adding Blog.`);
+			return;
+		}
 		// sv's dependencyVersion() returns minVersion(range), not the raw
 		// declaration. Treat it only as a presence check: never re-add or
 		// reinterpret a dependency owned by the consumer or another add-on.
-		const mdsvexAlreadyDeclared = Boolean(dependencyVersion?.('mdsvex'));
-		if (mdsvexAlreadyDeclared && !legacyKit) {
+		const mdsvexVersion = dependencyVersion?.('mdsvex');
+		if (mdsvexVersion && !dependencyRangeAllowsOnlyMajor(mdsvexVersion, 1)) {
+			cancel(`SVForge Blog requires MDsveX 1's Vite plugin; found ${mdsvexVersion}. Migrate the MDsveX configuration before adding Blog.`);
+			return;
+		}
+		const mdsvexAlreadyDeclared = Boolean(mdsvexVersion);
+		if (mdsvexAlreadyDeclared) {
 			// Preserve consumer options while extending the existing MDsveX Vite plugin for Blog's .md posts.
 			sv.file('vite.config.ts', extendExistingMdsvexPlugin());
 		} else if (!mdsvexAlreadyDeclared) {
-			sv.dependency('mdsvex', legacyKit ? '^0.12.8' : '^1.2.0');
+			sv.dependency('mdsvex', '^1.2.0');
 			sv.file('vite.config.ts', (content) => {
 				if (!content) return content;
-				if (legacyKit) {
-					// MDsveX 0.x runs as a Svelte preprocessor for Kit 2 projects.
-					if (hasPatchApplied(content, 'vite-mdsvex', ['mdsvex({ extensions'])) return content;
-					let updated = `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
-					if (!updated.includes("from 'mdsvex'")) {
-						updated = updated.replace(
-							/import\s+\{[^}]+\}\s+from\s+'@sveltejs\/kit\/vite';/,
-							"import { mdsvex } from 'mdsvex';\n$&"
-						);
-					}
-					const integration = "extensions: ['.svelte', '.md'], preprocess: mdsvex({ extensions: ['.md'] })";
-					if (/sveltekit\(\)/.test(updated)) updated = updated.replace(/sveltekit\(\)/, `sveltekit({ ${integration} })`);
-					else if (/sveltekit\(\{/.test(updated)) {
-						updated = updated.replace(
-							/sveltekit\(\{\s*\n?/,
-							`sveltekit({\n\t\t\textensions: ['.svelte', '.md'],\n\t\t\tpreprocess: mdsvex({ extensions: ['.md'] }),\n\t\t\t`
-						);
-					}
-					return updated;
-				}
 				return patchViteConfigMdsvex(content);
 			});
 
-			if (legacyKit) sv.file('svelte.config.js', (content) => patchSvelteConfigMdsvex(content));
 		}
 
 		for (const [path, content] of Object.entries(files)) {
@@ -391,8 +363,14 @@ export default defineAddon({
 		// transport encodes a post as its slug server-side and re-imports the
 		// compiled component client-side. Patches the consumer's hooks.ts
 		// (which already exports the Paraglide reroute) without touching it.
-				sv.file('src/hooks.ts', (content) => {
-			if (hasPatchApplied(content, 'posts-hooks', ["'mdx-post': {"])) return content;
+		sv.file('src/hooks.ts', (content) => {
+			if (hasPatchApplied(content, 'posts-hooks')) return content;
+			// A markerless project may already have the exact transport key (for
+			// example, because it was installed before named patch markers). Mark
+			// it without injecting a duplicate codec; no Kit 2 compatibility path
+			// is retained, since the stack gate above rejects Kit 2 first.
+			if (content.includes("'mdx-post':")) return `// ${svforgePatchMarker('posts-hooks')}\n${content}`;
+			content = `// ${svforgePatchMarker('posts-hooks')}\n${content}`;
 			// Add our imports only when the consumer does not already provide
 			// them (a project with its own transport may already import the
 			// Transport type from Kit's root or hooks subpath).

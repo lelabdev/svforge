@@ -5,7 +5,7 @@ import { join } from 'node:path';
 /**
  * #608 — SvelteKit 3 is the scaffold target.
  *
- * `sv create` (pinned `sv@1.7.1`) emits Kit 3 with the framework configuration
+ * `sv create` (pinned `sv@1.10.0`) emits Kit 3 with the framework configuration
  * in `vite.config.ts`; the SVForge reference manifests/fixtures must not drift
  * back to a Kit 2 shape or a `svelte.config.js`-based layout.
  */
@@ -84,7 +84,7 @@ describe('SvelteKit 3 scaffold target (#608)', () => {
 		const report = readFileSync(join(ROOT, 'packages/svforge/docs/sveltekit-compatibility.md'), 'utf8');
 		expect(report).toMatch(/Kit 3/);
 		expect(report).toContain('`@sveltejs/kit`');
-		expect(report).toContain('3.1.0');
+		expect(report).toContain('3.5.2');
 		expect(report).toContain('>=22.17');
 		const deployment = readFileSync(join(ROOT, 'packages/svforge/docs/deployment-profiles.md'), 'utf8');
 		expect(deployment).toMatch(/adapter-node.{0,20}6\.x/i);

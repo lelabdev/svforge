@@ -2,6 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
 	MODULE_CONTRACTS,
+	frameworkCompatibilityIssue,
+	frameworkVersionsFromManifest,
+	readPackageJson,
 	readDeclaredProvides,
 	resolveModules,
 	snapshotProject,
@@ -272,11 +275,13 @@ export async function runAddCommand(cwd: string, options: AddCommandOptions): Pr
 			message: 'The template installs with `sv add svforge=template:base|dashboard` (or `svforge create`). `svforge add` is for standalone modules.'
 		};
 	}
+	if (!existsSync(join(cwd, 'package.json'))) {
+		return { code: 1, aborted: 'errors', message: 'Cannot verify the project framework: package.json is missing. Nothing was written.' };
+	}
+	const frameworkIssue = frameworkCompatibilityIssue(frameworkVersionsFromManifest(readPackageJson(cwd).json));
+	if (frameworkIssue) return { code: 1, aborted: 'errors', message: `${frameworkIssue} Nothing was written.` };
 	const state = readState(cwd);
 	const snapshot = snapshotProject(cwd);
-	if (!existsSync(join(cwd, 'package.json'))) {
-		state.warnings.push('package.json is missing; installed package versions and package-manager state cannot be verified.');
-	}
 	const packageModules = Object.keys(MODULE_CONTRACTS).filter((id) => snapshot.dependencies.has(`@svforge/${id}`));
 	const moduleConflicts: { moduleId: string; message: string }[] = [];
 	const installedSet = new Set(state.installed);

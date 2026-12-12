@@ -39,7 +39,7 @@ describe('base Vitest baseline (#235)', () => {
 			const { tmpdir } = await import('node:os');
 			const dir = mkdtempSync(join(tmpdir(), 'sf-vitest-root-'));
 			try {
-				writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'fixture', scripts: {} }));
+				writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2' }, scripts: {} }));
 				const sv = diskSv(dir);
 				applyBaseMode(sv as never, { '/vitest.config.ts': 'export default {};' }, {});
 				expect(existsSync(join(dir, 'vitest.config.ts'))).toBe(true);

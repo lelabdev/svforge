@@ -1,5 +1,5 @@
 import { defineAddon, defineAddonOptions } from 'sv';
-import { checkModuleCapabilities, planCatalogMerges, planAddonContext, hasPatchApplied } from '@svforge/addon-kit';
+import { projectLegacySchemaImportIssue, frameworkCompatibilityFromDependencyVersion, checkModuleCapabilities, planCatalogMerges, planAddonContext, hasPatchApplied } from '@svforge/addon-kit';
 import { files } from './templates';
 
 
@@ -10,8 +10,10 @@ export default defineAddon({
 	homepage: 'https://github.com/lelabdev/svforge',
 	options: defineAddonOptions().build(),
 
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge Notifications requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
 	},
 
 	run: ({ sv, cancel, cwd }) => {
@@ -56,6 +58,11 @@ export default defineAddon({
 			cancel(context.error);
 			return;
 		}
+		const schemaIssue = projectLegacySchemaImportIssue(cwd, 'notifications');
+		if (schemaIssue) {
+			cancel(schemaIssue);
+			return;
+		}
 		for (const [path, content] of Object.entries(files)) {
 			sv.file(`src${path}`, () => content);
 		}
@@ -72,7 +79,7 @@ export default defineAddon({
 		// Register the schema in the Drizzle barrel (#331: named marker, not a
 		// loose includes() that a consumer comment could false-match).
 		sv.file('src/lib/server/db/schema.ts', (content) => {
-			if (hasPatchApplied(content, 'notifications-schema', ["from '#lib/server/notifications/schema.js'", "from '$lib/server/notifications/schema'"])) return content;
+			if (hasPatchApplied(content, 'notifications-schema')) return content;
 			return `import { notifications } from '#lib/server/notifications/schema.js'; // svforge:patch:notifications-schema\n${content}\nexport { notifications }; // svforge:patch:notifications-schema\n`;
 		});
 

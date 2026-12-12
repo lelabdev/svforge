@@ -1,10 +1,9 @@
-import { describe, it, expect, vi, afterEach } from 'vitest';
+import { describe, it, expect, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { join } from 'node:path';
 import { MODULE_CONTRACTS } from '../packages/addon-kit/src/index';
+import { join } from 'node:path';
 import {
 	buildManifest,
-	enrichManifest,
 	renderLlmstxt,
 	mergeManifest,
 	regenerateLlmstxt,
@@ -226,59 +225,6 @@ describe('AI context generation (#234)', () => {
 		const bin = readFileSync(join(ROOT, 'packages/svforge/bin/svforge.mjs'), 'utf-8');
 		expect(bin).toMatch(/command === 'context'/);
 		expect(bin).toMatch(/regenerateLlmstxt/);
-	});
-
-	describe('enrichManifest deprecated alias (#324 remediation round)', () => {
-		it('is kept as a deprecated alias wrapping planManifestEnrich and warns ONCE', () => {
-			const warnSpy = vi.spyOn(console, 'warn').mockImplementation(() => {});
-			try {
-				const content = `${JSON.stringify(buildManifest('dashboard', []), null, 2)}\n`;
-				const out = enrichManifest(content, 'audit');
-				const merged = JSON.parse(out);
-				expect(merged.modules).toContain('audit');
-				expect(merged.capabilities).toContain('audit trail');
-				expect(merged.moduleCapabilities.audit.requires).toEqual(MODULE_CONTRACTS.audit.requires);
-				// One-time deprecation warning pointing to the new API.
-				expect(warnSpy).toHaveBeenCalledTimes(1);
-				expect(String(warnSpy.mock.calls[0][0])).toMatch(/planManifestEnrich/);
-				// Second call: the warning is NOT repeated.
-				enrichManifest(out, 'blog');
-				expect(warnSpy).toHaveBeenCalledTimes(1);
-			} finally {
-				warnSpy.mockRestore();
-			}
-		});
-
-		it('never resets an invalid manifest to an empty base — it throws the diagnosable error', () => {
-			vi.spyOn(console, 'warn').mockImplementation(() => {});
-			try {
-				let thrown: unknown;
-				try {
-					enrichManifest('{ "broken": ', 'audit');
-				} catch (e) {
-					thrown = e;
-				}
-				// Name-based check: the error crosses the package boundary (built
-				// dist), so cross-instance instanceof is not reliable in tests.
-				expect((thrown as Error)?.name).toBe('JsonGuardError');
-				expect((thrown as Error)?.message).toMatch(/invalid JSON syntax/);
-				expect((thrown as Error)?.message).toMatch(/planManifestEnrich/);
-			} finally {
-				vi.mocked(console.warn).mockRestore();
-			}
-		});
-
-		it('stays idempotent like the planning API', () => {
-			vi.spyOn(console, 'warn').mockImplementation(() => {});
-			try {
-				const content = `${JSON.stringify(buildManifest('base', []), null, 2)}\n`;
-				const once = enrichManifest(content, 'ui_toast');
-				const twice = enrichManifest(once, 'ui_toast');
-				expect(twice).toBe(once);
-			} finally {
-				vi.mocked(console.warn).mockRestore();
-			}
-		});
 	});
 
 	describe('AI manifest completeness & non-destructive merges (#296, #324)', () => {

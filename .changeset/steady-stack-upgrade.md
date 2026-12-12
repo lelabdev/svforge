@@ -1,18 +1,20 @@
 ---
-"@svforge/audit": patch
-"@svforge/blog": patch
-"@svforge/chat": patch
-"@svforge/dnd": patch
-"@svforge/email": patch
-"@svforge/graph": patch
-"@svforge/jobs": patch
-"@svforge/notifications": patch
-"@svforge/oauth": patch
-"@svforge/realtime": patch
-"@svforge/tiptap": patch
-"@svforge/ui_toast": patch
-"@svforge/uploads": patch
-"svforge": patch
+"svforge": major
+"@svforge/addon-kit": major
+"@svforge/blog": major
+"@svforge/audit": major
+"@svforge/chat": major
+"@svforge/dnd": major
+"@svforge/email": major
+"@svforge/graph": major
+"@svforge/jobs": major
+"@svforge/mcp": major
+"@svforge/notifications": major
+"@svforge/oauth": major
+"@svforge/realtime": major
+"@svforge/tiptap": major
+"@svforge/ui_toast": major
+"@svforge/uploads": major
 ---
 
-Refresh generated project dependencies and certify the latest compatible SvelteKit stack; align add-on CLI peer ranges with the reviewed `sv@1.7.1` baseline. New Kit 3 blog installs use MDsveX 1. Existing `mdsvex` declarations remain unchanged; Blog uses `sv`'s native AST transformations to add `.md` to an existing MDsveX Vite plugin while preserving `.svx` support and other options. Unsafe dynamic configurations are left unchanged with a warning. Major-version migration is explicit.
+Target the latest mutually compatible stable Svelte 5, SvelteKit 3, Skeleton 5, and `sv` stack. Remove obsolete Kit 2/Svelte 4/Skeleton pre-v5 compatibility paths; unsupported Kit 2 projects now fail closed rather than having framework dependencies silently rewritten. Add-on installation and recipe upgrades validate the declared Kit/Svelte/Skeleton majors before writing; obsolete markerless patch guards and the deprecated `enrichManifest` API were removed. Existing projects can remain on their published SVForge version; upstream migration remains the official `sv` CLI's responsibility.

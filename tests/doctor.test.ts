@@ -126,13 +126,13 @@ describe('svforge doctor behavioral (#178/#189)', () => {
 		}
 	});
 
-	it('still detects SvelteKit via legacy svelte.config.js', async () => {
+	it('does not treat a legacy svelte.config.js alone as a supported SvelteKit project', async () => {
 		const dir = mkdtempSync(join(tmpdir(), 'sf-doc-svelte-'));
 		try {
 			writeFileSync(join(dir, 'svelte.config.js'), 'export default {};');
 			const report = await doctor(dir);
 			const kit = report.results.find((r) => r.module === 'sveltekit');
-			expect(kit?.status).toBe('ok');
+			expect(kit?.status).toBe('error');
 		} finally {
 			rmSync(dir, { recursive: true, force: true });
 		}

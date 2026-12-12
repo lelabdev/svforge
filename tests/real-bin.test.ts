@@ -77,7 +77,7 @@ function scaffoldedProject(
 	const dir = mkdtempSync(join(tmpdir(), 'sf-realbin-'));
 	writeFileSync(
 		join(dir, 'package.json'),
-		JSON.stringify({ name: 'fixture', dependencies })
+		JSON.stringify({ name: 'fixture', dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7', ...dependencies } })
 	);
 	writeFileSync(join(dir, '.svforge.json'), JSON.stringify(manifest));
 	return dir;
@@ -278,6 +278,21 @@ describe('real bin — svforge add (#426 review)', () => {
 		rmSync(cwd, { recursive: true, force: true });
 	});
 
+	it('blocks Kit 2 projects before planning or invoking an add-on', () => {
+		const cwd = scaffoldedProject(
+			{ schema: 1, template: 'base', modules: [] },
+			{ '@sveltejs/kit': '^2.70.0' }
+		);
+		const run = runBin(['add', 'dnd', '--plan', '--json'], cwd);
+		const plan = JSON.parse(run.stdout);
+		expect(run.code).toBe(1);
+		expect(plan.status).toBe('blocked');
+		expect(plan.commands).toEqual([]);
+		expect(run.stubLog).toEqual([]);
+		expect(JSON.stringify(plan)).toMatch(/Unsupported @sveltejs\/kit range/);
+		rmSync(cwd, { recursive: true, force: true });
+	});
+
 	it('add --json without --plan is rejected before invoking sv', () => {
 		const cwd = scaffoldedProject();
 		const stub = join(cwd, 'stub-sv.sh');
@@ -392,7 +407,7 @@ describe('real bin — svforge upgrade failure recovery (#700)', () => {
 				const cwd = mkdtempSync(join(tmpdir(), 'sf-realbin-upgrade-complete-'));
 				mkdirSync(dirname(join(cwd, firstFile)), { recursive: true });
 				mkdirSync(dirname(join(cwd, blockedFile)), { recursive: true });
-				writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: {}, devDependencies: {}, scripts: {} }));
+				writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, devDependencies: {}, scripts: {} }));
 				writeFileSync(join(cwd, firstFile), original);
 				writeFileSync(join(cwd, TRACKING_FILE), initTrackingJson('base', '1.0.0', { [firstManifestPath]: original }, BASE_RECIPE.rootPaths));
 				chmodSync(dirname(join(cwd, blockedFile)), 0o555);
@@ -427,7 +442,7 @@ describe('real bin — svforge upgrade failure recovery (#700)', () => {
 			for (const force of [false, true]) {
 				const cwd = mkdtempSync(join(tmpdir(), 'sf-realbin-upgrade-failure-'));
 				mkdirSync(dirname(join(cwd, projectFile)), { recursive: true });
-				writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: {}, devDependencies: {}, scripts: {} }));
+				writeFileSync(join(cwd, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, devDependencies: {}, scripts: {} }));
 				writeFileSync(join(cwd, projectFile), original);
 				writeFileSync(join(cwd, TRACKING_FILE), initTrackingJson('base', '1.0.0', { [manifestPath]: original }, BASE_RECIPE.rootPaths));
 				chmodSync(join(cwd, projectFile), 0o444);
