@@ -28,7 +28,7 @@
         "eslint-plugin-tailwindcss": "^4.4.0",
         "globals": "^17.15.0",
         "jsdom": "^31.0.1",
-        "sv": "1.7.1",
+        "sv": "1.10.0",
         "svelte": "^5.60.2",
         "tailwindcss": "^4.3.5",
         "typescript": "^6.0.3",
@@ -51,12 +51,12 @@
       "version": "2.2.2",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/blog": {
@@ -64,12 +64,12 @@
       "version": "2.2.1",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/chat": {
@@ -77,12 +77,12 @@
       "version": "2.2.2",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/dnd": {
@@ -90,13 +90,13 @@
       "version": "2.3.0",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
         "@skeletonlabs/skeleton-svelte": "^5.0.0",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/email": {
@@ -104,12 +104,12 @@
       "version": "2.2.1",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/graph": {
@@ -117,13 +117,13 @@
       "version": "2.3.0",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
         "@skeletonlabs/skeleton-svelte": "^5.0.0",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/jobs": {
@@ -131,12 +131,12 @@
       "version": "2.2.1",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/mcp": {
@@ -145,13 +145,13 @@
       "devDependencies": {
         "@modelcontextprotocol/server": "2.4.0",
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
         "zod": "^4.2.0",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/notifications": {
@@ -159,12 +159,12 @@
       "version": "2.2.2",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/oauth": {
@@ -172,12 +172,12 @@
       "version": "2.2.1",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/realtime": {
@@ -185,12 +185,12 @@
       "version": "2.2.1",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/svforge": {
@@ -201,12 +201,12 @@
       },
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/tiptap": {
@@ -214,13 +214,13 @@
       "version": "2.3.0",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
         "@skeletonlabs/skeleton-svelte": "^5.0.0",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/ui_toast": {
@@ -228,13 +228,13 @@
       "version": "2.3.0",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
         "@skeletonlabs/skeleton-svelte": "^5.0.0",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
     "packages/uploads": {
@@ -242,12 +242,12 @@
       "version": "2.3.0",
       "devDependencies": {
         "@svforge/addon-kit": "workspace:*",
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
         "tsdown": "0.23.8",
         "typescript": "6.0.3",
       },
       "peerDependencies": {
-        "sv": "^1.7.0",
+        "sv": "^1.10.0",
       },
     },
   },
@@ -432,7 +432,7 @@
 
     "@sveltejs/acorn-typescript": ["@sveltejs/acorn-typescript@1.0.13", "", { "peerDependencies": { "acorn": "^8.9.0" } }, "sha512-wgKggnhZVL9Bfx1OaKKTrYY9BFRk6C8UAkQNUcIv1+llzYrIqy+RZm5HPKzn0NpEBvTVhTqB4kQyllZywsRBRQ=="],
 
-    "@sveltejs/sv-utils": ["@sveltejs/sv-utils@1.1.4", "", {}, "sha512-cso0ZY/Qu1LdJPN8EcKQv3pBkIOfYprSWWLp7AyQ4iLbHYzbqwFakIK+ip/o5w7IIqoSf2qYw7ZgNGu68nHc5g=="],
+    "@sveltejs/sv-utils": ["@sveltejs/sv-utils@1.2.1", "", {}, "sha512-cV5qeQgIIkm999T3NfV7J5Ibu6FQmnVSO/mbJ89e1Y3wVWKwlqX5Hd+vDidMhIfKrw3JbcUL5jwdUS+H/3+1jg=="],
 
     "@sveltejs/vite-plugin-svelte": ["@sveltejs/vite-plugin-svelte@7.3.3", "", { "dependencies": { "obug": "^3.0.0", "vitefu": "^1.1.2" }, "peerDependencies": { "svelte": "^5.46.4", "vite": "^8.0.0-beta.7 || ^8.0.0" } }, "sha512-DRlbdAR4JPByiz+9MIUCS101Mx5xLHRAdj85qc0QJurwjsaS+0wt+pyDPqi7iN957mo+LqVqgKeN/F9iv7vqeQ=="],
 
@@ -972,7 +972,7 @@
 
     "strip-indent": ["strip-indent@3.0.0", "", { "dependencies": { "min-indent": "^1.0.0" } }, "sha512-laJTa3Jb+VQpaC6DseHhF7dXVqHTfJPCRDaEbid/drOhgitgYku/letMUqOXFoWV0zIIUbjpdH2t+tYj4bQMRQ=="],
 
-    "sv": ["sv@1.7.1", "", { "dependencies": { "@sveltejs/sv-utils": "1.1.4" }, "bin": { "sv": "./dist/bin.mjs" } }, "sha512-6+IJhXA/4dZooCB1RxZgXsQ5S+J+++dUzkhlQ1PgUxU14rj2TdVhDjyLO+pU651vU5wFN2hppdrMZaBC+hMZmA=="],
+    "sv": ["sv@1.10.0", "", { "dependencies": { "@sveltejs/sv-utils": "1.2.1" }, "bin": { "sv": "./dist/bin.mjs" } }, "sha512-P7jRGdeb91ZOTVpsnlFPFYRCyErS7vhxH1dADlCNC/mcaNbFQPlIn4IGhIbB5LAfSB9bshGLpFSDPqlDHXcJMQ=="],
 
     "svelte": ["svelte@5.60.2", "", { "dependencies": { "@jridgewell/remapping": "^2.3.5", "@jridgewell/sourcemap-codec": "^1.6.0", "@sveltejs/acorn-typescript": "^1.0.13", "@types/estree": "^1.0.9", "acorn": "^8.18.0", "aria-query": "5.3.1", "axobject-query": "^4.1.0", "clsx": "^2.1.1", "devalue": "^6.0.4", "esm-env": "^1.2.1", "esrap": "^2.4.2", "is-reference": "^3.0.3", "locate-character": "^3.0.0", "magic-string": "^0.30.11", "zimmerframe": "^1.1.2" } }, "sha512-AlsscDbX17QNh1MV4ZO/7a8XpjDrWTDX8Wv3QjHzFATvC7NL+z/PRvu0poBAkVZe8dvpvieGBqcJio7aopkh0A=="],
 

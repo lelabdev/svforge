@@ -34,7 +34,7 @@ A missing anchor fails the scaffold loudly instead of shipping a dashboard witho
 
 ## Historical compatibility record (why the migration waited)
 
-The experiments that motivated #547 were recorded with published `sv@1.1.0`; the repository now pins `sv@1.7.1` (see `package.json` and the [dated compatibility report](../packages/svforge/docs/sveltekit-compatibility.md)). They are **historical evidence, not a claim about current versions**:
+The experiments that motivated #547 were recorded with published `sv@1.1.0`; the repository now pins `sv@1.10.0` (see `package.json` and the [dated compatibility report](../packages/svforge/docs/sveltekit-compatibility.md)). They are **historical evidence, not a claim about current versions**:
 
 - that fixture produced SvelteKit `^3.0.0` while the Better Auth add-on declared an optional `@sveltejs/kit: ^2.0.0` peer; npm failed with `ERESOLVE`;
 - `sv add drizzle` **after** a dashboard scaffold cancelled with `Preexisting drizzle config file`;

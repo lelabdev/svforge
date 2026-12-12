@@ -18,7 +18,6 @@ describe('named patch markers (#331)', () => {
 		['jobs', 'jobs-schema'],
 		['chat', 'chat-schema'],
 		['blog', 'vite-mdsvex'],
-		['blog', 'svelte-config-mdsvex'],
 		['blog', 'posts-hooks']
 	] as const;
 
@@ -32,8 +31,7 @@ describe('named patch markers (#331)', () => {
 		expect(hasPatchApplied(undefined, 'jobs-schema')).toBe(true);
 		expect(hasPatchApplied('', 'jobs-schema')).toBe(true);
 		expect(hasPatchApplied('export {};', 'jobs-schema')).toBe(false);
-		// Pre-marker Kit 2 installs keep their legacy import; new Kit 3 installs
-		// use the explicit-extension package subpath. Both remain idempotent.
+		// Current scaffolds use explicit-extension package subpath imports.
 		expect(
 			hasPatchApplied("import { jobs } from '$lib/server/jobs/schema';", 'jobs-schema', [
 				"from '$lib/server/jobs/schema'"
@@ -41,8 +39,7 @@ describe('named patch markers (#331)', () => {
 		).toBe(true);
 		expect(
 			hasPatchApplied("import { jobs } from '#lib/server/jobs/schema.js';", 'jobs-schema', [
-				"from '#lib/server/jobs/schema.js'",
-				"from '$lib/server/jobs/schema'"
+				"from '#lib/server/jobs/schema.js'"
 			])
 		).toBe(true);
 	});
@@ -58,13 +55,10 @@ describe('named patch markers (#331)', () => {
 		expect(
 			hasPatchApplied('// TODO: evaluate mdsvex for markdown', 'vite-mdsvex', ["mdsvex({ extensions: ['.md'] })"])
 		).toBe(false);
-		expect(hasPatchApplied('// TODO: evaluate mdsvex for markdown', 'svelte-config-mdsvex', ['mdsvex({ extensions'])).toBe(false);
 		expect(hasPatchApplied('// TODO: migrate the mdx-post transport', 'posts-hooks', ["'mdx-post': {"])).toBe(false);
 		// …while a pre-marker install still matches the exact injected fragment.
 		const injectedVite = "plugins: [mdsvex({ extensions: ['.md'] }), sveltekit()]";
 		expect(hasPatchApplied(injectedVite, 'vite-mdsvex', ["mdsvex({ extensions: ['.md'] })"])).toBe(true);
-		const injectedConfig = "preprocess: [mdsvex({ extensions: ['.md'] })]";
-		expect(hasPatchApplied(injectedConfig, 'svelte-config-mdsvex', ['mdsvex({ extensions'])).toBe(true);
 		const injectedHook = "const transport: Transport = { 'mdx-post': { encode: (v) => [v.slug] } };";
 		expect(hasPatchApplied(injectedHook, 'posts-hooks', ["'mdx-post': {"])).toBe(true);
 	});

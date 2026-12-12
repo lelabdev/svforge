@@ -137,12 +137,11 @@ export default defineConfig({
 		expect(patchViteConfig(once)).toBe(once);
 	});
 
-	it('adds #lib resolution and keeps the legacy $lib test alias idempotently', () => {
+	it('adds only the current #lib alias idempotently', () => {
 		const config = "import { defineConfig } from 'vitest/config';\nexport default defineConfig({ plugins: [] });\n";
 		const once = patchVitestConfig(config);
 		expect(once).toContain("import { fileURLToPath } from 'node:url';");
 		expect(once).toContain("'#lib': fileURLToPath(new URL('./src/lib', import.meta.url))");
-		expect(once).toContain("'$lib': fileURLToPath(new URL('./src/lib', import.meta.url))");
 		expect(patchVitestConfig(once)).toBe(once);
 	});
 
@@ -161,7 +160,6 @@ export default defineConfig({ plugins: [] });`;
 			const loaded = await import(`${pathToFileURL(configPath).href}?test=${Date.now()}`);
 			expect(loaded.default.resolve.alias).toMatchObject({
 				'#lib': expect.any(String),
-				'$lib': expect.any(String)
 			});
 		} finally {
 			rmSync(directory, { recursive: true, force: true });
@@ -172,14 +170,13 @@ export default defineConfig({ plugins: [] });`;
 		const config = `import { defineConfig } from 'vitest/config';
 import { resolve } from 'node:path';
 export default defineConfig({
-	resolve: { alias: { $lib: resolve('src/lib') } },
+	resolve: { alias: { '#lib': resolve('src/lib') } },
 	test: { environment: 'node' }
 });`;
 		const patched = patchVitestConfig(config);
 		expect(patched.match(/\bresolve\s*:/g)).toHaveLength(1);
-		expect(patched).toContain("'#lib': fileURLToPath(new URL('./src/lib', import.meta.url))");
-		expect(patched).toContain("$lib: resolve('src/lib')");
-		expect(patched).not.toContain("'$lib': fileURLToPath(new URL('./src/lib', import.meta.url))");
+		expect(patched).toContain("'#lib': resolve('src/lib')");
+		expect(patched).not.toContain('$lib');
 		expect(patchVitestConfig(patched)).toBe(patched);
 	});
 });

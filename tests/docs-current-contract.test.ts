@@ -35,6 +35,7 @@ describe('maintained documentation contracts (#632)', () => {
 		expect(existsSync(join(root, workflow))).toBe(true);
 		expect(read(workflow)).toContain("cron: '0 6 * * 1'");
 		expect(report).toContain(workflow);
+		expect(report).toContain('.github/workflows/ecosystem-drift.yml');
 		expect(report).not.toContain('canary.yml');
 	});
 

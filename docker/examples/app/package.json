@@ -11,10 +11,10 @@
 		"zod": "4.6.6"
 	},
 	"devDependencies": {
-		"@sveltejs/adapter-node": "^6.0.6",
-		"@sveltejs/kit": "^3.5.0",
+		"@sveltejs/adapter-node": "^6.0.7",
+		"@sveltejs/kit": "^3.5.2",
 		"@sveltejs/vite-plugin-svelte": "^7.3.3",
 		"svelte": "^5.60.2",
-		"vite": "^8.4.1"
+		"vite": "^8.4.2"
 	}
 }

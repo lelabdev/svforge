@@ -142,53 +142,10 @@ describe('blog MDsveX scaffold (#173/#185)', () => {
 			expect(patchViteConfigMdsvex(existingConfig)).toBe(existingConfig);
 		});
 
-		it('still patches legacy svelte.config.js projects', () => {
-			expect(source).toMatch(/svelte\.config\.js/);
-		});
 
 		it('defines empty addon options (sv >= 0.15 crash guard)', () => {
 			expect(source).toMatch(/defineAddonOptions\(\)\.build\(\)/);
 		});
 	});
 
-	describe('legacy svelte.config.js behavior (pinned sv 0.15.4 layout)', () => {
-		// The REAL svelte.config.js emitted by `sv create --template minimal`
-		// (pinned 0.15.4). The #426 review consumer test exposed that the
-		// legacy patch inserted `mdsvex(...)` WITHOUT the import — the config
-		// then crashed every tool that loads it (ReferenceError).
-		const SV_0_15_SVELTE_CONFIG = [
-			"import adapter from '@sveltejs/adapter-auto';",
-			'',
-			"/** @type {import('@sveltejs/kit').Config} */",
-			'const config = {',
-			'\tcompilerOptions: {',
-			'\t\t// Force runes mode for the project, except for libraries. Can be removed in svelte 6.',
-			"\t\trunes: ({ filename }) => (filename.split(/[/\\\\]/).includes('node_modules') ? undefined : true)",
-			'\t},',
-			'\tkit: {',
-			'\t\tadapter: adapter()',
-			'\t}',
-			'};',
-			'',
-			'export default config;',
-			''
-		].join('\n');
-
-		it('the runes-layout legacy config gets its mdsvex import (no use-before-define)', async () => {
-			const { patchSvelteConfigMdsvex } = await import('../packages/blog/src/index');
-			const patched = patchSvelteConfigMdsvex(SV_0_15_SVELTE_CONFIG);
-			expect(patched).toMatch(/import \{ mdsvex \} from 'mdsvex';/);
-			// Syntax-level guarantee: the patched config must be parseable.
-			const ts = await import('typescript');
-			const { diagnostics } = ts.transpileModule(patched, { fileName: 'svelte.config.js', reportDiagnostics: true });
-			const errors = (diagnostics ?? []).filter((d) => d.category === ts.DiagnosticCategory.Error);
-			expect(errors.map((d) => ts.flattenDiagnosticMessageText(d.messageText, '\n'))).toEqual([]);
-		});
-
-		it('is idempotent — a second pass does not duplicate the import', async () => {
-			const { patchSvelteConfigMdsvex } = await import('../packages/blog/src/index');
-			const once = patchSvelteConfigMdsvex(SV_0_15_SVELTE_CONFIG);
-			expect(patchSvelteConfigMdsvex(once)).toBe(once);
-		});
-	});
 });

@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "svCliVersion": "1.7.1",
+  "svCliVersion": "1.10.0",
   "sources": [
     {
       "file": "llms-skeleton.txt",
