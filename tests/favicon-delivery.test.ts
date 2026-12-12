@@ -134,7 +134,7 @@ describe('SVForge brand favicon (#613)', () => {
 		const { baseFiles } = await import('../packages/svforge/src/templates');
 		const dir = mkdtempSync(join(tmpdir(), 'sf-favicon-'));
 		try {
-			writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'fixture', scripts: {} }));
+			writeFileSync(join(dir, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, scripts: {} }));
 			applyBaseMode(
 				diskSv(dir) as never,
 				Object.fromEntries(

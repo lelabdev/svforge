@@ -1,5 +1,5 @@
 import { defineAddon, defineAddonOptions } from 'sv';
-import { checkModuleCapabilities, planCatalogMerges, planAddonContext, hasPatchApplied } from '@svforge/addon-kit';
+import { projectLegacySchemaImportIssue, frameworkCompatibilityFromDependencyVersion, checkModuleCapabilities, planCatalogMerges, planAddonContext, hasPatchApplied } from '@svforge/addon-kit';
 import { files } from './templates';
 
 
@@ -10,8 +10,10 @@ export default defineAddon({
 	homepage: 'https://github.com/lelabdev/svforge',
 	options: defineAddonOptions().build(),
 
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge Audit requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
 	},
 
 	run: ({ sv, cancel, cwd }) => {
@@ -75,13 +77,18 @@ export default defineAddon({
 		}
 
 		// Every validation succeeded — writes may start.
+		const schemaIssue = projectLegacySchemaImportIssue(cwd, 'audit');
+		if (schemaIssue) {
+			cancel(schemaIssue);
+			return;
+		}
 		for (const [path, content] of Object.entries(files)) {
 			sv.file(`src${path}`, () => content);
 		}
 
 		// Audit schema must be registered in the Drizzle schema barrel.
 		sv.file('src/lib/server/db/schema.ts', (content) => {
-			if (hasPatchApplied(content, 'audit-schema', ["from '#lib/server/audit/schema.js'", "from '$lib/server/audit/schema'"])) return content;
+			if (hasPatchApplied(content, 'audit-schema')) return content;
 			return `import { auditLogs } from '#lib/server/audit/schema.js'; // svforge:patch:audit-schema\n${content}\nexport { auditLogs }; // svforge:patch:audit-schema\n`;
 		});
 

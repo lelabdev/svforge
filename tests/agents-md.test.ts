@@ -223,7 +223,7 @@ function fakeSv(): FakeSv {
 			this.devDependencies.push(name);
 		},
 		file(path, transform) {
-			const seed = this.files.get(path) ?? (path === 'package.json' ? '{"scripts":{}}' : '');
+			const seed = this.files.get(path) ?? (path === 'package.json' ? '{"dependencies":{"@sveltejs/kit":"^3.5.2","svelte":"^5.60.2"},"scripts":{}}' : '');
 			this.files.set(path, transform(seed));
 		}
 	};

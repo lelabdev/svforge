@@ -1,7 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { defineAddon, defineAddonOptions } from 'sv';
-import { checkModuleCapabilities, mergeEnvExample, mergeSvelteKitEnvVars, planAddonContext } from '@svforge/addon-kit';
+import { frameworkCompatibilityFromDependencyVersion, checkModuleCapabilities, mergeEnvExample, mergeSvelteKitEnvVars, planAddonContext } from '@svforge/addon-kit';
 import { files } from './templates';
 
 const ENV_EXAMPLE = {
@@ -24,7 +24,11 @@ export default defineAddon({
 	shortDescription: 'SVForge server-side Model Context Protocol endpoint',
 	homepage: 'https://github.com/lelabdev/svforge',
 	options: defineAddonOptions().build(),
-	setup: ({ unsupported, isKit }) => { if (!isKit) unsupported('SVForge MCP requires SvelteKit'); },
+	setup: ({ unsupported, isKit, dependencyVersion }) => {
+		if (!isKit) unsupported('SVForge MCP requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
+	},
 	run: ({ sv, cancel, cwd }) => {
 		const gate = checkModuleCapabilities(cwd, 'mcp');
 		if (!gate.ok) { cancel(gate.message); return; }

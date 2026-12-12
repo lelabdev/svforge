@@ -1,5 +1,5 @@
 import { defineAddon, defineAddonOptions } from 'sv';
-import { checkModuleCapabilities, planAddonContext, hasPatchApplied } from '@svforge/addon-kit';
+import { projectLegacySchemaImportIssue, frameworkCompatibilityFromDependencyVersion, checkModuleCapabilities, planAddonContext, hasPatchApplied } from '@svforge/addon-kit';
 import { files } from './templates';
 
 
@@ -10,8 +10,10 @@ export default defineAddon({
 	homepage: 'https://github.com/lelabdev/svforge',
 	options: defineAddonOptions().build(),
 
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge Jobs requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
 	},
 
 	run: ({ sv, cancel, cwd }) => {
@@ -28,13 +30,18 @@ export default defineAddon({
 			cancel(context.error);
 			return;
 		}
+		const schemaIssue = projectLegacySchemaImportIssue(cwd, 'jobs');
+		if (schemaIssue) {
+			cancel(schemaIssue);
+			return;
+		}
 		for (const [path, content] of Object.entries(files)) {
 			sv.file(`src${path}`, () => content);
 		}
 
 		// Register the schema in the Drizzle barrel.
 		sv.file('src/lib/server/db/schema.ts', (content) => {
-			if (hasPatchApplied(content, 'jobs-schema', ["from '#lib/server/jobs/schema.js'", "from '$lib/server/jobs/schema'"])) return content;
+			if (hasPatchApplied(content, 'jobs-schema')) return content;
 			return `import { jobs } from '#lib/server/jobs/schema.js'; // svforge:patch:jobs-schema\n${content}\nexport { jobs }; // svforge:patch:jobs-schema\n`;
 		});
 

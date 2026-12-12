@@ -50,6 +50,14 @@ type Declared = { deps: Record<string, string>; devDeps: Record<string, string> 
 
 /** `sv` stand-in: writes files like the real engine and RECORDS dependencies. */
 function svWithDeclarations(root: string) {
+	writeFileSync(join(root, 'package.json'), JSON.stringify({
+		dependencies: {
+			'@sveltejs/kit': '^3.5.2',
+			svelte: '^5.60.2',
+			'@skeletonlabs/skeleton': '^5.0.7',
+			'@skeletonlabs/skeleton-svelte': '^5.0.7'
+		}
+	}));
 	const declared: Declared = { deps: {}, devDeps: {} };
 	const sv = {
 		root,
@@ -259,7 +267,7 @@ describe('Dashboard is the Base scaffold plus additive capabilities (#674)', () 
 
 	it('rejects unsupported Kit 2 projects instead of rewriting their framework dependencies', () => {
 		const kit2 = { dependencies: {}, devDependencies: { '@sveltejs/kit': '^2.70.0', svelte: '^5.57.3' } };
-		expect(() => reconcileScaffoldFrameworkDependencies(JSON.stringify(kit2))).toThrow(/requires SvelteKit 3/);
+		expect(() => reconcileScaffoldFrameworkDependencies(JSON.stringify(kit2))).toThrow(/Unsupported @sveltejs\/kit range/);
 	});
 
 	it('keeps the reference manifests and the uploads testpack honest about their versions', () => {

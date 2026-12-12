@@ -1,5 +1,5 @@
 import { defineAddon, defineAddonOptions } from 'sv';
-import { mergeEnvExample, mergeSvelteKitEnvVars, planAddonContext } from '@svforge/addon-kit';
+import { frameworkCompatibilityFromDependencyVersion, mergeEnvExample, mergeSvelteKitEnvVars, planAddonContext } from '@svforge/addon-kit';
 import { files } from './templates';
 
 const ENV_EXAMPLE = {
@@ -19,8 +19,10 @@ export default defineAddon({
 	// Empty options required: sv >= 0.15 crashes on addons without an
 	// options object (Object.entries(undefined) in promptAddonQuestions).
 	options: defineAddonOptions().build(),
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge Email requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
 	},
 	run: ({ sv, cancel, cwd }) => {
 		sv.dependency('resend', '^6.42.0');

@@ -61,7 +61,7 @@ describe('Kit 3 #lib package subpath imports (#584)', () => {
 	it('adds the #lib package import map while preserving consumer imports', () => {
 		const patchPackage = captureBasePackageTransform();
 		const pkg = JSON.parse(
-			patchPackage(JSON.stringify({ imports: { '#custom/*': './custom/*' }, scripts: { dev: 'vite dev' } }))
+			patchPackage(JSON.stringify({ dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2' }, imports: { '#custom/*': './custom/*' }, scripts: { dev: 'vite dev' } }))
 		);
 
 		expect(pkg.imports).toEqual({
@@ -70,7 +70,7 @@ describe('Kit 3 #lib package subpath imports (#584)', () => {
 		});
 		expect(pkg.scripts.dev).toBe('vite dev');
 
-		const expectedMapping = JSON.stringify({ imports: { '#lib/*': './src/lib/*' } });
+		const expectedMapping = JSON.stringify({ dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2' }, imports: { '#lib/*': './src/lib/*' } });
 		expect(libImportMappingConflict(expectedMapping)).toBeUndefined();
 		expect(JSON.parse(patchPackage(expectedMapping)).imports['#lib/*']).toBe('./src/lib/*');
 

@@ -2,6 +2,8 @@ import { createRequire } from 'node:module';
 import { defineAddon, defineAddonOptions } from 'sv';
 import {
 	checkModuleCapabilities,
+	frameworkCompatibilityFromDependencyVersion,
+	dependencyRangeAllowsOnlyMajor,
 	planCatalogMerges,
 	planAddonContext,
 	hasPatchApplied
@@ -241,10 +243,8 @@ function extendExistingMdsvexPlugin(): (content: string) => string | false {
 }
 
 export function patchViteConfigMdsvex(content: string): string {
-	if (hasPatchApplied(content, 'vite-mdsvex', ["mdsvex({ extensions: ['.svx', '.md'] })", "mdsvex({ extensions: ['.md'] })"])) return content;
-	let updated = content.includes(svforgePatchMarker('vite-mdsvex'))
-		? content
-		: `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
+	if (hasPatchApplied(content, 'vite-mdsvex')) return content;
+	let updated = `// ${svforgePatchMarker('vite-mdsvex')}\n${content}`;
 	if (!updated.includes("from 'mdsvex'")) {
 		updated = updated.replace(
 			/import\s+\{[^}]+\}\s+from\s+'@sveltejs\/kit\/vite';/,
@@ -268,8 +268,14 @@ export default defineAddon({
 	// Empty options are required: sv >= 0.15 crashes on addons without an
 	// options object (Object.entries(undefined) in promptAddonQuestions).
 	options: defineAddonOptions().build(),
-	setup: ({ unsupported, isKit, runsAfter }) => {
+	setup: ({ unsupported, isKit, runsAfter, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge Blog requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
+		const mdsvexVersion = dependencyVersion('mdsvex');
+		if (mdsvexVersion && !dependencyRangeAllowsOnlyMajor(mdsvexVersion, 1)) {
+			unsupported(`SVForge Blog requires MDsveX 1's Vite plugin; found ${mdsvexVersion}. Migrate the MDsveX configuration before adding Blog.`);
+		}
 		// Run after the official add-on so it owns the MDsveX dependency and plugin.
 		runsAfter('mdsvex');
 	},
@@ -283,8 +289,8 @@ export default defineAddon({
 		}
 
 		// ── mdsvex integration ──
-		// New Kit 3 projects use the MDsveX 1 Vite plugin. Existing 0.x projects
-		// keep their version and consumer-owned configuration until explicit migration.
+		// Kit 3 projects use the MDsveX 1 Vite plugin; unsupported 0.x
+		// declarations are rejected during addon setup before writes.
 		const catalogs = planCatalogMerges(cwd, [
 			{
 				path: 'messages/fr.json',
@@ -324,7 +330,12 @@ export default defineAddon({
 		// sv's dependencyVersion() returns minVersion(range), not the raw
 		// declaration. Treat it only as a presence check: never re-add or
 		// reinterpret a dependency owned by the consumer or another add-on.
-		const mdsvexAlreadyDeclared = Boolean(dependencyVersion?.('mdsvex'));
+		const mdsvexVersion = dependencyVersion?.('mdsvex');
+		if (mdsvexVersion && !dependencyRangeAllowsOnlyMajor(mdsvexVersion, 1)) {
+			cancel(`SVForge Blog requires MDsveX 1's Vite plugin; found ${mdsvexVersion}. Migrate the MDsveX configuration before adding Blog.`);
+			return;
+		}
+		const mdsvexAlreadyDeclared = Boolean(mdsvexVersion);
 		if (mdsvexAlreadyDeclared) {
 			// Preserve consumer options while extending the existing MDsveX Vite plugin for Blog's .md posts.
 			sv.file('vite.config.ts', extendExistingMdsvexPlugin());
@@ -352,8 +363,14 @@ export default defineAddon({
 		// transport encodes a post as its slug server-side and re-imports the
 		// compiled component client-side. Patches the consumer's hooks.ts
 		// (which already exports the Paraglide reroute) without touching it.
-				sv.file('src/hooks.ts', (content) => {
-			if (hasPatchApplied(content, 'posts-hooks', ["'mdx-post': {"])) return content;
+		sv.file('src/hooks.ts', (content) => {
+			if (hasPatchApplied(content, 'posts-hooks')) return content;
+			// A markerless project may already have the exact transport key (for
+			// example, because it was installed before named patch markers). Mark
+			// it without injecting a duplicate codec; no Kit 2 compatibility path
+			// is retained, since the stack gate above rejects Kit 2 first.
+			if (content.includes("'mdx-post':")) return `// ${svforgePatchMarker('posts-hooks')}\n${content}`;
+			content = `// ${svforgePatchMarker('posts-hooks')}\n${content}`;
 			// Add our imports only when the consumer does not already provide
 			// them (a project with its own transport may already import the
 			// Transport type from Kit's root or hooks subpath).

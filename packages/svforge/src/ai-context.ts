@@ -15,7 +15,6 @@
 import {
 	JsonGuardError,
 	parseJsonFile,
-	planManifestEnrichContent,
 	validateManifestShape,
 	TEMPLATE_PROVIDES,
 	MODULE_DEPLOYMENT_SUPPORT,
@@ -321,43 +320,6 @@ export function mergeManifest(existing: SvforgeManifest, template: 'base' | 'das
 		merged.deployment = { ...merged.deployment, profile: existing.deployment.profile, profiles: existing.deployment.profiles ?? DEPLOYMENT_PROFILES };
 	}
 	return merged;
-}
-
-/**
- * Enrichment callback for modules (#234): given the existing .svforge.json
- * content ('' on first write), return the merged manifest JSON.
- *
- * DEPRECATED (#324 remediation): the original helper swallowed parse errors
- * (`try { JSON.parse } catch { buildManifest('base', []) }`) and rewrote a
- * corrupt manifest from an empty base, destroying user content. The behavior
- * now lives in `planManifestEnrich` (@svforge/addon-kit), which validates the
- * file and fails the installation BEFORE anything is written. This alias is
- * kept ONLY so imports of the old name keep working: it delegates to the same
- * non-destructive planning core (planManifestEnrichContent) and warns once.
- * It does NOT reset an invalid manifest to an empty base — an invalid input
- * THROWS the diagnosable JsonGuardError instead.
- *
- * @deprecated Use `planManifestEnrich(rootDir, enrichment)` from
- *   @svforge/addon-kit (plan-then-write, non-destructive).
- */
-let enrichManifestDeprecationWarned = false;
-export function enrichManifest(content: string, moduleId: string): string {
-	if (!enrichManifestDeprecationWarned) {
-		enrichManifestDeprecationWarned = true;
-		console.warn(
-			'[svforge] enrichManifest() is deprecated and will be removed in the next major version — use planManifestEnrich() from @svforge/addon-kit (non-destructive, plan-before-write).'
-		);
-	}
-	const meta = MODULE_CAPABILITIES[moduleId];
-	const plan = planManifestEnrichContent(content ?? '', {
-		moduleId,
-		capability: meta?.capability ?? moduleId,
-		pattern: meta?.pattern ?? ''
-	});
-	if (!plan.ok) {
-		throw new JsonGuardError('.svforge.json', plan.error, 'use planManifestEnrich(rootDir, enrichment) — the diagnosable plan-then-write API');
-	}
-	return plan.writes[0].content;
 }
 
 export interface ManifestI18nSync {

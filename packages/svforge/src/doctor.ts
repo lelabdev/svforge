@@ -150,18 +150,15 @@ function checkSvforgeComponents(root: string): DiagnosticResult {
 /** Check that the project is a SvelteKit project. */
 function checkSvelteKit(root: string): DiagnosticResult {
 	try {
-		// Modern sv create (SvelteKit 3 / vite-plugin-svelte 7) has no svelte.config.js
-		// — the config lives in vite.config.ts (#185).
 		const hasViteConfig = existsSync(join(root, 'vite.config.ts')) || existsSync(join(root, 'vite.config.js'));
-		const hasSvelteConfig = existsSync(join(root, 'svelte.config.js')) || existsSync(join(root, 'svelte.config.ts'));
 		const pkgPath = join(root, 'package.json');
 		const hasSvelteKitDep = existsSync(pkgPath) &&
 			/@sveltejs\/kit/.test(readFileSync(pkgPath, 'utf-8'));
-		if (!hasViteConfig && !hasSvelteConfig && !hasSvelteKitDep) {
+		if (!hasViteConfig && !hasSvelteKitDep) {
 			return {
 				module: 'sveltekit',
 				status: 'error',
-				message: 'No SvelteKit project detected (no vite.config / svelte.config / @sveltejs/kit). SVForge requires SvelteKit.'
+				message: 'No SvelteKit project detected (no vite.config / @sveltejs/kit). SVForge requires SvelteKit.'
 			};
 		}
 		return { module: 'sveltekit', status: 'ok', message: 'SvelteKit project detected' };

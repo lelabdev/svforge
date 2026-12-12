@@ -9,6 +9,7 @@ import {
 } from './modes/base';
 import { applyDashboardMode, patchAuthConfig, patchEnvConfig, patchHooksServer } from './modes/dashboard';
 import { missingOfficialIntegrations, officialIntegrationsCompatibilityIssues, officialIntegrationsRequiredMessage } from './official-integrations';
+import { frameworkCompatibilityFromDependencyVersion, frameworkCompatibilityIssue, frameworkVersionsFromManifest } from '@svforge/addon-kit';
 import { SCAFFOLD_LOCALES } from './i18n';
 
 // Export doctor diagnostics for programmatic use
@@ -62,7 +63,6 @@ export {
  * @deprecated Use `planManifestEnrich(rootDir, enrichment)` from
  *   @svforge/addon-kit (plan-then-write, non-destructive).
  */
-export { enrichManifest } from './ai-context';
 export type { SvforgeManifest, DeploymentProfile, ModuleProfileSupport, ParaglideLocaleSettings, ManifestI18nSync } from './ai-context';
 export { syncAgentLocaleContext } from './scaffolded-agents';
 export type { AgentLocaleSettings } from './scaffolded-agents';
@@ -143,6 +143,8 @@ export default defineAddon({
 
 	setup: ({ unsupported, isKit, draftOptions, dependsOn, dependencyVersion, runsAfter, cwd }) => {
 		if (!isKit) unsupported('SvelteForge requires SvelteKit');
+		const frameworkIssue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (frameworkIssue) unsupported(frameworkIssue);
 
 		// Reject known local conflicts before the CLI can run dependencies, since
 		// native addon execution writes files immediately and is not transactional.
@@ -172,6 +174,12 @@ export default defineAddon({
 	},
 
 	run: ({ sv, options, packageManager, cwd, cancel }) => {
+		const manifest = JSON.parse(readFileSync(join(cwd, 'package.json'), 'utf8')) as Record<string, unknown>;
+		const frameworkIssue = frameworkCompatibilityIssue(frameworkVersionsFromManifest(manifest));
+		if (frameworkIssue) {
+			cancel(frameworkIssue);
+			return;
+		}
 		const conflict = libImportMappingConflict(readFileSync(join(cwd, 'package.json'), 'utf8'));
 		if (conflict) {
 			cancel(conflict);

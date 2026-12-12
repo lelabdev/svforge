@@ -1,5 +1,5 @@
 import { defineAddon, defineAddonOptions } from 'sv';
-import { checkModuleCapabilities, planCatalogMerges, planAddonContext, hasPatchApplied } from '@svforge/addon-kit';
+import { projectLegacySchemaImportIssue, frameworkCompatibilityFromDependencyVersion, checkModuleCapabilities, planCatalogMerges, planAddonContext, hasPatchApplied } from '@svforge/addon-kit';
 import { files } from './templates';
 
 
@@ -10,8 +10,10 @@ export default defineAddon({
 	homepage: 'https://github.com/lelabdev/svforge',
 	options: defineAddonOptions().build(),
 
-	setup: ({ unsupported, isKit }) => {
+	setup: ({ unsupported, isKit, dependencyVersion }) => {
 		if (!isKit) unsupported('SVForge Chat requires SvelteKit');
+		const issue = frameworkCompatibilityFromDependencyVersion(dependencyVersion);
+		if (issue) unsupported(issue);
 	},
 
 	run: ({ sv, cancel, cwd }) => {
@@ -62,13 +64,18 @@ export default defineAddon({
 			cancel(context.error);
 			return;
 		}
+		const schemaIssue = projectLegacySchemaImportIssue(cwd, 'chat');
+		if (schemaIssue) {
+			cancel(schemaIssue);
+			return;
+		}
 		for (const [path, content] of Object.entries(files)) {
 			sv.file(`src${path}`, () => content);
 		}
 
 		// Register the chat schemas in the Drizzle barrel.
 		sv.file('src/lib/server/db/schema.ts', (content) => {
-			if (hasPatchApplied(content, 'chat-schema', ["from '#lib/server/chat/schema.js'", "from '$lib/server/chat/schema'"])) return content;
+			if (hasPatchApplied(content, 'chat-schema')) return content;
 			return `import { conversations, conversationParticipants, messages as chatMessages, messageReads } from '#lib/server/chat/schema.js'; // svforge:patch:chat-schema\n${content}\nexport { conversations, conversationParticipants, chatMessages, messageReads }; // svforge:patch:chat-schema\n`;
 		});
 

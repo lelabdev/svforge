@@ -9,14 +9,14 @@ import { dirname, join } from 'node:path';
  * dashboard in memory must therefore seed those files first — exactly like a
  * real `svforge create` run, where the official add-ons run before SVForge.
  *
- * The foundation files mirror the published `sv@1.7.1` output (drizzle with
+ * The foundation files mirror the published `sv@1.10.0` output (drizzle with
  * postgres.js + Better Auth without demo pages). The real CLI emits
  * `auth:schema: auth generate --config src/lib/server/auth.ts --output
  * src/lib/server/db/auth.schema.ts --yes` and resolves the CLI through the
  * `auth` package; the scaffold profile remains the authority for file drift.
  */
 export const OFFICIAL_FOUNDATION_FILES: Record<string, string> = {
-	'package.json': JSON.stringify({ dependencies: { 'drizzle-orm': '^0.45.0', 'better-auth': '^1.7.0', postgres: '^4.0.0' } }),
+	'package.json': JSON.stringify({ dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7', 'drizzle-orm': '^0.45.0', 'better-auth': '^1.7.0', postgres: '^4.0.0' } }),
 	'src/app.d.ts': `import type { User, Session } from 'better-auth';
 
 declare global {

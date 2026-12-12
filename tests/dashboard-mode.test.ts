@@ -39,7 +39,7 @@ function fakeSv(): FakeSv {
 		file(path, transform) {
 			// Accumulate like the real sv add: later transforms read what the
 			// official add-ons (seeded here) or a previous mode wrote.
-			const seed = this.files.get(path) ?? (path === 'package.json' ? '{"scripts":{}}' : '');
+			const seed = this.files.get(path) ?? (path === 'package.json' ? '{"name":"fixture","dependencies":{"@sveltejs/kit":"^3.5.2","svelte":"^5.60.2","@skeletonlabs/skeleton":"^5.0.7","@skeletonlabs/skeleton-svelte":"^5.0.7"},"scripts":{}}' : '');
 			this.files.set(path, transform(seed));
 		}
 	};

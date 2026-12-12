@@ -112,7 +112,7 @@ describe('local Skeleton/Svelte references ship with every scaffold (#317)', () 
 			dependency: () => {},
 			devDependency: () => {},
 			file: (path: string, transform: (existing: string) => string) =>
-				files.set(path, transform(path === 'package.json' ? '{"scripts":{}}' : ''))
+				files.set(path, transform(path === 'package.json' ? '{"dependencies":{"@sveltejs/kit":"^3.5.2","svelte":"^5.60.2","@skeletonlabs/skeleton":"^5.0.7","@skeletonlabs/skeleton-svelte":"^5.0.7"},"scripts":{}}' : ''))
 		};
 		const api = new Proxy(target, {
 			get: (t, prop) => (prop in t ? t[prop as keyof typeof t] : () => {})

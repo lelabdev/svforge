@@ -77,6 +77,8 @@ export function createDashboardProject(dir: string, options: { messages?: boolea
 				type: 'module',
 				dependencies: {
 					'@inlang/paraglide-js': '^2.24.0',
+					'@sveltejs/kit': '^3.5.2',
+					svelte: '^5.60.2',
 					'better-auth': '~1.7.3',
 					drizzle: '^0.45.2',
 					'drizzle-orm': '^0.45.2',
@@ -115,7 +117,7 @@ export function createDashboardProject(dir: string, options: { messages?: boolea
 export function createBareProject(dir: string): void {
 	writeFileSync(
 		join(dir, 'package.json'),
-		JSON.stringify({ name: 'bare-app', type: 'module', dependencies: {} }, null, 2)
+		JSON.stringify({ name: 'bare-app', type: 'module', dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2' } }, null, 2)
 	);
 	mkdirSync(join(dir, 'src/routes'), { recursive: true });
 	writeFileSync(join(dir, 'src/routes/+page.svelte'), '<h1>hi</h1>\n');
@@ -138,8 +140,8 @@ export function createBaseProject(dir: string): void {
 			{
 				name: 'fixture-base-app',
 				type: 'module',
-				dependencies: { '@inlang/paraglide-js': '^2.24.0' },
-				devDependencies: { '@skeletonlabs/skeleton': '^5.0.0' }
+				dependencies: { '@inlang/paraglide-js': '^2.24.0', '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2' },
+				devDependencies: { '@skeletonlabs/skeleton': '^5.0.0', '@skeletonlabs/skeleton-svelte': '^5.0.0' }
 			},
 			null,
 			2
@@ -177,7 +179,11 @@ export function diskSv(root: string) {
 		devDependency() {},
 		file(destPath: string, transform: (content: string) => string) {
 			const destination = join(root, destPath);
-			const current = existsSync(destination) ? readFileSync(destination, 'utf8') : '';
+			const current = existsSync(destination)
+				? readFileSync(destination, 'utf8')
+				: destPath === 'package.json'
+					? JSON.stringify({ dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' } })
+					: '';
 			const edited = transform(current);
 			// The engine also skips falsy results — mirror the '' skip.
 			if (edited === '') return;

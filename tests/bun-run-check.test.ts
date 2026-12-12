@@ -45,7 +45,7 @@ function fakeSv(): FakeSv {
 			// Accumulate like the real sv add: a second sv.file('package.json')
 			// transform reads what the previous mode wrote.
 			const existing = this.files.get(path);
-			const seed = existing ?? (path === 'package.json' ? '{"scripts":{}}' : '');
+			const seed = existing ?? (path === 'package.json' ? '{"dependencies":{"@sveltejs/kit":"^3.5.2","svelte":"^5.60.2"},"scripts":{}}' : '');
 			this.files.set(path, transform(seed));
 		}
 	};

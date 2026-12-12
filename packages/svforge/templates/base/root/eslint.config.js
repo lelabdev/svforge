@@ -9,8 +9,6 @@ import globals from 'globals';
 import tailwindcss from 'eslint-plugin-tailwindcss';
 import ts from 'typescript-eslint';
 
-const svelteConfigPath = new URL('./svelte.config.js', import.meta.url);
-const svelteConfig = existsSync(svelteConfigPath) ? (await import(svelteConfigPath.href)).default : undefined;
 const gitignorePath = path.resolve(import.meta.dirname, '.gitignore');
 const uiIntegrationFiles = [];
 const svforgeManifestPath = path.resolve(import.meta.dirname, '.svforge.json');
@@ -84,7 +82,6 @@ export default defineConfig(
 				projectService: true,
 				extraFileExtensions: ['.svelte'],
 				parser: ts.parser,
-				svelteConfig
 			}
 		}
 	},

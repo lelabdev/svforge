@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { hasPatchApplied, svforgePatchMarker } from '../packages/addon-kit/src/patch';
+import { hasPatchApplied, legacySchemaImportIssue, svforgePatchMarker } from '../packages/addon-kit/src/patch';
 import { ROOT } from './helpers';
 
 /**
@@ -27,40 +27,36 @@ describe('named patch markers (#331)', () => {
 		expect(hasPatchApplied(`import x; // ${marker}\nexport {}`, 'jobs-schema')).toBe(true);
 	});
 
-	it('no content → no-op (true), missing marker and legacy → false', () => {
+	it('only a named marker or absent content counts as already patched', () => {
 		expect(hasPatchApplied(undefined, 'jobs-schema')).toBe(true);
 		expect(hasPatchApplied('', 'jobs-schema')).toBe(true);
 		expect(hasPatchApplied('export {};', 'jobs-schema')).toBe(false);
-		// Current scaffolds use explicit-extension package subpath imports.
-		expect(
-			hasPatchApplied("import { jobs } from '$lib/server/jobs/schema';", 'jobs-schema', [
-				"from '$lib/server/jobs/schema'"
-			])
-		).toBe(true);
-		expect(
-			hasPatchApplied("import { jobs } from '#lib/server/jobs/schema.js';", 'jobs-schema', [
-				"from '#lib/server/jobs/schema.js'"
-			])
-		).toBe(true);
+		// Legacy structures without the named marker are not accepted as proof
+		// of installation; fresh patches mark their own output explicitly.
+		expect(hasPatchApplied("import { jobs } from '$lib/server/jobs/schema';", 'jobs-schema')).toBe(false);
+		expect(hasPatchApplied("import { jobs } from '#lib/server/jobs/schema.js';", 'jobs-schema')).toBe(false);
+	});
+
+	it('blocks legacy schema imports regardless of quote style or extension', () => {
+		expect(legacySchemaImportIssue(`import { auditLogs } from '$lib/server/audit/schema';`, 'audit')).toContain('unsupported Kit 2 import');
+		expect(legacySchemaImportIssue('import { auditLogs } from "$lib/server/audit/schema.js";', 'audit')).toContain('unsupported Kit 2 import');
+		expect(legacySchemaImportIssue(`import { jobs } from '#lib/server/jobs/schema.js';`, 'jobs')).toBeUndefined();
 	});
 
 	it('a consumer comment mentioning the keyword no longer skips the patch', () => {
 		// OLD behavior: content.includes('jobs') → true → patch skipped forever.
 		const consumerSchema = `// TODO: audit how the jobs queue could hook here.\nexport {};\n`;
-		expect(hasPatchApplied(consumerSchema, 'jobs-schema', ["from '$lib/server/jobs/schema'"])).toBe(false);
+		expect(hasPatchApplied(consumerSchema, 'jobs-schema')).toBe(false);
 	});
 
-	it('blog legacy patterns are structural fragments, not bare keywords (#331 review)', () => {
+	it('blog markerless structures are not accepted as already patched', () => {
 		// a TODO mentioning mdsvex / mdx-post must NOT count as "already patched"…
-		expect(
-			hasPatchApplied('// TODO: evaluate mdsvex for markdown', 'vite-mdsvex', ["mdsvex({ extensions: ['.md'] })"])
-		).toBe(false);
-		expect(hasPatchApplied('// TODO: migrate the mdx-post transport', 'posts-hooks', ["'mdx-post': {"])).toBe(false);
-		// …while a pre-marker install still matches the exact injected fragment.
-		const injectedVite = "plugins: [mdsvex({ extensions: ['.md'] }), sveltekit()]";
-		expect(hasPatchApplied(injectedVite, 'vite-mdsvex', ["mdsvex({ extensions: ['.md'] })"])).toBe(true);
-		const injectedHook = "const transport: Transport = { 'mdx-post': { encode: (v) => [v.slug] } };";
-		expect(hasPatchApplied(injectedHook, 'posts-hooks', ["'mdx-post': {"])).toBe(true);
+		expect(hasPatchApplied('// TODO: evaluate mdsvex for markdown', 'vite-mdsvex')).toBe(false);
+		expect(hasPatchApplied('// TODO: migrate the mdx-post transport', 'posts-hooks')).toBe(false);
+		const markerlessVite = "plugins: [mdsvex({ extensions: ['.md'] }), sveltekit()]";
+		expect(hasPatchApplied(markerlessVite, 'vite-mdsvex')).toBe(false);
+		const markerlessHook = "const transport: Transport = { 'mdx-post': { encode: (v) => [v.slug] } };";
+		expect(hasPatchApplied(markerlessHook, 'posts-hooks')).toBe(false);
 	});
 
 	it('every migrated addon patch uses the shared guard (#331)', () => {

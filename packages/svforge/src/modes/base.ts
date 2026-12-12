@@ -1,6 +1,6 @@
 import type { SvApi } from 'sv';
 import { createRequire } from 'node:module';
-import { resolveDestination, initTrackingJson } from '@svforge/addon-kit';
+import { resolveDestination, initTrackingJson, frameworkCompatibilityIssue, frameworkVersionsFromManifest } from '@svforge/addon-kit';
 import { scaffoldedAgents } from '../scaffolded-agents';
 import { buildManifest, renderLlmstxt } from '../ai-context';
 import { BASE_ROOT_PATHS } from '../destinations';
@@ -334,11 +334,8 @@ export function reconcileScaffoldFrameworkDependencies(content: string): string 
 	const pkg = JSON.parse(content) as Record<string, unknown>;
 	const dependencies = { ...((pkg.dependencies as Record<string, string> | undefined) ?? {}) };
 	const devDependencies = { ...((pkg.devDependencies as Record<string, string> | undefined) ?? {}) };
-	const kitRange = dependencies['@sveltejs/kit'] ?? devDependencies['@sveltejs/kit'];
-	const kitMajor = Number(/^[~^]?([0-9]+)/.exec(kitRange ?? '')?.[1]);
-	if (Number.isFinite(kitMajor) && kitMajor < 3) {
-		throw new Error(`Unsupported SvelteKit version ${kitRange}. SVForge requires SvelteKit 3; migrate the project with the official sv CLI before adding SVForge.`);
-	}
+	const frameworkIssue = frameworkCompatibilityIssue(frameworkVersionsFromManifest(pkg));
+	if (frameworkIssue) throw new Error(frameworkIssue);
 
 	const compare = (left: string, right: string): number[] | undefined => {
 		const match = /^[~^=]?([0-9]+)\.([0-9]+)\.([0-9]+)/.exec(left);

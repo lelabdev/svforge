@@ -110,7 +110,7 @@ describe('optional production Docker recipe (#695)', () => {
 
 	it('uses the shared ownership baseline for conflict-safe Docker recipe upgrades', async () => {
 		fixture('package-lock.json');
-		writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'fixture', scripts: {} }));
+		writeFileSync(join(root, 'package.json'), JSON.stringify({ name: 'fixture', dependencies: { '@sveltejs/kit': '^3.5.2', svelte: '^5.60.2', '@skeletonlabs/skeleton': '^5.0.7', '@skeletonlabs/skeleton-svelte': '^5.0.7' }, scripts: {} }));
 		const files = dockerDeploymentFiles(root, 'base');
 		for (const [file, contents] of Object.entries(files)) writeFileSync(join(root, file), contents);
 		writeFileSync(join(root, '.svforge.json'), JSON.stringify({ template: 'base' }));
